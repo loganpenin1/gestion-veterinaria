@@ -389,6 +389,8 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .tld{color:var(--muted);font-size:12px;white-space:nowrap}
 .tlt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:640px){.evob{padding-left:4px}.pdfbox iframe{height:420px}}
+.cfm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 10px}.cfm dt{color:var(--muted)}.cfm dd{margin:0;font-weight:600}
+.cfmtxt{white-space:pre-line;max-height:260px;overflow:auto;background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -1320,6 +1322,24 @@ function showSearch(q){const s=$('#srch');q=norm(q.trim());if(q.length<2){hideSe
   s.classList.add('open')}
 
 /* ---------- Render ---------- */
+function askSave(f,fd,k){const p=pet(U.petId),att=U.attend&&U.attend.petId===p.id?U.attend:null,files=[...((f.querySelector('[name=files]')||{}).files||[])].map(x=>x.name),note=(fd.note||'').trim(),prof=fd.prof||ME().name;
+  let rows,extra='';
+  if(k==='evo'){const probs=probsOf(p).filter(x=>fd['pr_'+x.id]).map(x=>x.name);if((fd.newprob||'').trim())probs.push(fd.newprob.trim()+' (nuevo)');
+    const vit=[fd.peso?'Peso '+fd.peso+' '+unit(p):'',fd.temp?'T° '+fd.temp+' °C':'',fd.fc?'FC '+fd.fc:'',fd.fr?'FR '+fd.fr:''].filter(Boolean);
+    if(!note&&!vit.length&&!probs.length&&!files.length){toast('Escribí la evolución');const n=f.querySelector('[name=note]');if(n)n.focus();return}
+    rows=[['Paciente',p.name],['Profesional',prof],['Fecha','Hoy, '+nowT()],['Motivo',(fd.motivo||'').trim()||'Evolución']];
+    extra=(vit.length?`<p style="margin:8px 0 0"><b>Signos vitales:</b> ${esc(vit.join(' · '))}</p>`:'')+(probs.length?`<div style="margin-top:6px">${probs.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}</div>`:'')}
+  else{const name=(fd.name||'').trim();if(!name){toast('Poné qué estudio es');return}if(!note&&!files.length){toast('Escribí el informe o adjuntá el archivo');return}
+    rows=[['Paciente',p.name],['Estudio',name],['Fecha del estudio',fd.date&&fd.date!==TODAY?fmt(fd.date):'Hoy'],['Cargado por',prof]]}
+  const sv=att&&fd.cargo?(k==='evo'?svc(/urgen/i.test(att.reason)?'Consulta de urgencia':'Consulta'):estSvc(fd.name)):null;
+  modal(`${mh(k==='evo'?'¿Guardar la evolución?':'¿Guardar el estudio?')}<dl class="cfm">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
+    ${note?`<div class="cfmtxt">${esc(note)}</div>`:`<p class="small">${k==='evo'?'Sin texto.':'Sin informe escrito: queda el archivo adjunto.'}</p>`}${extra}
+    ${files.length?`<p style="margin:8px 0 0"><b>Adjuntos:</b> ${esc(files.join(', '))}</p>`:''}
+    ${sv||att?`<p style="margin:10px 0 0">${sv?`Se carga <b>${esc(sv.name.toLowerCase())}</b> (${money(sv.price)}) a la cuenta del dueño.`:''}${att?` El turno queda como atendido.`:''}</p>`:''}
+    <p class="note">Queda registrada con tu nombre, fecha y hora, y después no se puede modificar.</p>
+    <div class="mf"><button type="button" class="btn" data-act="close">Seguir editando</button><button type="button" class="btn pri" data-act="cmpok" data-k="${k}">${ic('check',18)} Sí, guardar</button></div>`);
+  setTimeout(()=>{const b=$('#modal [data-act=cmpok]');if(b)b.focus()},0)}
+
 function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
@@ -1398,6 +1418,7 @@ document.addEventListener('click',e=>{
     ${canClin()?'<label class="check full"><input type="checkbox" name="startnow" checked> Empezar la consulta ahora</label>':''}
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
   case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
+  case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`);closeModal();if(f){f.dataset.ok='1';f.requestSubmit()}break}
   case 'cmpcancel':U.compose=null;U.draft=null;saveDraft();render();break;
   case 'hcf':U.hcf=b.dataset.k;render();break;
   case 'tlgo':{const v=S.visits.find(x=>x.id===id);if(!v)break;if((U.hcf||'todo')!=='todo'&&(U.hcf==='est')!==isEst(v))U.hcf='todo';U.openEv=id;render();const el=document.getElementById('ev-'+id);if(el){el.open=true;hydrate();el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}break}
@@ -1505,7 +1526,7 @@ document.addEventListener('submit',async e=>{
   const f=e.target,fd=Object.fromEntries(new FormData(f)),who=ME().name;
   const num=s=>parseFloat(String(s||'').replace(',','.'));
   switch(f.dataset.form){
-  case 'evonew':{const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null;
+  case 'evonew':{if(!f.dataset.ok){askSave(f,fd,'evo');break}delete f.dataset.ok;const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null;
     const fl=await storeFiles(f.querySelector('[name=files]').files),text=[(fd.note||'').trim(),fl.text].filter(Boolean).join('\n\n');
     let w=num(fd.peso);const probs=probsOf(p);let np=null;
     const tagged=probs.filter(x=>fd['pr_'+x.id]);
@@ -1516,7 +1537,7 @@ document.addEventListener('submit',async e=>{
     S.visits.push(v);
     if(att&&fd.cargo){const sv=svc(/urgen/i.test(att.reason)?'Consulta de urgencia':'Consulta');S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${sv.name} · ${p.name}`,amount:sv.price,paid:false})}
     if(att)finishAttend();U.compose=null;U.draft=null;saveDraft();U.openEv=v.id;U.hcf=U.hcf==='est'?'todo':U.hcf;log(`Cargó una evolución de ${p.name}`);save();render();toast('Evolución guardada');break}
-  case 'estnew':{const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null,name=(fd.name||'').trim();
+  case 'estnew':{if(!f.dataset.ok){askSave(f,fd,'est');break}delete f.dataset.ok;const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null,name=(fd.name||'').trim();
     if(!name){toast('Poné qué estudio es');break}
     const fl=await storeFiles(f.querySelector('[name=files]').files),text=[(fd.note||'').trim(),fl.text].filter(Boolean).join('\n\n');
     if(!text&&!fl.files.length){toast('Escribí el informe o adjuntá el archivo');break}
