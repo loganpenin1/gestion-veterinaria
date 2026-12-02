@@ -132,15 +132,24 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .hbar div{height:14px;border-radius:7px;background:var(--soft)}
 .hbar i{display:block;height:14px;border-radius:7px;background:var(--accent)}
 .scroll{overflow-x:auto}
-.ag{display:grid;grid-template-columns:56px repeat(4,minmax(150px,1fr));grid-auto-rows:42px;min-width:700px}
+.ag{display:grid;grid-template-columns:56px repeat(4,minmax(150px,1fr));grid-template-rows:auto;grid-auto-rows:8px;min-width:700px}
 .colh{position:sticky;top:0;font-weight:600;font-size:14px;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--panel);z-index:2}
 .tlb{font-size:12px;color:var(--muted);padding-right:8px;text-align:right;transform:translateY(-8px);white-space:nowrap}
 .slot{border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:transparent;cursor:pointer;padding:0}
 .slot.h{border-top-color:var(--line)}
+.slot.q{border-top:1px dashed color-mix(in srgb,var(--line) 38%,transparent)}
 .slot:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .appt{z-index:1;margin:2px 4px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);text-align:left;padding:3px 8px;font:13px/1.3 Inter,sans-serif;overflow:hidden;cursor:pointer}
 .appt b,.appt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appt span{color:var(--muted)}
+.appt{margin:1px 3px}
+.appt.sm{padding:0 6px;font-size:12px;line-height:14px;display:flex;align-items:center}
+.appt.sm b{font-weight:600}
+.appt.md{padding:1px 8px;line-height:1.2}
+.appt.sm .sub{color:var(--muted);font-weight:400;display:inline}
+.appt .remk{display:inline-flex;color:var(--ok,#2B8A3E)}
+.thint{margin:-2px 0 0;font-size:14px;color:var(--muted)}
+.thint .warnt{color:var(--warn,#B35C00);font-weight:500}
 .prow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:12px 4px;color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;min-height:56px}
 .prow:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
 .prow b{font-size:16px}
@@ -425,6 +434,7 @@ fieldset.chs .check .small{font-weight:400}
 .copt:hover,.copt.on{background:var(--soft)}
 .copt.sel{font-weight:700;color:var(--accent)}
 .cnone{display:block;padding:10px;color:var(--muted);font-size:14px}
+.combolist.empty{pointer-events:none}
 .bellw{position:relative;display:flex;align-items:center}
 .bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .bell:hover{border-color:var(--accent);color:var(--accent)}
@@ -911,6 +921,12 @@ V.inicio=()=>{
 };
 
 const SLOTS=Array.from({length:24},(_,i)=>pad(8+Math.floor(i/2))+':'+(i%2?'30':'00'));
+const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)};
+const tstr=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const DURS=[5,10,15,20,25,30,45,60,90,120];
+const durTxt=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60):'');
+const apBusy=a=>!['reprogramado','ausente'].includes(a.status);
+function overlapsOf(col,date,start,dur,except){const s0=tmin(start),e0=s0+(+dur||30);return S.appts.filter(a=>a.col===col&&a.date===date&&a.id!==except&&apBusy(a)&&tmin(a.start)<e0&&tmin(a.start)+(+a.dur||30)>s0).sort((x,y)=>tmin(x.start)-tmin(y.start))}
 const rowOf=t=>{const[h,m]=t.split(':').map(Number);return Math.max(0,Math.min(23,(h-8)*2+(m>=30?1:0)))};
 const agModes=()=>`<div class="seg" role="radiogroup" aria-label="Vista">${[['dia','Día'],['semana','Semana']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${U.agMode===k}" class="${U.agMode===k?'on':''}" data-act="agmode" data-k="${k}">${t}</button>`).join('')}</div>`;
 V.agenda=()=>{
@@ -921,8 +937,15 @@ V.agenda=()=>{
     <div class="scroll" style="padding-bottom:6px"><div class="week">${days.map(d=>{const ap=B(S.appts).filter(a=>a.date===d&&a.status!=='reprogramado').sort((a,b)=>a.start.localeCompare(b.start));return `<div class="wday${d===TODAY?' today':''}"><h3>${esc(cap(new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})))}<button class="btn sm" data-act="newappt" data-date="${d}" aria-label="Nuevo turno el ${fmtS(d)}">+</button></h3>${ap.map(a=>`<button class="wap c-${ST[a.status][1]}" data-act="appt" data-id="${a.id}"><b>${a.start} ${esc(pet(a.petId).name)}${a.online?' · app':''}${a.rem?`<span class="remk" title="${esc(remTxt(a.rem))}">${ic('check',13)}</span>`:''}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></button>`).join('')||'<span class="small">Sin turnos</span>'}<button class="btn sm" style="margin-top:auto" data-act="agopen" data-d="${d}">Ver día</button></div>`}).join('')}</div></div>`;
   }
   const d=U.agDate;if(U.agCol&&!cols().some(c=>c.id===U.agCol))U.agCol='';const shown=U.agCol?cols().filter(c=>c.id===U.agCol):cols(),ap=B(S.appts).filter(a=>a.date===d&&a.status!=='reprogramado'&&shown.some(c=>c.id===a.col));
-  const cells=SLOTS.map((t,r)=>`<div class="tlb" style="grid-row:${r+2};grid-column:1">${t.endsWith('00')?t:''}</div>`+shown.map((c,ci)=>`<button class="slot${t.endsWith('00')?' h':''}" style="grid-row:${r+2};grid-column:${ci+2}" data-act="newappt" data-col="${c.id}" data-time="${t}" aria-label="Nuevo turno ${esc(c.name)} ${t}"></button>`).join('')).join('');
-  const items=ap.map(a=>{const ci=shown.findIndex(c=>c.id===a.col),p=pet(a.petId),r=rowOf(a.start),span=Math.max(1,Math.min(24-r,Math.round(a.dur/30)));return `<button class="appt c-${ST[a.status][1]}" style="grid-row:${r+2} / span ${span};grid-column:${ci+2}" data-act="appt" data-id="${a.id}"><b>${a.start} ${esc(p.name)}${a.online?' · app':''}${a.rem?`<span class="remk" title="${esc(remTxt(a.rem))}">${ic('check',13)}</span>`:''}</b><span>${esc(a.type)}</span></button>`}).join('');
+  const m0=Math.min(480,...ap.map(a=>Math.floor(tmin(a.start)/60)*60)),m1=Math.min(1440,Math.max(1200,...ap.map(a=>Math.ceil((tmin(a.start)+(+a.dur||30))/60)*60))),nR=(m1-m0)/5;
+  const qs=[];for(let m=m0;m<m1;m+=15)qs.push(m);
+  const cells=qs.map(m=>{const r=(m-m0)/5+2,t=tstr(m),cl=m%60===0?' h':m%30===0?'':' q';return `<div class="tlb" style="grid-row:${r} / span 3;grid-column:1">${m%60===0?t:''}</div>`+shown.map((c,ci)=>`<button class="slot${cl}" style="grid-row:${r} / span 3;grid-column:${ci+2}" data-act="newappt" data-col="${c.id}" data-time="${t}" aria-label="Nuevo turno ${esc(c.name)} ${t}"></button>`).join('')}).join('');
+  const lay={};for(const c of shown){const L=ap.filter(a=>a.col===c.id).map(a=>{const s0=tmin(a.start);return{a,s:s0,e:s0+Math.max(10,+a.dur||30)}}).sort((x,y)=>x.s-y.s||y.e-x.e);let cl=[],ce=-1;
+    const flush=()=>{const ln=[];for(const it of cl){let k=ln.findIndex(e=>e<=it.s);if(k<0){k=ln.length;ln.push(0)}ln[k]=it.e;it.k=k}for(const it of cl)it.n=ln.length;cl=[]};
+    for(const it of L){if(cl.length&&it.s>=ce){flush();ce=-1}cl.push(it);ce=Math.max(ce,it.e)}flush();for(const it of L)lay[it.a.id]=it}
+  const items=ap.map(a=>{const ci=shown.findIndex(c=>c.id===a.col),p=pet(a.petId),L=lay[a.id],r=Math.max(0,Math.min(nR-1,Math.floor((L.s-m0)/5))),span=Math.max(1,Math.min(nR-r,Math.round((L.e-L.s)/5))),sm=span<5,end=tstr(Math.min(1440,tmin(a.start)+(+a.dur||30))),
+    lane=L.n>1?`;justify-self:start;width:calc((100% - 6px)/${L.n} - 2px);margin-left:calc(3px + (100% - 6px)/${L.n}*${L.k})`:'',chk=a.rem?`<span class="remk" title="${esc(remTxt(a.rem))}">${ic('check',13)}</span>`:'';
+    return `<button class="appt${sm?' sm':span===5?' md':''} c-${ST[a.status][1]}" style="grid-row:${r+2} / span ${span};grid-column:${ci+2}${lane}" data-act="appt" data-id="${a.id}" title="${esc(`${a.start} a ${end} · ${p.name} · ${a.type} (${durTxt(+a.dur||30)})`)}">${sm?`<b>${a.start} ${esc(p.name)}${a.online?' · app':''} <span class="sub">${esc(a.type)}</span>${chk}</b>`:`<b>${a.start} ${esc(p.name)}${a.online?' · app':''}${chk}</b><span>${esc(a.type)}</span>`}</button>`}).join('');
   const label=new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   return `<div class="head"><div><h1>Agenda</h1><p class="sub">${esc(label)} · ${ap.length} turnos · tocá un hueco para dar turno</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${agModes()}<button class="btn" data-act="agday" data-d="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="agday" data-d="0">Hoy</button><button class="btn" data-act="agday" data-d="1" aria-label="Día siguiente">›</button>${can('avisos')&&d>=TODAY?(()=>{const l=remAll(d),n=l.filter(a=>!a.rem).length;return l.length?`<button class="btn" data-act="remlist" data-d="${d}">${ic('chat',16)} Recordar turnos${n?` (${n})`:''}</button>`:''})():''}<button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
   <div class="chips" role="tablist" aria-label="Agendas">${[['','Todas las agendas'],...cols().map(c=>[c.id,c.name])].map(([k,t])=>`<button class="chip${(U.agCol||'')===k?' on':''}" role="tab" aria-selected="${(U.agCol||'')===k}" data-act="agcol" data-k="${k}">${esc(t)}</button>`).join('')}</div><div class="panel scroll" style="padding:8px 8px 12px"><div class="ag" style="grid-template-columns:56px repeat(${shown.length},minmax(150px,1fr));min-width:${56+shown.length*165}px">${shown.map((c,ci)=>`<div class="colh" style="grid-row:1;grid-column:${ci+2}">${esc(c.name)}</div>`).join('')}${cells}${items}</div></div>
@@ -1208,7 +1231,7 @@ V.config=()=>{
 /* ---------- App del dueño ---------- */
 const brName=id=>(S.branches.find(b=>b.id===(id||'b1'))||{name:'—'}).name;
 function freeSlots(br,date){const oc=S.cols.filter(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id));const now=nowT();
-  return SLOTS.filter(t=>!(date===TODAY&&t<=now)).filter(t=>oc.some(c=>!S.appts.some(a=>a.col===c.id&&a.date===date&&a.start===t&&!['reprogramado','ausente'].includes(a.status))))}
+  return SLOTS.filter(t=>!(date===TODAY&&t<=now)).filter(t=>oc.some(c=>!overlapsOf(c.id,date,t,30).length))}
 V.app=()=>{
   const c=client(U.appC)||S.clients[0];if(!c)return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Cargá un cliente con su mascota y acá vas a ver la app como la ve el dueño.</p></div><button class="btn pri" data-act="nuevo">Nuevo cliente y mascota</button></div>`;U.appC=c.id;
   const ps=S.pets.filter(p=>p.clientId===c.id&&!p.dead);let p=pet(U.appPet);if(!p||p.clientId!==c.id)p=ps[0];U.appPet=p?p.id:'';
@@ -1396,17 +1419,23 @@ function hcHTML(p){const c=client(p.clientId),items=S.visits.filter(v=>v.petId==
 
 /* ---------- Modales ---------- */
 const TPL={Control:'Estado general bueno. Mucosas rosadas, TLLC < 2 s. Ganglios sin particularidades. Auscultación cardiopulmonar normal. Abdomen blando, no doloroso.',Vacunación:'Estado general bueno. Mucosas rosadas. Auscultación normal. Apto para vacunar.',Consulta:'',Urgencia:'Estado de conciencia:\nDeshidratación:\nMucosas y TLLC:\nDolor:',['Control post-quirúrgico']:'Herida limpia, sin secreción ni inflamación. Puntos en su lugar.'};
-function turnoModal(col,time,petId,date){
-  const d=date||(U.view==='agenda'?U.agDate:TODAY);
+function turnoModal(col,time,petId,date,dur){
+  const d=date||(U.view==='agenda'?U.agDate:TODAY),dd=DURS.includes(+dur)?+dur:(U.lastDur||30);
   modal(`${mh(U.reprog?'Reprogramar turno':'Nuevo turno')}<form data-form="turno"><div class="fg">
   <label class="full">Paciente<select name="pet" required>${petOpts(petId)}</select></label>
   <label>Día<input type="date" name="date" value="${d}" required></label>
-  <label>Hora<select name="start">${SLOTS.map(t=>`<option${t===time?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Hora<input type="time" name="start" value="${esc(time||'09:00')}" required></label>
   <label>Agenda<select name="col">${cols().map(c=>`<option value="${c.id}"${c.id===col?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
-  <label>Duración<select name="dur"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+  <label>Duración<select name="dur">${DURS.map(m=>`<option value="${m}"${m===dd?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
+  <p class="full thint" id="thint" aria-live="polite"></p>
   <label class="full">Tipo de turno${comboHTML('tipos',`name="type" placeholder="Elegí o escribí: control, vacunación, ecografía…" required value="${esc(U.reprogType||'')}"`)}</label>
   </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog?'Reprogramar':'Dar turno'}</button></div></form>`);
+  turnoHint();
 }
+function turnoHint(){const f=$('form[data-form=turno]'),h=$('#thint');if(!f||!h)return;const g=n=>(f.querySelector(`[name=${n}]`)||{}).value||'',st=g('start');if(!st){h.textContent='';return}
+  const dur=+g('dur')||30,ov=overlapsOf(g('col'),g('date'),st,dur,U.reprog);
+  h.innerHTML=`De ${st} a ${tstr(Math.min(1439,tmin(st)+dur))}.`+(ov.length?` <span class="warnt">Se superpone con ${ov.map(a=>`${a.start} ${esc(pet(a.petId).name)} (${durTxt(+a.dur||30)})`).join(', ')}: queda como sobreturno.</span>`:'')}
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('form[data-form=turno]'))turnoHint()}));
 
 /* ---------- Menú ---------- */
 const MENU=[
@@ -1515,7 +1544,7 @@ const COMBOS={
 const comboHTML=(k,attrs)=>`<span class="combo"><input ${attrs} data-combo="${k}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button type="button" class="combobtn" data-act="combo" tabindex="-1" aria-label="Ver opciones"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="combolist" role="listbox" hidden></span></span>`;
 function comboOpen(inp,all){const box=inp.parentNode.querySelector('.combolist'),q=all?'':norm(inp.value.trim()),cur=norm(inp.value.trim());let h='',n=0;
   for(const[g,opts]of COMBOS[inp.dataset.combo]||[]){const os=opts.filter(o=>!q||norm(o).includes(q));if(!os.length)continue;h+=`<span class="cgh">${esc(g)}</span>`+os.map(o=>{n++;return `<span class="copt${norm(o)===cur?' sel':''}" role="option" data-v="${esc(o)}">${esc(o)}</span>`}).join('')}
-  box.innerHTML=n?h:`<span class="cnone">No está en la lista: se guarda como lo escribiste.</span>`;box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i='-1'}
+  box.innerHTML=n?h:`<span class="cnone">No está en la lista: se guarda como lo escribiste.</span>`;box.classList.toggle('empty',!n);box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i='-1'}
 function comboClose(inp){const box=inp&&inp.parentNode.querySelector('.combolist');if(box){box.hidden=true;inp.setAttribute('aria-expanded','false')}}
 function comboPick(inp,v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));comboClose(inp)}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[data-combo]');if(i)comboOpen(i,true)});
@@ -1863,7 +1892,7 @@ document.addEventListener('click',async e=>{
     else{const map={hoy:'agenda',avisos:'avisos',ventas:'ventas',visitas:'pacientes',vacunas:'avisos',desparas:'avisos',clientes:'pacientes',internados:'internacion',stock:'stock'};const v=map[t];if(allowed(v))go(v);else toast('Tu usuario no tiene acceso a esa sección')}
     break}
   case 'vencidos':vencModal();break;
-  case 'reprog':{const ap=S.appts.find(x=>x.id===id);U.reprog=id;U.reprogType=ap.type;turnoModal(ap.col,ap.start,ap.petId,D(1));break}
+  case 'reprog':{const ap=S.appts.find(x=>x.id===id);U.reprog=id;U.reprogType=ap.type;turnoModal(ap.col,ap.start,ap.petId,D(1),ap.dur);break}
   case 'abrircaja':abrirCaja();break;
   case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts()}</select></label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${(S.ticket[BR()]||0)+1}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'llamar':{const q=S.queue.find(x=>x.id===id);q.status='llamado';log(`Llamó a ${pet(q.petId).name} (Nº ${q.n})`);save();render();toast(`Número ${q.n}: ${pet(q.petId).name} al consultorio`);break}
@@ -2114,7 +2143,7 @@ document.addEventListener('submit',async e=>{
   case 'epclose':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if((fd.sum||'').trim())S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Cierre',note:fd.sum.trim(),files:[]});for(const x of probsOf(p))if(fd['res_'+x.id]){x.status='resuelto';x.resolved=TODAY}e.status='cerrado';e.end=TODAY;log(`Cerró el episodio ${e.title} de ${p.name}`);save();closeModal();render();toast('Episodio cerrado');break}
   case 'probadd':{const p=pet(U.petId),x={id:uid(),name:fd.name.trim(),status:fd.chron?'cronico':'activo',since:TODAY,resolved:''};probsOf(p).push(x);log(`Agregó el problema ${x.name} a ${p.name}`);const wasOpen=pmOpen();save();render();if(wasOpen){U.pmFocus=true;openProbMan()}toast('Problema agregado');break}
   case 'proc':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);S.procs.push({id:uid(),petId:p.id,episodeId:e.id,date:fd.date,type:fd.type,name:fd.name.trim(),detail:(fd.detail||'').trim()});log(`Registró ${fd.type.toLowerCase()} de ${p.name}: ${fd.name.trim()}`);save();closeModal();render();toast('Guardado');break}
-  case 'turno':{S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur,status:'confirmado'});
+  case 'turno':{U.lastDur=+fd.dur||30;S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur||30,status:'confirmado'});
     if(U.reprog){const old=S.appts.find(x=>x.id===U.reprog);if(old)old.status='reprogramado';U.reprog=null;U.reprogType=''}
     log(`Dio turno a ${pet(fd.pet).name} el ${fmtS(fd.date)} ${fd.start}`);
     save();closeModal();if(U.view==='agenda')U.agDate=fd.date;render();toast(`Turno dado: ${pet(fd.pet).name}, ${fmtS(fd.date)} ${fd.start}`);break}
@@ -2175,7 +2204,7 @@ document.addEventListener('submit',async e=>{
     if(fd.ch==='SMS'){if(S.smsCredit<parts){toast('No te alcanzan los SMS: cargá más en Configuración');break}S.smsCredit-=parts}
     S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(`${fd.ch} enviado (simulado)`);break}
   case 'apptonline':{const p=pet(U.appPet),br=U.appBr,date=U.appDate,start=fd.start;if(!start)break;
-    const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!S.appts.some(a=>a.col===c.id&&a.date===date&&a.start===start&&!['reprogramado','ausente'].includes(a.status)));if(!col){toast('Ese horario se acaba de ocupar');render();break}
+    const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!overlapsOf(c.id,date,start,30).length);if(!col){toast('Ese horario se acaba de ocupar');render();break}
     S.appts.push({id:uid(),br,date,start,col:col.id,petId:p.id,type:fd.type+(fd.note?' · '+fd.note.trim():''),dur:30,status:'pedido',online:true});
     log(`Pedido de turno desde la app: ${p.name} (${client(p.clientId).name}), ${fmtS(date)} ${start}`);U.appMsg=`¡Listo! Pediste turno para ${p.name} el ${fmtS(date)} a las ${start}. Te van a confirmar por WhatsApp.`;save();render();toast('Turno pedido desde la app');break}
   case 'egreso':S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:+fd.amount,pay:fd.pay,concept:fd.concept});log(`Registró un egreso de ${money(+fd.amount)}: ${fd.concept}`);save();closeModal();render();toast('Egreso registrado');break;
