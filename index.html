@@ -753,7 +753,7 @@ function migrate7(S){
 const agName=n=>{const w=n.trim().split(/\s+/);return /^(dr|dra|enf|med|vet)\.?$/i.test(w[0])&&w.length>2?w[0]+' '+w[w.length-1]:n.trim()};
 
 const KEY='vete-prototipo-v5';
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://wjuzclpdzicsaclabgar.supabase.co',key:'sb_publishable_cM_X0x0H5Cglaesvxkg1ow_yRehhoXH'};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(S&&S.v===5){(S.visits||[]).forEach(oneBox);const r=(S.users||[]).find(u=>u.id==='u2');if(r&&!r.perms)r.perms=['clin','venta','stock','stats','avisos'];S.v=6;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1719,7 +1719,7 @@ async function cloudLoadAll(){const rows=[];for(let from=0;;from+=1000){const{da
   for(const c of st.__cols||[])if(!st[c])st[c]=[];delete st.__cols;return st}
 async function cloudBoot(){
   $('#main').innerHTML=`<div class="cloudload"><div class="spin" aria-hidden="true"></div><p>Conectando con la nube…</p></div>`;
-  try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');
+  try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
     SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
     CL.on=true;cloudSetStatus('saving');
     let st=await cloudLoadAll(),fresh=false;
