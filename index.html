@@ -494,6 +494,15 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .cobamt{background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;font:700 15px Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
 .cobamt:hover{border-color:var(--line);background:var(--soft)}
 .cobf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+
+.cloudst{display:grid;place-items:center;width:36px;height:44px;color:#2B8A3E}
+.cloudst[hidden]{display:none}
+.cloudst.saving{color:var(--muted);animation:cpulse 1s ease-in-out infinite}
+.cloudst.error{color:#E03131}
+@keyframes cpulse{50%{opacity:.35}}
+.cloudload{display:grid;place-items:center;gap:14px;padding:18vh 0;color:var(--muted)}
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -507,7 +516,7 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
       <button class="hamb" type="button" data-act="openmenu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="homeb" type="button" data-act="go" data-v="inicio" aria-label="Ir al inicio" title="Inicio"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></button>
       <span class="tbrand hamb-brand" id="tbrand"></span>
       <div class="gqw"><input id="gq" type="search" placeholder="Buscar mascota, dueño, DNI o teléfono" aria-label="Buscar en todo el sistema" autocomplete="off" aria-controls="srch"><div class="srch" id="srch" role="listbox"></div></div>
-      <span class="bellw"><button class="bell" type="button" data-act="notif" id="bell" aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden></span></button><div class="npanel" id="npanel" hidden role="dialog" aria-label="Notificaciones"></div></span>
+      <span class="cloudst" id="cloudst" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.5 4.5 0 0 0 7 18z"/></svg></span><span class="bellw"><button class="bell" type="button" data-act="notif" id="bell" aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden></span></button><div class="npanel" id="npanel" hidden role="dialog" aria-label="Notificaciones"></div></span>
       <span class="who"><svg class="ic uic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><label for="role" class="vh">Usuario</label>
         <select id="role">
         </select></span>
@@ -744,12 +753,13 @@ function migrate7(S){
 const agName=n=>{const w=n.trim().split(/\s+/);return /^(dr|dra|enf|med|vet)\.?$/i.test(w[0])&&w.length>2?w[0]+' '+w[w.length-1]:n.trim()};
 
 const KEY='vete-prototipo-v5';
+const CLOUD={url:'',key:''};
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(S&&S.v===5){(S.visits||[]).forEach(oneBox);const r=(S.users||[]).find(u=>u.id==='u2');if(r&&!r.perms)r.perms=['clin','venta','stock','stats','avisos'];S.v=6;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(!S||!(S.v===6||S.v===7))S=seed();
 if(S.v===6)migrate7(S);
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('El navegador se quedó sin espacio para guardar. Probá reiniciar los datos de ejemplo.');return false}}
+function save(){if(typeof cloudQueue==='function')cloudQueue();try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){if(typeof CL!=='undefined'&&CL.on)return true;toast('El navegador se quedó sin espacio para guardar. Probá reiniciar los datos de ejemplo.');return false}}
 
 const U={draft:(()=>{try{return JSON.parse(localStorage.getItem('vete-borrador-v1'))}catch(e){return null}})(),view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},uid:'u1',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
 const ROLES={admin:'Administración',vet:'Veterinario/a',rec:'Recepción',pelu:'Peluquería'};
@@ -1271,14 +1281,14 @@ const evTitle=v=>isEst(v)?v.motivo:(v.motivo&&v.motivo!=='Evolución'?v.motivo:'
 const FDB={mem:new Map(),urls:new Map(),p:null,
   open(){if(this.p)return this.p;this.p=new Promise(res=>{try{const r=indexedDB.open('vete-archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return this.p},
   async put(id,blob){this.mem.set(id,blob);const db=await this.open();if(!db)return;await new Promise(r=>{try{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id);tx.oncomplete=tx.onerror=tx.onabort=()=>r()}catch(e){r()}})},
-  async get(id){if(this.mem.has(id))return this.mem.get(id);if(id.startsWith('demo:')){const b=demoPdf(id.slice(5));this.mem.set(id,b);return b}const db=await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+  async get(id){if(this.mem.has(id))return this.mem.get(id);if(id.startsWith('demo:')){const b=demoPdf(id.slice(5));this.mem.set(id,b);return b}const db=await this.open();let b=db?await new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}}):null;if(!b&&typeof cloudGetFile==='function'){b=await cloudGetFile(id);if(b)await this.put(id,b)}return b},
   async url(id){if(this.urls.has(id))return this.urls.get(id);const b=await this.get(id);if(!b)return '';const u=URL.createObjectURL(b);this.urls.set(id,u);return u}};
 async function storeFiles(list){const files=[];let text='';
   for(const file of [...(list||[])]){
     if(/^text\/plain/.test(file.type)||/\.txt$/i.test(file.name)){try{text+=(text?'\n\n':'')+(await file.text()).trim()}catch(e){}continue}
     if((file.type||'').startsWith('image/')){files.push(await toThumb(file));continue}
     if(file.size>25e6){toast(`${file.name} pesa más de 25 MB`);continue}
-    const fid='f'+uid();await FDB.put(fid,file);files.push({name:file.name,type:file.type||(/\.pdf$/i.test(file.name)?'application/pdf':''),size:file.size,fid})}
+    const fid='f'+uid();await FDB.put(fid,file);await cloudPutFile(fid,file);files.push({name:file.name,type:file.type||(/\.pdf$/i.test(file.name)?'application/pdf':''),size:file.size,fid})}
   return{files,text}}
 const isPdf=f=>/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
 function filesHTML(v){const fs=v.files||[];const imgs=fs.map((f,i)=>[f,i]).filter(([f])=>f&&f.src);
@@ -1519,7 +1529,8 @@ function up6(d){(d.visits||[]).forEach(oneBox);const r=(d.users||[]).find(u=>u.i
 function datosHTML(){const imps=(S.imports||[]).slice().reverse();
   const xr=(t,d,btn,extra)=>`<div class="xrow"><div><b>${t}</b><div class="small">${d}</div>${extra||''}</div>${btn}</div>`;
   const pick=(k,l)=>`<label class="btn${k==='bk'?'':' pri'} filebtn">${l}<input type="file" data-imp="${k}" accept="${k==='bk'?'.json,application/json':'.xlsx,.csv,.txt,text/csv'}"></label>`;
-  return `<div class="cols2 datos">
+  const cloudP=CL.on?`<section class="panel" style="margin-bottom:18px"><div class="ph"><h2>Datos en la nube</h2><span class="cloudst ${CL.status}" style="display:inline-flex"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.5 4.5 0 0 0 7 18z"/></svg></span></div><p class="small" style="margin:0">Todo lo que se carga queda en la base de datos de la veterinaria (${esc(CLOUD.url.replace(/^https?:\/\//,''))}) y lo ven al instante todos los que usan el sistema. La apariencia, el usuario elegido y los borradores quedan en cada navegador. ${CL.status==='ok'?'Estado: todo guardado.':CL.status==='saving'?'Estado: guardando…':'Estado: sin conexión, reintentando.'}</p></section>`:'';
+  return `${cloudP}<div class="cols2 datos">
   <section class="panel"><h2>Exportar</h2>
     ${xr('Copia de seguridad completa','Todo el sistema en un archivo: clientes, mascotas, historias, turnos, caja, stock, usuarios y configuración. Guardala aparte o usala para pasar los datos a otra computadora.','<button class="btn pri" data-act="xbackup">Descargar .json</button>','<label class="check" style="margin-top:6px;min-height:0"><input type="checkbox" id="bkfiles" checked style="width:18px;height:18px;min-height:0"> Incluir los archivos adjuntos (PDF, Word)</label>')}
     ${xr('Historias clínicas en planilla','Una fila por evolución o estudio: fecha, paciente, dueño, profesional, motivo, texto, signos vitales y problemas. Se abre con Excel.','<button class="btn" data-act="xhc">Descargar .csv</button>')}
@@ -1666,6 +1677,67 @@ function cobrosHTML(){const by={};for(const ch of S.charges.filter(c=>!c.paid))(
   return `<section class="panel cobros"><div class="ph"><h2>Para cobrar</h2><span class="small">${cs.length} cuenta${cs.length===1?'':'s'} · ${money(sum(cs.flatMap(x=>x.chs).map(x=>x.amount)))}</span></div><p class="small" style="margin:-4px 0 10px">Se arma solo con lo que registran los veterinarios, con los precios de la lista. Revisá, ajustá si hace falta y cobrá.</p>
   <div class="cobgrid">${cs.map(({c,chs})=>`<div class="cobc"><div class="cobh"><b>${esc(c.name)}</b><span class="small">${esc(c.tel)}</span></div>${chs.map(ch=>`<div class="cobi"><div><span>${esc(ch.concept)}</span><div class="small">${ch.date===TODAY?'Hoy':fmtS(ch.date)}${ch.time?' '+esc(ch.time):''}${ch.by?' · '+esc(ch.by):''}</div></div><button class="cobamt" data-act="chadj" data-id="${ch.id}" title="Ajustar o bonificar">${money(ch.amount)}</button></div>`).join('')}<div class="cobf"><span>Total <b>${money(sum(chs.map(x=>x.amount)))}</b></span><button class="btn sm pri" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar</button></div></div>`).join('')}</div></section>`}
 
+/* ---------- nube (Supabase): una fila por registro, sincronización en tiempo real ---------- */
+const CL={on:false,ready:false,last:new Map(),pos:new Map(),me:'c'+Math.random().toString(36).slice(2,10),timer:null,busy:false,again:false,status:'local',err:'',dirtyView:false,seq:0};
+let SB=null;
+const cloudWanted=()=>!!(CLOUD.url&&CLOUD.key)&&!window.claude;
+const rk=(c,i)=>c+'\u0001'+i;
+function keyOf(x){if(x.id!=null)return String(x.id);if(!x._k)x._k=uid();return x._k}
+function cloudRows(st){const out=new Map(),cols=[];
+  for(const[k,v]of Object.entries(st)){if(Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){cols.push(k);v.forEach((x,i)=>out.set(rk(k,keyOf(x)),{col:k,id:keyOf(x),data:x,i}))}else out.set(rk('_meta',k),{col:'_meta',id:k,data:v,i:0})}
+  out.set(rk('_meta','__cols'),{col:'_meta',id:'__cols',data:cols,i:0});return out}
+function cloudSetStatus(st,err){CL.status=st;CL.err=err||'';const el=$('#cloudst');if(!el)return;el.hidden=!CL.on;el.className='cloudst '+st;
+  el.title=st==='ok'?'Datos en la nube: todo guardado':st==='saving'?'Guardando en la nube…':st==='error'?'Sin conexión con la nube: reintentando. '+(err||''):'Conectando con la nube…';
+  el.setAttribute('aria-label',el.title)}
+function cloudQueue(){if(!CL.on||!CL.ready)return;clearTimeout(CL.timer);CL.timer=setTimeout(cloudFlush,250)}
+async function cloudFlush(){if(!CL.on||!CL.ready)return;if(CL.busy){CL.again=true;return}CL.busy=true;
+  const now=cloudRows(S),ups=[],dels=[];
+  for(const[k,r]of now){const j=JSON.stringify(r.data);if(CL.last.get(k)!==j){if(!CL.pos.has(k))CL.pos.set(k,r.col==='_meta'?0:Date.now()+(CL.seq++)/1000);ups.push({k,j,row:{col:r.col,id:r.id,pos:CL.pos.get(k),data:r.data,updated_by:CL.me,updated_at:new Date().toISOString()}})}}
+  for(const k of CL.last.keys())if(!now.has(k)){const[col,id]=k.split('\u0001');dels.push({k,col,id})}
+  if(!ups.length&&!dels.length){CL.busy=false;cloudSetStatus('ok');return}
+  cloudSetStatus('saving');
+  try{
+    for(let i=0;i<ups.length;i+=300){const part=ups.slice(i,i+300);const{error}=await SB.from('registros').upsert(part.map(x=>x.row),{onConflict:'col,id'});if(error)throw error;for(const x of part)CL.last.set(x.k,x.j)}
+    const byCol={};for(const d of dels)(byCol[d.col]||(byCol[d.col]=[])).push(d);
+    for(const[col,ds]of Object.entries(byCol))for(let i=0;i<ds.length;i+=200){const part=ds.slice(i,i+200);const{error}=await SB.from('registros').delete().eq('col',col).in('id',part.map(x=>x.id));if(error)throw error;for(const x of part){CL.last.delete(x.k);CL.pos.delete(x.k)}}
+    cloudSetStatus('ok')}
+  catch(e){cloudSetStatus('error',e&&e.message||'');setTimeout(cloudQueue,5000)}
+  finally{CL.busy=false;if(CL.again){CL.again=false;cloudQueue()}}}
+const editingNow=()=>{const a=document.activeElement;return $('#ov').classList.contains('open')||!!(a&&a!==document.body&&a.closest&&a.closest('#main')&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))};
+function cloudRerender(){updateBell();if(editingNow()){CL.dirtyView=true;return}render()}
+setInterval(()=>{if(CL.dirtyView&&!editingNow()){CL.dirtyView=false;render()}},1000);
+function cloudApply(pl){const n=pl.new||{},o=pl.old||{},ev=pl.eventType,col=n.col||o.col,id=n.id||o.id;if(!col||!id)return;const k=rk(col,id);
+  if(ev==='DELETE'){if(!CL.last.has(k))return;CL.last.delete(k);CL.pos.delete(k);if(col!=='_meta'){const arr=S[col];if(arr){const i=arr.findIndex(x=>keyOf(x)===id);if(i>=0)arr.splice(i,1)}}}
+  else{if(n.updated_by===CL.me)return;const j=JSON.stringify(n.data);if(CL.last.get(k)===j)return;CL.last.set(k,j);CL.pos.set(k,n.pos);
+    if(col==='_meta'){if(id!=='__cols')S[id]=n.data}else{const arr=S[col]||(S[col]=[]);const i=arr.findIndex(x=>keyOf(x)===id);if(i>=0)arr[i]=n.data;else{let at=arr.length;while(at>0&&(CL.pos.get(rk(col,keyOf(arr[at-1])))??0)>n.pos)at--;arr.splice(at,0,n.data)}}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(CL.rt);CL.rt=setTimeout(cloudRerender,150)}
+const loadScript=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error('No se pudo cargar '+src));document.head.appendChild(sc)});
+async function cloudLoadAll(){const rows=[];for(let from=0;;from+=1000){const{data,error}=await SB.from('registros').select('col,id,pos,data').order('col').order('pos').order('id').range(from,from+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+  if(!rows.length)return null;const st={};
+  for(const r of rows){CL.pos.set(rk(r.col,r.id),r.pos);if(r.col==='_meta')st[r.id]=r.data;else(st[r.col]||(st[r.col]=[])).push(r.data)}
+  for(const c of st.__cols||[])if(!st[c])st[c]=[];delete st.__cols;return st}
+async function cloudBoot(){
+  $('#main').innerHTML=`<div class="cloudload"><div class="spin" aria-hidden="true"></div><p>Conectando con la nube…</p></div>`;
+  try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js');
+    SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
+    CL.on=true;cloudSetStatus('saving');
+    let st=await cloudLoadAll(),fresh=false;
+    if(!st){st=seed();migrate7(st);fresh=true}
+    else{if(st.v===5)up6(st);if(st.v===6)migrate7(st)}
+    if(!st.fx1)fixStudies(st);
+    S=st;
+    if(!fresh){for(const[k,r]of cloudRows(S))if(CL.pos.has(k))CL.last.set(k,JSON.stringify(r.data))}
+    CL.ready=true;
+    SB.channel('registros-vete').on('postgres_changes',{event:'*',schema:'public',table:'registros'},cloudApply).subscribe(st2=>{if(st2==='CHANNEL_ERROR'||st2==='TIMED_OUT')cloudSetStatus('error','tiempo real');else if(st2==='SUBSCRIBED'&&CL.status==='error')cloudSetStatus('ok')});
+    await cloudFlush();
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    route();if(fresh)toast('Base de datos en la nube creada con los datos de ejemplo')}
+  catch(e){CL.on=false;CL.ready=false;cloudSetStatus('local');route();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}}
+/* archivos adjuntos: también al almacenamiento de la nube */
+async function cloudPutFile(fid,blob){if(!CL.on||!SB)return;try{await SB.storage.from('archivos').upload(fid,blob,{contentType:blob.type||'application/octet-stream',upsert:true})}catch(e){console.warn(e)}}
+async function cloudGetFile(fid){if(!CL.on||!SB)return null;try{const{data,error}=await SB.storage.from('archivos').download(fid);if(error)return null;return data}catch(e){return null}}
+
 function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
@@ -1762,7 +1834,7 @@ document.addEventListener('click',async e=>{
     log(`Importó ${pl.summary} desde ${I.name}`);U.imp=null;save();closeModal();render();toast('Importado: '+pl.summary);break}
   case 'impundo':{const m=(S.imports||[]).find(x=>x.id===id);if(!m)break;modal(`${mh('Deshacer importación')}<p>Se borran <b>${esc(m.summary)}</b> que se importaron desde ${esc(m.file)}${m.pets.length?', incluidas las evoluciones que se hayan cargado después en esas mascotas':''}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="impundook" data-id="${m.id}">Deshacer</button></div>`);break}
   case 'impundook':{const m=(S.imports||[]).find(x=>x.id===id);if(!m)break;const vs=new Set(m.visits),ps=new Set(m.pets),cs=new Set(m.clients);S.visits=S.visits.filter(v=>!vs.has(v.id)&&!ps.has(v.petId));S.appts=S.appts.filter(a=>!ps.has(a.petId));S.pets=S.pets.filter(p=>!ps.has(p.id));S.clients=S.clients.filter(c=>!cs.has(c.id)||S.pets.some(p=>p.clientId===c.id));S.imports=S.imports.filter(x=>x.id!==id);log(`Deshizo la importación de ${m.file}`);save();closeModal();render();toast('Importación deshecha');break}
-  case 'bkok':{const bk=U.bk;if(!bk)break;for(const[fid,u]of Object.entries(bk.files||{})){const bl=await dataURLToBlob(u);if(bl)await FDB.put(fid,bl)}const d=bk.data;if(d.v===5)up6(d);if(d.v===6)migrate7(d);if(d.v!==7){toast('La copia es de una versión que no reconozco');break}if(!d.fx1)fixStudies(d);
+  case 'bkok':{const bk=U.bk;if(!bk)break;for(const[fid,u]of Object.entries(bk.files||{})){const bl=await dataURLToBlob(u);if(bl){await FDB.put(fid,bl);await cloudPutFile(fid,bl)}}const d=bk.data;if(d.v===5)up6(d);if(d.v===6)migrate7(d);if(d.v!==7){toast('La copia es de una versión que no reconozco');break}if(!d.fx1)fixStudies(d);
     S=d;U.bk=null;U.attend=null;U.compose=null;log(`Restauró una copia de seguridad (${bk.name})`);save();closeModal();go('inicio');toast('Copia restaurada');break}
   case 'notif':toggleNotif();break;
   case 'nall':{for(const x of notifs())seenOf()[x.id]=true;saveSeen();updateBell();break}
@@ -1869,7 +1941,7 @@ document.addEventListener('click',async e=>{
   case 'ap':{const k=b.dataset.k;P[k]=b.dataset.v;saveP();render();break}
   case 'tmove':{const i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=P.tiles.length)break;const t=P.tiles[i];P.tiles[i]=P.tiles[j];P.tiles[j]=t;saveP();render();const nb=document.querySelector(`[data-act=tmove][data-i="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-act=tmove][data-i="${j}"]`);if(nb)nb.focus();break}
   case 'apreset':{const keep={product:P.product,clinic:P.clinic,branchId:P.branchId};P=Object.assign(DEFAULT_P(),keep);saveP();render();toast('Apariencia restablecida');break}
-  case 'reset':closeMenu();modal(`${mh('Reiniciar datos de ejemplo')}<p>Elegí cómo arrancar. Se borra todo lo que cargaste en este navegador; tu apariencia se mantiene.</p><div style="display:grid;gap:8px;margin-top:10px"><button class="petcard" data-act="doreset"><b>Con datos de ejemplo</b><span class="small">Clientes, turnos, internados y 90 días de ventas inventados, para recorrer todo.</span></button><button class="petcard" data-act="doempty"><b>Vacío, para cargar mis datos</b><span class="small">Sin clientes ni movimientos. Quedan productos, servicios, proveedores y agendas de ejemplo para editar.</span></button></div><div class="mf"><button class="btn" data-act="close">Cancelar</button></div>`);break;
+  case 'reset':closeMenu();modal(`${mh('Reiniciar datos de ejemplo')}<p>Elegí cómo arrancar. ${CL.on?'<b>Ojo: los datos están en la nube, así que esto cambia los datos de todos los que usan el sistema.</b>':'Se borra todo lo que cargaste en este navegador; tu apariencia se mantiene.'}</p><div style="display:grid;gap:8px;margin-top:10px"><button class="petcard" data-act="doreset"><b>Con datos de ejemplo</b><span class="small">Clientes, turnos, internados y 90 días de ventas inventados, para recorrer todo.</span></button><button class="petcard" data-act="doempty"><b>Vacío, para cargar mis datos</b><span class="small">Sin clientes ni movimientos. Quedan productos, servicios, proveedores y agendas de ejemplo para editar.</span></button></div><div class="mf"><button class="btn" data-act="close">Cancelar</button></div>`);break;
   case 'doempty':{S=seed();migrate7(S);for(const k of ['clients','pets','visits','apps','appts','queue','hosp','boarding','charges','cash','sales','purchases','messages','log'])S[k]=[];S.hist={b1:{},b2:{}};S.notified={};S.cajaOpen={};S.ticket={b1:0,b2:0};S.branches=S.branches.slice(0,1);S.cols=S.cols.filter(c=>(c.br||'b1')==='b1');S.settings.onlineCols=S.settings.onlineCols.filter(id=>S.cols.some(c=>c.id===id));P.branchId='';saveP();U.cart=[];U.saleClient='';U.appC='';U.petId=null;U.clientId=null;save();closeModal();go('inicio');toast('Listo: sistema vacío para cargar tus datos');break}
   case 'doreset':S=seed();migrate7(S);U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
   }
@@ -2052,8 +2124,7 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('hashchange',route);
 setInterval(()=>{if(U.view==='inicio'&&!$('#ov').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest('main')))render()},60000);
-if(!S.fx1){fixStudies(S);save()}
-route();
+if(cloudWanted())cloudBoot();else{if(!S.fx1){fixStudies(S);save()}route()}
 }
 </script>
 </body>
