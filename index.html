@@ -408,6 +408,36 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .btn.estb{background:#0B7285;border-color:#0B7285;color:#fff}
 .btn.estb:hover{background:#095C6B;border-color:#095C6B;color:#fff}
 .pname .small{font-weight:400}
+
+.combo{position:relative;display:block}
+.combo input{padding-right:40px}
+.combobtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;background:none;border:0;border-radius:8px;color:var(--muted);cursor:pointer}
+.combobtn:hover{background:var(--soft);color:var(--ink)}
+.combolist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:70;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);max-height:300px;overflow:auto;padding:6px;display:block}
+.combolist[hidden]{display:none}
+.cgh{display:block;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 4px}
+.copt{display:block;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink)}
+.copt:hover,.copt.on{background:var(--soft)}
+.copt.sel{font-weight:700;color:var(--accent)}
+.cnone{display:block;padding:10px;color:var(--muted);font-size:14px}
+.bellw{position:relative;display:flex;align-items:center}
+.bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.bell:hover{border-color:var(--accent);color:var(--accent)}
+.bdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#E03131;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--panel)}
+.npanel{position:absolute;top:calc(100% + 8px);right:0;width:min(400px,calc(100vw - 24px));max-height:min(520px,calc(100vh - 90px));overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.28);z-index:40;padding:6px}
+.npanel[hidden]{display:none}
+.nph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 8px;position:sticky;top:-6px;background:var(--panel)}
+.nph b{font:700 17px 'Space Grotesk',sans-serif}
+.lnkb{background:none;border:0;color:var(--accent);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px}
+.nit{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px;cursor:pointer;color:var(--ink);font:14px Inter,sans-serif}
+.nit:hover{background:var(--soft)}
+.nit.un{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.nic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ntx{display:grid;gap:2px;min-width:0}.ntx b{font-weight:600;line-height:1.3}.ntx .small{line-height:1.35}
+.ntm{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ntm i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.nempty{padding:18px 12px;color:var(--muted);margin:0}
+@media (max-width:640px){.npanel{position:fixed;top:64px;right:12px;left:12px;width:auto}}
 </style>
 </head>
 <body>
@@ -421,6 +451,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
       <button class="hamb" type="button" data-act="openmenu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <span class="tbrand hamb-brand" id="tbrand"></span>
       <div class="gqw"><input id="gq" type="search" placeholder="Buscar mascota, dueño, DNI o teléfono" aria-label="Buscar en todo el sistema" autocomplete="off" aria-controls="srch"><div class="srch" id="srch" role="listbox"></div></div>
+      <span class="bellw"><button class="bell" type="button" data-act="notif" id="bell" aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden></span></button><div class="npanel" id="npanel" hidden role="dialog" aria-label="Notificaciones"></div></span>
       <span class="who"><label for="role" style="display:inline;font-weight:400">Entrás como</label>
         <select id="role">
         </select></span>
@@ -638,6 +669,7 @@ function seed(){
   const nut=(id,food,grams,meals,notes)=>{pets.find(p=>p.id===id).nutri={food,grams,meals,notes,by:'Dra. Paula Ríos',date:D(-20)}};
   nut('p1','Alimento perro adulto (raza pequeña)',90,2,'Sin comida de la mesa. Premios dentales 1 por día.');nut('p4','Heno a voluntad + verduras de hoja',150,2,'Verduras de hoja frescas, nada de frutas con azúcar. Agua fresca siempre.');nut('p11','Alimento perro adulto 15 kg',380,2,'Controlar peso cada mes: tendencia a engordar.');
   const messages=[{date:D(-3),time:'11:20',clientId:'c7',ch:'SMS',text:'Hola Valeria, a Kira le toca la vacuna séxtuple. Pedí turno respondiendo este mensaje.',who:'Sole Vega'},{date:D(-1),time:'17:05',clientId:'c2',ch:'Email',text:'Hola Diego, Rocco quedó internado y estable. Te mantenemos al tanto.',who:'Dra. Paula Ríos'}];
+  visits.push({id:uid(),br:'b1',petId:'p7',kind:'estudio',date:TODAY,time:'11:40',prof:'Laboratorio',motivo:'Perfil renal',note:'Urea 96 mg/dl (ref. 20 - 50)\nCreatinina 2,4 mg/dl (ref. 0,5 - 1,6)\nFósforo 6,8 mg/dl (ref. 2,5 - 6,0)\nDensidad urinaria 1,018. Proteinuria leve (UPC 0,4).',files:[],probs:[]});
   visits.forEach(oneBox);
   return{v:6,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'img',name:'Imágenes',br:'b1',kind:'est'},{id:'lab',name:'Laboratorio',br:'b1',kind:'est'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,episodes,procs,notified:{},cajaOpen:{}};
 }
@@ -1240,7 +1272,7 @@ function composer(p,k){const att=U.attend&&U.attend.petId===p.id?U.attend:null,d
     <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar evolución</button></div></form>`}
   const nm=d.estname!==undefined?d.estname:(att?att.reason:''),sv=att&&estSvc(nm);
   return `<form class="composer est" data-form="estnew"><div class="cmph"><b>${ic('flask',18)} Estudio complementario</b><span class="cmpmeta">${prof}${att?`<span class="small">${esc(att.label)}</span>`:''}</span></div>
-    <div class="fg"><label>Estudio<input name="name" data-focus list="estlist" required placeholder="Ecografía abdominal, hemograma…" value="${esc(nm)}" autocomplete="off"><datalist id="estlist">${STUDIES.map(x=>`<option>${esc(x)}</option>`).join('')}</datalist></label><label>Fecha del estudio<input type="date" name="date" value="${TODAY}" max="${TODAY}"></label></div>
+    <div class="fg"><label>Estudio${comboHTML('est',`name="name" data-focus required placeholder="Elegí o escribí: ecografía, hemograma…" value="${esc(nm)}"`)}</label><label>Fecha del estudio<input type="date" name="date" value="${TODAY}" max="${TODAY}"></label></div>
     <textarea name="note" placeholder="Informe o resultados: escribilo o pegalo acá…" aria-label="Informe" style="margin-top:10px">${esc(d.estnew||'')}</textarea>
     <label class="fdrop">${ic('file',22)}<span><b>Adjuntar PDF, Word, imagen o texto</b><span class="small fsel">Los PDF se ven dentro de la historia. Los .txt se pegan en el informe.</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*"></label>
     ${sv?`<label class="check"><input type="checkbox" name="cargo" checked> Cargar ${esc(sv.name.toLowerCase())} a la cuenta del dueño (${money(sv.price)})</label>`:''}
@@ -1264,7 +1296,7 @@ function turnoModal(col,time,petId,date){
   <label>Hora<select name="start">${SLOTS.map(t=>`<option${t===time?' selected':''}>${t}</option>`).join('')}</select></label>
   <label>Agenda<select name="col">${cols().map(c=>`<option value="${c.id}"${c.id===col?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label>Duración<select name="dur"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
-  <label class="full">Tipo de turno<input name="type" list="tipos" placeholder="Control, vacunación, ecografía, extracción de sangre…" required value="${esc(U.reprogType||'')}"><datalist id="tipos"><option>Control</option><option>Vacunación</option><option>Consulta</option><option>Baño y corte</option><option>Castración</option><option>Ecografía</option><option>Radiografía</option><option>Videoconsulta</option><option>Ecografía abdominal</option><option>Radiografía</option><option>Ecocardiograma</option><option>Electrocardiograma</option><option>Extracción de sangre</option><option>Análisis de orina</option><option>Citología</option></datalist></label>
+  <label class="full">Tipo de turno${comboHTML('tipos',`name="type" placeholder="Elegí o escribí: control, vacunación, ecografía…" required value="${esc(U.reprogType||'')}"`)}</label>
   </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog?'Reprogramar':'Dar turno'}</button></div></form>`);
 }
 
@@ -1364,6 +1396,60 @@ const pmOpen=()=>!!document.querySelector('#modal .pm');
 
 function startAttend(k){if(!canClin()||!U.attend)return;U.compose=k;U.composeMotivo=U.attend.reason;if(U.draft&&U.draft.pid===U.petId){delete U.draft.motivo;delete U.draft.estname}U.focusCmp=true;render()}
 
+/* ---------- desplegable con búsqueda y texto libre ---------- */
+const COMBOS={
+  est:[['Laboratorio',['Hemograma y bioquímica','Hemograma','Bioquímica sanguínea','Perfil renal','Perfil hepático','Análisis de orina','Coproparasitológico','T4 total','Test rápido']],['Imágenes',['Radiografía de tórax','Radiografía','Ecografía abdominal','Ecografía']],['Cardiología',['Ecocardiograma','Electrocardiograma','Presión arterial']],['Patología',['Citología','Histopatología']]],
+  tipos:[['Consultorio',['Consulta','Control','Vacunación','Urgencia','Videoconsulta','Castración']],['Estudios',['Ecografía abdominal','Radiografía','Ecocardiograma','Electrocardiograma','Extracción de sangre','Análisis de orina','Citología']],['Peluquería',['Baño y corte','Corte de uñas']]]};
+const comboHTML=(k,attrs)=>`<span class="combo"><input ${attrs} data-combo="${k}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button type="button" class="combobtn" data-act="combo" tabindex="-1" aria-label="Ver opciones"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="combolist" role="listbox" hidden></span></span>`;
+function comboOpen(inp,all){const box=inp.parentNode.querySelector('.combolist'),q=all?'':norm(inp.value.trim()),cur=norm(inp.value.trim());let h='',n=0;
+  for(const[g,opts]of COMBOS[inp.dataset.combo]||[]){const os=opts.filter(o=>!q||norm(o).includes(q));if(!os.length)continue;h+=`<span class="cgh">${esc(g)}</span>`+os.map(o=>{n++;return `<span class="copt${norm(o)===cur?' sel':''}" role="option" data-v="${esc(o)}">${esc(o)}</span>`}).join('')}
+  box.innerHTML=n?h:`<span class="cnone">No está en la lista: se guarda como lo escribiste.</span>`;box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i='-1'}
+function comboClose(inp){const box=inp&&inp.parentNode.querySelector('.combolist');if(box){box.hidden=true;inp.setAttribute('aria-expanded','false')}}
+function comboPick(inp,v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));comboClose(inp)}
+document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[data-combo]');if(i)comboOpen(i,true)});
+document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&i.dataset.combo&&e.isTrusted))return;const v=norm(i.value.trim());if(v&&(COMBOS[i.dataset.combo]||[]).some(([,os])=>os.some(o=>norm(o)===v)))comboClose(i);else comboOpen(i,false)});
+document.addEventListener('mousedown',e=>{const o=e.target.closest&&e.target.closest('.copt,.combobtn');if(!o){if(!(e.target.closest&&e.target.closest('.combo')))document.querySelectorAll('.combolist:not([hidden])').forEach(bx=>comboClose(bx.parentNode.querySelector('input')));return}e.preventDefault();const inp=o.closest('.combo').querySelector('input');
+  if(o.classList.contains('copt'))comboPick(inp,o.dataset.v);else{const box=inp.parentNode.querySelector('.combolist');if(box.hidden){inp.focus();comboOpen(inp,true)}else comboClose(inp)}});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.dataset&&i.dataset.combo)setTimeout(()=>{if(document.activeElement!==i)comboClose(i)},120)});
+document.addEventListener('keydown',e=>{const i=e.target;if(!(i.dataset&&i.dataset.combo))return;const box=i.parentNode.querySelector('.combolist'),os=[...box.querySelectorAll('.copt')];let k=+box.dataset.i;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden){comboOpen(i,true);return}k=e.key==='ArrowDown'?Math.min(os.length-1,k+1):Math.max(0,k-1);box.dataset.i=k;os.forEach((o,j)=>o.classList.toggle('on',j===k));if(os[k])os[k].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'&&!box.hidden&&k>=0&&os[k]){e.preventDefault();comboPick(i,os[k].dataset.v)}
+  else if(e.key==='Escape'&&!box.hidden){e.stopImmediatePropagation();comboClose(i)}
+  else if(e.key==='Tab')comboClose(i)},true);
+
+/* ---------- notificaciones ---------- */
+const NKEY='vete-notif-v1';
+let NSEEN={};try{NSEEN=JSON.parse(localStorage.getItem(NKEY))||{}}catch(e){}
+const seenOf=()=>NSEEN[ME().id]||(NSEEN[ME().id]={});
+const saveSeen=()=>{try{localStorage.setItem(NKEY,JSON.stringify(NSEEN))}catch(e){}};
+function myCol(){const me=ME(),sur=me.name.split(' ').pop();return S.cols.find(c=>c.user===me.id)||(me.role!=='admin'&&S.cols.find(c=>!c.kind&&c.name.includes(sur)))||null}
+function lateDoses(){const now=nowT(),out=[];for(const h of B(S.hosp).filter(x=>x.active))for(const l of h.plan)for(const t of l.times){const k=`${l.id}|${TODAY}|${t}`;if(!h.given[k]&&t<now&&!(h.since===TODAY&&h.at&&t<h.at))out.push({h,l,t,k})}return out}
+function notifs(){const me=ME(),col=myCol(),out=[],isRec=me.role==='rec'||can('admin');
+  if(can('clin')){
+    const q=inQueue().filter(x=>x.status==='espera'&&(!col||x.col===col.id)).sort((a,b)=>a.n-b.n);
+    if(q.length)out.push({id:'q:'+q.map(x=>x.id).join(','),ic:'cal',c:'#D9480F',t:q.length===1?`${pet(q[0].petId).name} te espera en sala`:`${q.length} pacientes esperando en sala`,d:q.map(x=>`Nº ${x.n} ${pet(x.petId).name}`).join(' · '),time:q[q.length-1].arrived,go:{v:'inicio'}});
+    const ld=lateDoses();if(ld.length)out.push({id:'late:'+TODAY+':'+ld.map(x=>x.k).join(','),ic:'alert',c:'#C92A2A',t:ld.length===1?`Dosis atrasada: ${pet(ld[0].h.petId).name}`:`${ld.length} dosis atrasadas en internación`,d:ld.slice(0,3).map(x=>`${pet(x.h.petId).name}: ${x.l.drug} ${x.t}`).join(' · '),time:ld[0].t,go:{v:'internacion'}});
+    if(me.role!=='admin'){const mine=new Set([...S.visits.filter(v=>v.prof===me.name).map(v=>v.petId),...(col?S.appts.filter(a=>a.col===col.id&&a.date>=addDays(TODAY,-7)).map(a=>a.petId):[])]);
+      for(const v of S.visits.filter(v=>isEst(v)&&v.date>=addDays(TODAY,-2)&&v.prof!==me.name&&mine.has(v.petId)))out.push({id:'est:'+v.id,ic:'flask',c:'#0B7285',t:`Resultado: ${v.motivo} de ${pet(v.petId).name}`,d:`Cargado por ${v.prof||'—'}${(v.files||[]).length?' · con archivo':''}`,time:v.date===TODAY?(v.time||''):fmtS(v.date),go:{pet:v.petId,ev:v.id}})}}
+  if(can('avisos')||isRec){for(const a of B(S.appts).filter(a=>a.online&&a.status==='pedido'&&a.date>=TODAY).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)))out.push({id:'app:'+a.id,ic:'phone',c:'#6B2FA3',t:`${pet(a.petId).name} pidió turno desde la app`,d:`${a.date===TODAY?'Hoy':fmtS(a.date)} ${a.start} · ${a.type} · ${colName(a.col)}`,time:'',go:{appt:a.id}})}
+  if(isRec){const pd=B(S.appts).filter(a=>a.date===TODAY&&a.status==='pedido'&&!a.online);if(pd.length)out.push({id:'conf:'+TODAY+':'+pd.map(a=>a.id).join(','),ic:'cal',c:'#1864AB',t:`${pd.length} turno${pd.length===1?'':'s'} de hoy sin confirmar`,d:pd.slice(0,3).map(a=>`${a.start} ${pet(a.petId).name}`).join(' · ')+(pd.length>3?'…':''),time:'',go:{v:'agenda'}})}
+  if(can('avisos')){const pr=pendRem();if(pr.length)out.push({id:'rem:'+TODAY+':'+pr.length,ic:'syringe',c:'#4C3BB0',t:`${pr.length} recordatorios de vacunas para enviar`,d:'Dueños con vacunas o desparasitaciones por vencer',time:'',go:{v:'avisos'}})}
+  if(can('stock')){const low=S.products.filter(p=>p.stock<=p.min),ven=S.products.filter(p=>p.venc&&diff(p.venc,TODAY)<=30&&diff(p.venc,TODAY)>=0);
+    if(low.length)out.push({id:'stock:'+TODAY+':'+low.map(p=>p.id).join(','),ic:'alert',c:'#A61E4D',t:`${low.length} producto${low.length===1?'':'s'} con stock bajo`,d:low.slice(0,3).map(p=>p.name).join(' · ')+(low.length>3?'…':''),time:'',go:{v:'stock'}});
+    if(ven.length)out.push({id:'venc:'+TODAY+':'+ven.map(p=>p.id).join(','),ic:'alert',c:'#B35C00',t:`${ven.length} producto${ven.length===1?'':'s'} vence${ven.length===1?'':'n'} este mes`,d:ven.map(p=>`${p.name} (${fmtS(p.venc)})`).join(' · '),time:'',go:{v:'stock'}})}
+  return out}
+function updateBell(){const n=notifs().filter(x=>!seenOf()[x.id]).length,bd=$('#bdg'),bl=$('#bell');if(!bd)return;bd.hidden=!n;bd.textContent=n>9?'9+':n;bl.setAttribute('aria-label',n?`Notificaciones: ${n} sin leer`:'Notificaciones');if(U.notifOpen)drawNotif()}
+function drawNotif(){const ns=notifs(),seen=seenOf(),un=ns.filter(x=>!seen[x.id]).length;
+  $('#npanel').innerHTML=`<div class="nph"><b>Notificaciones</b>${un?`<button class="lnkb" data-act="nall">Marcar todo como leído</button>`:''}</div>${ns.map((x,i)=>`<button class="nit${seen[x.id]?'':' un'}" data-act="ngo" data-i="${i}"><span class="nic" style="--c:${x.c}">${ic(x.ic,18)}</span><span class="ntx"><b>${esc(x.t)}</b><span class="small">${esc(x.d)}</span></span><span class="ntm">${esc(x.time||'')}${seen[x.id]?'':'<i></i>'}</span></button>`).join('')||'<p class="nempty">Estás al día. No hay nada pendiente.</p>'}`}
+function toggleNotif(open){U.notifOpen=open===undefined?!U.notifOpen:open;$('#npanel').hidden=!U.notifOpen;{const pn=$('#npanel');pn.style.top=window.innerWidth<=640?Math.round($('#bell').getBoundingClientRect().bottom+8)+'px':''}$('#bell').setAttribute('aria-expanded',U.notifOpen);if(U.notifOpen)drawNotif()}
+function goNotif(x){seenOf()[x.id]=true;saveSeen();toggleNotif(false);const g=x.go;
+  if(g.pet){openFicha(g.pet);U.hcf='todo';U.openEv=g.ev;render();const el=document.getElementById('ev-'+g.ev);if(el){el.open=true;hydrate();el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}}
+  else if(g.appt){const a=S.appts.find(y=>y.id===g.appt);if(a){U.agDate=a.date;U.agMode='dia';U.agCol=''}go('agenda');setTimeout(()=>{const b=document.querySelector(`[data-act=appt][data-id="${g.appt}"]`);if(b)b.click()},60)}
+  else{if(g.v==='agenda'){U.agDate=TODAY;U.agMode='dia'}go(g.v)}
+  updateBell()}
+document.addEventListener('click',e=>{if(U.notifOpen&&!e.target.closest('.bellw'))toggleNotif(false)});
+setInterval(updateBell,60000);
+
 function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
@@ -1375,7 +1461,7 @@ function render(){
   const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;
   $('#tbrand').textContent=P.product;
   if(U.focusCmp&&U.view==='ficha'){U.focusCmp=false;const el=document.querySelector('.composer [data-focus]');if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
-  hydrate();
+  hydrate();updateBell();
   {const me=ME();$('#role').innerHTML=S.users.filter(u=>u.active).map(u=>`<option value="${u.id}"${u.id===me.id?' selected':''}>${esc(u.name)}${u.name!==ROLES[u.role]?' · '+esc(ROLES[u.role]):''}</option>`).join('')}
 }
 function go(v){closeMenu();if(location.hash==='#'+v){U.view=v;render()}else location.hash=v;window.scrollTo(0,0)}
@@ -1442,6 +1528,10 @@ document.addEventListener('click',e=>{
     ${canClin()?'<label class="check full"><input type="checkbox" name="startnow" checked> Empezar la consulta ahora</label>':''}
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
   case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
+  case 'combo':break;
+  case 'notif':toggleNotif();break;
+  case 'nall':{for(const x of notifs())seenOf()[x.id]=true;saveSeen();updateBell();break}
+  case 'ngo':{const x=notifs()[+b.dataset.i];if(x)goNotif(x);break}
   case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`);closeModal();if(f){f.dataset.ok='1';f.requestSubmit()}break}
   case 'cmpcancel':U.compose=null;U.draft=null;saveDraft();render();break;
   case 'hcf':U.hcf=b.dataset.k;render();break;
@@ -1702,7 +1792,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.tile){const tl=P.tiles.find(x=>x.id===t.dataset.tile);tl.on=t.checked;saveP();render()}
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closeModal();closeMenu();hideSearch()}
+  if(e.key==='Escape'){closeModal();closeMenu();hideSearch();if(U.notifOpen)toggleNotif(false)}
   if(e.key==='Enter'&&e.target.id==='gq'){U.q=e.target.value;U.cliTab='mascotas';e.target.value='';hideSearch();go('pacientes')}
   if(e.key==='ArrowDown'&&e.target.id==='gq'){const f=$('#srch .sres');if(f){e.preventDefault();f.focus()}}
 });
