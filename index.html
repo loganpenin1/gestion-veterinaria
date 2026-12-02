@@ -335,10 +335,6 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
       <div class="gqw"><input id="gq" type="search" placeholder="Buscar mascota, dueño, DNI o teléfono" aria-label="Buscar en todo el sistema" autocomplete="off" aria-controls="srch"><div class="srch" id="srch" role="listbox"></div></div>
       <span class="who"><label for="role" style="display:inline;font-weight:400">Entrás como</label>
         <select id="role">
-          <option value="admin">Administración</option>
-          <option value="vet">Veterinaria (Dra. Ríos)</option>
-          <option value="rec">Recepción (Sole)</option>
-          <option value="pelu">Peluquería (Caro)</option>
         </select></span>
     </header>
     <main id="main"></main>
@@ -543,32 +539,41 @@ function seed(){
     if(date.slice(8)==='05'){hcash.push({id:uid(),br:'b1',date,time:'10:00',type:'out',amount:850000,pay:'Transferencia',concept:'Alquiler del local'});hcash.push({id:uid(),br:'b2',date,time:'10:05',type:'out',amount:520000,pay:'Transferencia',concept:'Alquiler del local'})}
   }
   const boarding=[{id:'g1',br:'b1',petId:'p11',since:D(-2),until:D(3),rate:22000,notes:'Balanceado 2 veces por día. Le dan miedo los truenos.',active:true},{id:'g2',br:'b1',petId:'p12',since:D(-1),until:D(1),rate:22000,notes:'Comida húmeda a la noche. Arenero aparte.',active:true}];
-  const users=[['u1','Administración','admin@ejemplo.com','admin'],['u2','Dra. Paula Ríos','paula.rios@ejemplo.com','vet'],['u3','Dr. Martín Sosa','martin.sosa@ejemplo.com','vet'],['u4','Sole Vega','recepcion@ejemplo.com','rec'],['u5','Caro Díaz','peluqueria@ejemplo.com','pelu'],['u6','Enf. Lucía Paz','lucia.paz@ejemplo.com','vet']].map(([id,name,email,role])=>({id,name,email,role,active:true}));
+  const users=[['u1','Administración','admin@ejemplo.com','admin'],['u2','Dra. Paula Ríos','paula.rios@ejemplo.com','vet'],['u3','Dr. Martín Sosa','martin.sosa@ejemplo.com','vet'],['u4','Sole Vega','recepcion@ejemplo.com','rec'],['u5','Caro Díaz','peluqueria@ejemplo.com','pelu'],['u6','Enf. Lucía Paz','lucia.paz@ejemplo.com','vet']].map(([id,name,email,role])=>({id,name,email,role,active:true}));users[1].perms=['clin','venta','stock','stats','avisos'];users[5].perms=['clin'];
   const log=[[D(-1),'19:30','Dra. Paula Ríos','Internó a Rocco en la jaula 2'],[TODAY,'07:10','Enf. Lucía Paz','Cargó evolución de Rocco'],[TODAY,'08:40','Sole Vega','Registró una venta de $ 14.500'],[TODAY,'08:55','Sole Vega','Registró una venta de $ 68.000']].map(([date,time,who,what])=>({date,time,who,what}));
   const nut=(id,food,grams,meals,notes)=>{pets.find(p=>p.id===id).nutri={food,grams,meals,notes,by:'Dra. Paula Ríos',date:D(-20)}};
   nut('p1','Alimento perro adulto (raza pequeña)',90,2,'Sin comida de la mesa. Premios dentales 1 por día.');nut('p4','Heno a voluntad + verduras de hoja',150,2,'Verduras de hoja frescas, nada de frutas con azúcar. Agua fresca siempre.');nut('p11','Alimento perro adulto 15 kg',380,2,'Controlar peso cada mes: tendencia a engordar.');
   const messages=[{date:D(-3),time:'11:20',clientId:'c7',ch:'SMS',text:'Hola Valeria, a Kira le toca la vacuna séxtuple. Pedí turno respondiendo este mensaje.',who:'Sole Vega'},{date:D(-1),time:'17:05',clientId:'c2',ch:'Email',text:'Hola Diego, Rocco quedó internado y estable. Te mantenemos al tanto.',who:'Dra. Paula Ríos'}];
-  return{v:5,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,episodes,procs,notified:{},cajaOpen:{}};
+  visits.forEach(oneBox);
+  return{v:6,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,episodes,procs,notified:{},cajaOpen:{}};
 }
 
+function oneBox(v){if(v.anam||v.exam||v.dx||v.tx){v.note=[v.note,v.anam,v.exam,v.dx?'Dx: '+v.dx:'',v.tx?'Indicaciones: '+v.tx:''].filter(x=>(x||'').trim()).join('\n');delete v.anam;delete v.exam;delete v.dx;delete v.tx}return v}
 const KEY='vete-prototipo-v5';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==5)S=seed();
+if(S&&S.v===5){(S.visits||[]).forEach(oneBox);const r=(S.users||[]).find(u=>u.id==='u2');if(r&&!r.perms)r.perms=['clin','venta','stock','stats','avisos'];S.v=6;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+if(!S||S.v!==6)S=seed();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('El navegador se quedó sin espacio para guardar. Probá reiniciar los datos de ejemplo.');return false}}
 
-const U={view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},role:'admin',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
-const USERS={admin:'Administración',vet:'Dra. Paula Ríos',rec:'Sole Vega',pelu:'Caro Díaz'};
+const U={view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},uid:'u1',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
 const ROLES={admin:'Administración',vet:'Veterinario/a',rec:'Recepción',pelu:'Peluquería'};
 const VIEWS=['inicio','agenda','pacientes','internacion','mostrador','ventas','caja','compras','proveedores','stock','estadisticas','reportes','app','avisos','config'];
 const VLABEL={inicio:'Inicio',agenda:'Agenda',pacientes:'Clientes y mascotas',internacion:'Internación y guardería',mostrador:'Mostrador',ventas:'Historial de ventas',caja:'Caja',compras:'Compras',proveedores:'Proveedores',stock:'Productos y stock',estadisticas:'Estadísticas',reportes:'Reportes',app:'App para dueños',avisos:'Recordatorios',config:'Configuración'};
-const ACCESS={admin:VIEWS,vet:['inicio','agenda','pacientes','internacion','mostrador','ventas','stock','estadisticas','app','avisos','config'],rec:['inicio','agenda','pacientes','mostrador','ventas','caja','compras','proveedores','stock','reportes','app','avisos','config'],pelu:['inicio','agenda','pacientes','config']};
-const allowed=v=>v==='ficha'||v==='cliente'?true:ACCESS[U.role].includes(v);
+const PERM=[['clin','Atención clínica','Consultas, evoluciones, problemas, estudios e internación'],['venta','Cobros y caja','Mostrador, ventas, caja y cobro de cuentas'],['stock','Stock y compras','Productos, compras y proveedores'],['stats','Estadísticas y reportes','Números del negocio'],['avisos','Recordatorios y app','Avisos a dueños y app para dueños'],['admin','Administración','Usuarios, permisos, sucursales y datos de la veterinaria']];
+const ROLE_PERMS={admin:['clin','venta','stock','stats','avisos','admin'],vet:['clin','avisos'],rec:['venta','stock','avisos'],pelu:[]};
+const VIEWPERM={internacion:'clin',mostrador:'venta',ventas:'venta',caja:'venta',compras:'stock',proveedores:'stock',stock:'stock',estadisticas:'stats',reportes:'stats',app:'avisos',avisos:'avisos'};
+const TILEPERM={ventas:'venta',caja:'venta',stock:'stock',internados:'clin',avisos:'avisos'};
+const permsOf=u=>u.perms||ROLE_PERMS[u.role]||[];
+const custom=u=>!!u.perms&&u.perms.slice().sort().join()!==(ROLE_PERMS[u.role]||[]).slice().sort().join();
+const ME=()=>S.users.find(u=>u.id===U.uid&&u.active)||S.users.find(u=>u.active&&permsOf(u).includes('admin'))||S.users[0];
+const can=k=>permsOf(ME()).includes(k);
+const allowed=v=>v==='ficha'||v==='cliente'||!VIEWPERM[v]?true:can(VIEWPERM[v]);
 const BR=()=>P.branchId&&S.branches.some(b=>b.id===P.branchId)?P.branchId:S.branches[0].id;
 const inBr=x=>(x.br||'b1')===BR(),B=a=>a.filter(inBr),cols=()=>S.cols.filter(inBr),branch=()=>S.branches.find(b=>b.id===BR());
 const histV=(d,key,brs)=>sum(brs.map(b=>((S.hist[b]||{})[d]||{})[key]||0));
-function log(what){S.log.push({date:TODAY,time:nowT(),who:USERS[U.role],what});if(S.log.length>400)S.log=S.log.slice(-400)}
-const canClin=()=>U.role==='admin'||U.role==='vet';
+function log(what){S.log.push({date:TODAY,time:nowT(),who:ME().name,what});if(S.log.length>400)S.log=S.log.slice(-400)}
+const canClin=()=>can('clin');
 const ST={pedido:['Pedido','mut'],confirmado:['Confirmado','info'],sala:['En sala','warn'],atendido:['Atendido','ok'],ausente:['Ausente','bad'],reprogramado:['Reprogramado','mut']};
 const PAYS=['Efectivo','Débito','Crédito','Transferencia','Mercado Pago','Cuenta corriente'];
 
@@ -631,7 +636,7 @@ V.inicio=()=>{
   const q=inQueue().sort((a,b)=>a.n-b.n),ven=vencidos(),pr=pendRem(),c=cajaHoy(),low=S.products.filter(p=>p.stock<=p.min);
   const apToday=B(S.appts).filter(a=>a.date===TODAY).sort((a,b)=>a.start.localeCompare(b.start));
   const pedidos=apToday.filter(a=>a.status==='pedido');
-  const visibles=P.tiles.filter(t=>t.on);
+  const visibles=P.tiles.filter(t=>t.on&&(!TILEPERM[t.id]||can(TILEPERM[t.id])));
   const todo=[];
   if(ven.length)todo.push([ven.length,'Turnos vencidos','Pacientes que tenían turno y no vinieron. Conviene llamarlos o mandarles un WhatsApp para reprogramar.','Reprogramar','vencidos','bad']);
   const onl=B(S.appts).filter(a=>a.online&&a.status==='pedido'&&a.date>=TODAY);
@@ -726,7 +731,7 @@ V.ficha=()=>{
   if(U.epSel==='all')detail=`<div class="ephead"><div><h3>Todas las evoluciones</h3><div class="small">${allEv.length} en ${eps.length} episodio${eps.length===1?'':'s'}, de la más nueva a la más vieja</div></div></div>${allEv.map((v,i)=>evoCard(v,p,true,U.evoAll||i===0)).join('')||'<p class="small">Todavía no hay evoluciones. Empezá con "Nueva consulta".</p>'}`;
   else{const e=S.episodes.find(x=>x.id===U.epSel),evs=evosOf(e.id),ps=S.procs.filter(x=>x.episodeId===e.id),eprobs=probs.filter(x=>e.problems.includes(x.id)),open=e.status==='abierto';
     detail=`<div class="ephead"><div><span class="eptype" style="--c:${EPCOL[e.type]||'var(--muted)'}">${esc(e.type)}</span><h3 style="margin-top:4px">${esc(e.title)}</h3><div class="small">${fmt(e.start)}${open?' · en curso':' al '+fmt(e.end||e.start)}${e.br&&S.branches.length>1?' · '+esc(brName(e.br)):''}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${canClin()&&open?`<button class="btn sm pri" data-act="evo" data-id="${e.id}">Evolución completa</button><button class="btn sm" data-act="procadd" data-id="${e.id}">Procedimiento</button><button class="btn sm" data-act="epclose" data-id="${e.id}">Cerrar episodio</button>`:''}${canClin()&&!open?`<button class="btn sm" data-act="epreopen" data-id="${e.id}">Reabrir</button>`:''}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${canClin()&&open?`<button class="btn sm pri" data-act="evo" data-id="${e.id}">Evolución con más datos</button><button class="btn sm" data-act="procadd" data-id="${e.id}">Procedimiento</button><button class="btn sm" data-act="epclose" data-id="${e.id}">Cerrar episodio</button>`:''}${canClin()&&!open?`<button class="btn sm" data-act="epreopen" data-id="${e.id}">Reabrir</button>`:''}</div></div>
     ${eprobs.length?`<div style="margin:8px 0">${eprobs.map(x=>`<span class="tag prob">${esc(x.name)} · ${esc(PSTAT[x.status][0].toLowerCase())}</span>`).join('')}</div>`:''}
     ${ps.length?`<div class="procs">${ps.map(x=>`<div class="row"><div><b>${esc(x.type)}:</b> ${esc(x.name)}${x.detail?`<div class="small">${esc(x.detail)}</div>`:''}</div><span class="small" style="white-space:nowrap">${fmtS(x.date)}</span></div>`).join('')}</div>`:''}
     ${canClin()&&open?`<form class="quick" data-form="evoquick" data-id="${e.id}"><textarea name="note" required placeholder="Evolución rápida: cómo sigue ${esc(p.name)}, qué se hizo, qué se indicó…" aria-label="Evolución rápida"></textarea><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span class="small">Se guarda con tu nombre, fecha y hora.</span><button class="btn sm pri">Guardar evolución</button></div></form>`:''}
@@ -745,7 +750,7 @@ V.ficha=()=>{
       <section class="panel"><h2>Problemas</h2>${probs.slice().sort((a,b)=>({activo:0,cronico:1,resuelto:2}[a.status]-{activo:0,cronico:1,resuelto:2}[b.status])).map(x=>`<div class="row"><div><b style="${x.status==='resuelto'?'font-weight:500;color:var(--muted)':''}">${esc(x.name)}</b><div class="small">desde ${fmtS(x.since)}${x.resolved?' · resuelto '+fmtS(x.resolved):''}</div></div><span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${pill(PSTAT[x.status])}${canClin()?(x.status==='resuelto'?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="activo">Reactivar</button>`:`${x.status==='activo'?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="cronico">Crónico</button>`:''}<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto">Resolver</button>`):''}</span></div>`).join('')||'<p class="small">Sin problemas registrados.</p>'}
         ${canClin()?`<form data-form="probadd" style="display:flex;gap:8px;margin-top:10px"><input name="name" required placeholder="Nuevo problema" aria-label="Nuevo problema"><button class="btn">Agregar</button></form>`:''}</section>
       <section class="panel"><h2>Dueño</h2><button class="back" style="font:600 16px Inter,sans-serif;color:var(--ink);margin:0;padding:0;text-decoration:underline" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni)}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:8px 0">${esc(c.tel)}${c.email?' · '+esc(c.email):''}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">WhatsApp</a>${sal?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)}</button>`:''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">WhatsApp</a>${sal&&can('venta')?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)}</button>`:''}</div>
         <div class="row" style="margin-top:10px"><span>Cuenta corriente</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
         ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
         ${next.map(a=>`<div class="row"><span>Turno ${fmtS(a.date)} ${a.start}</span><span class="small">${esc(a.type)}</span></div>`).join('')}
@@ -917,7 +922,7 @@ V.avisos=()=>{
 };
 
 V.config=()=>{
-  const tabs=[['ap','Apariencia'],...(U.role==='admin'?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['log','Actividad']]:[])];
+  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['log','Actividad']]:[])];
   if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
   const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const vis=P.tiles.filter(t=>t.on);
@@ -945,10 +950,11 @@ V.config=()=>{
   <section class="panel"><h2>App para dueños y mensajes</h2>
     <div class="opt"><label class="check"><input type="checkbox" id="onlineok" ${S.settings.online?'checked':''}> Los dueños pueden pedir turnos desde la app</label><span class="small">Agendas que aceptan turnos online:</span><div class="chips" style="margin:0">${S.cols.map(c=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-ocol="${c.id}" ${S.settings.onlineCols.includes(c.id)?'checked':''} style="width:18px;height:18px;min-height:0"> ${esc(c.name)} <span class="small">· ${esc((S.branches.find(b=>b.id===(c.br||'b1'))||{}).name||'')}</span></label>`).join('')}</div></div>
     <div class="opt"><b>Crédito de SMS</b><span>Te quedan <b>${S.smsCredit}</b> SMS. Cada SMS tiene hasta 160 caracteres. <button class="btn sm" data-act="smsbuy">Cargar 500 más</button></span><span class="small">En el sistema real se compran paquetes a un proveedor de SMS.</span></div></section>`;
-  const PERMS=[...VIEWS.filter(v=>v!=='config').map(v=>[VLABEL[v],r=>ACCESS[r].includes(v)]),['Cargar consultas y marcar dosis',r=>r==='admin'||r==='vet'],['Usuarios, permisos y actividad',r=>r==='admin']];
-  const usr=`<section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Usuarios</h2><button class="btn pri" data-act="adduser">Agregar usuario</button></div>
-    <table class="tbl"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role])}</td><td>${u.active?pill(['Activo','ok']):pill(['Sin acceso','mut'])}</td><td style="text-align:right"><button class="btn sm" data-act="toguser" data-id="${u.id}">${u.active?'Quitar acceso':'Dar acceso'}</button></td></tr>`).join('')}</tbody></table></section>
-    <section class="panel scroll"><h2>Qué puede hacer cada rol</h2><table class="tbl perm"><thead><tr><th>Sección</th>${Object.values(ROLES).map(r=>`<th>${esc(r)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([l,f])=>`<tr><td>${esc(l)}</td>${Object.keys(ROLES).map(r=>`<td>${f(r)?'<span class="ok" aria-label="Sí">✓</span>':'<span class="mut" aria-label="No">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Probá cada rol con "Entrás como", arriba a la derecha.</p></section>`;
+  const usr=`<section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Usuarios y permisos</h2><button class="btn pri" data-act="adduser">Agregar usuario</button></div>
+    <p class="small" style="margin:0 0 8px">El rol carga los permisos de base. Después tildás o destildás lo que corresponda a cada persona: por ejemplo, una veterinaria socia que también cobra y ve los números, y un veterinario contratado que solo ve la parte clínica.</p>
+    <table class="tbl perm"><thead><tr><th>Persona</th><th style="text-align:left">Rol</th>${PERM.map(([k,l])=>`<th style="text-align:center;white-space:normal;width:92px;line-height:1.25">${esc(l)}</th>`).join('')}<th>Acceso</th></tr></thead><tbody>${S.users.map(u=>{const ps=permsOf(u);return `<tr${u.active?'':' style="opacity:.55"'}><td><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div></td><td style="text-align:left"><select data-urole="${u.id}" aria-label="Rol de ${esc(u.name)}" style="width:auto;min-width:0;padding-right:30px">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===u.role?' selected':''}>${v}</option>`).join('')}</select>${custom(u)?'<div class="small">con ajustes</div>':''}</td>${PERM.map(([k,l])=>`<td style="text-align:center"><input type="checkbox" data-uperm="${u.id}|${k}" ${ps.includes(k)?'checked':''} aria-label="${esc(l)} para ${esc(u.name)}" style="width:20px;height:20px;min-height:0"></td>`).join('')}<td style="text-align:right"><button class="btn sm" data-act="toguser" data-id="${u.id}">${u.active?'Quitar acceso':'Dar acceso'}</button></td></tr>`}).join('')}</tbody></table>
+    <p class="note">Todos ven agenda, sala de espera y fichas de clientes y mascotas. Probá cada usuario con "Entrás como", arriba a la derecha.</p></section>
+    <section class="panel"><h2>Qué incluye cada permiso</h2>${PERM.map(([k,l,d])=>`<div class="row"><b>${esc(l)}</b><span class="small" style="text-align:right">${esc(d)}</span></div>`).join('')}</section>`;
   const who=[...new Set(S.log.map(l=>l.who))];
   const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
   const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
@@ -1071,15 +1077,14 @@ function evoCard(v,p,showEp,open){const ep=S.episodes.find(e=>e.id===v.episodeId
 function evoModal(epId,reason){
   const p=pet(U.petId),open=S.episodes.filter(e=>e.petId===p.id&&e.status==='abierto'),isNew=!epId,ep=epId?S.episodes.find(e=>e.id===epId):null;
   const opts=S.products.filter(x=>x.kind).map(x=>`<option value="${x.id}">${esc(x.name)} (${x.stock} u.)</option>`).join('');
-  const probs=probsOf(p).filter(x=>x.status!=='resuelto'),vets=S.users.filter(u=>u.role==='vet'&&u.active);
+  const probs=probsOf(p).filter(x=>x.status!=='resuelto'),vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin'));
   modal(`${mh((isNew?'Nueva consulta':'Nueva evolución')+' · '+p.name)}<form data-form="evo"><div class="fg">
     <label class="full">Episodio<select name="ep" id="evoep"><option value="new"${isNew?' selected':''}>+ Nuevo episodio</option>${open.map(e=>`<option value="${e.id}"${e.id===epId?' selected':''}>${esc(e.type)}: ${esc(e.title)} (desde ${fmtS(e.start)})</option>`).join('')}</select></label>
     <div class="full fg" id="newep" style="${isNew?'':'display:none'}"><label>Tipo<select name="etype">${EPTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Motivo<input name="etitle" value="${esc(reason||'')}" placeholder="Ej.: vómitos, control anual, cojera"></label></div>
-    <label>Profesional<select name="prof">${vets.map(u=>`<option${u.name===USERS[U.role]?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-    <label class="check" style="align-self:end"><input type="checkbox" name="soap" id="soapck" ${isNew?'checked':''}> Formato completo (anamnesis, examen, diagnóstico, plan)</label>
-    <div class="full" id="freebox" style="${isNew?'display:none':''}"><label>Evolución<textarea name="note" style="min-height:120px" placeholder="Cómo sigue, qué se hizo, qué se indicó…"></textarea></label></div>
-    <div class="full fg" id="soapbox" style="${isNew?'':'display:none'}"><label class="full">Anamnesis<textarea name="anam"></textarea></label><label class="full">Examen físico<textarea name="exam"></textarea></label><label class="full">Diagnóstico<input name="dx"></label><label class="full">Plan e indicaciones<textarea name="tx"></textarea></label></div>
+    <label class="full">Profesional<select name="prof">${vets.map(u=>`<option${u.name===ME().name?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
+    <div class="full"><label>Evolución<textarea name="note" style="min-height:170px" placeholder="Escribí como te quede cómodo: motivo, examen, diagnóstico, indicaciones…"></textarea></label></div>
     <div class="full"><span class="small">Plantillas: </span>${Object.keys(TPL).filter(k=>TPL[k]).map(k=>`<button type="button" class="chip" data-act="tpl" data-k="${esc(k)}">${esc(k)}</button>`).join(' ')}</div>
+    <div class="full"><b style="font-size:14px">Signos vitales</b> <span class="small">opcionales</span></div>
     <div class="full fg4"><label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label><label>T° (°C)<input name="temp" inputmode="decimal" placeholder="38,5"></label><label>FC<input name="fc" inputmode="numeric" placeholder="lpm"></label><label>FR<input name="fr" inputmode="numeric" placeholder="rpm"></label></div>
     <div class="full"><b style="font-size:14px">Problemas</b>${probs.length?`<div class="chips" style="margin:6px 0 0">${probs.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" ${ep&&ep.problems.includes(x.id)?'checked':''} style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<input name="newprob" placeholder="Agregar un problema nuevo (opcional)" style="margin-top:8px"></div>
     <div class="full fg" style="grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)"><label>Procedimiento o estudio<select name="ptype"><option value="">Ninguno</option><option>Estudio</option><option>Procedimiento</option><option>Cirugía</option><option>Curación</option></select></label><label>Detalle<input name="pname" placeholder="Ej.: ecografía abdominal, sutura, toma de muestra"></label></div>
@@ -1135,7 +1140,7 @@ function menuHTML(){
   return `<div class="mbrand"><div class="pname"><span class="plogo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-1.5 3-4 3s-4-1-4-3z"/></svg></span>${esc(P.product)}</div>
   <button type="button" class="clinic" data-act="branchpick" aria-label="Cambiar de sucursal"><span class="ini">${esc(ini)}</span><span style="flex:1;min-width:0"><b>${esc(P.clinic)}</b><small>${esc(branch().name)}${S.branches.length>1?' · cambiar':''}</small></span></button></div>
   <nav class="menu">${MENU.map(m=>m.g?group(m.g,m.t,m.items):link(m.k,m.t)).join('')}</nav>
-  <div class="mfoot">${group('cuenta','Mi cuenta · '+USERS[U.role],[['@cfgap','Apariencia'],...(U.role==='admin'?[['@cfgvet','Datos de la veterinaria'],['@cfgusr','Usuarios y permisos'],['@cfglog','Actividad']]:[])])}<button type="button" class="mi" data-act="salir">Salir</button><div class="mnote">Prototipo con datos de ejemplo. <button type="button" data-act="reset" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Reiniciar datos</button></div></div>`;
+  <div class="mfoot">${group('cuenta','Mi cuenta · '+ME().name,[['@cfgap','Apariencia'],...(can('admin')?[['@cfgvet','Datos de la veterinaria'],['@cfgusr','Usuarios y permisos'],['@cfglog','Actividad']]:[])])}<button type="button" class="mi" data-act="salir">Salir</button><div class="mnote">Prototipo con datos de ejemplo. <button type="button" data-act="reset" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Reiniciar datos</button></div></div>`;
 }
 function openMenu(){$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');const f=$('#drawer .mi');if(f)f.focus()}
 function closeMenu(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')}
@@ -1185,7 +1190,7 @@ function render(){
   $('#main').innerHTML=V[U.view]();
   const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;
   $('#tbrand').textContent=P.product;
-  $('#role').value=U.role;
+  {const me=ME();$('#role').innerHTML=S.users.filter(u=>u.active).map(u=>`<option value="${u.id}"${u.id===me.id?' selected':''}>${esc(u.name)}${u.name!==ROLES[u.role]?' · '+esc(ROLES[u.role]):''}</option>`).join('')}
 }
 function go(v){closeMenu();if(location.hash==='#'+v){U.view=v;render()}else location.hash=v;window.scrollTo(0,0)}
 function openFicha(id){const g=$('#gq');if(g)g.value='';if(U.petId!==id)U.epSel=null;U.petId=id;U.view='ficha';closeModal();closeMenu();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
@@ -1212,7 +1217,7 @@ document.addEventListener('click',e=>{
   case 'closemenu':closeMenu();break;
   case 'grp':{const g=b.dataset.g;const cur=b.getAttribute('aria-expanded')==='true';U.open[g]=!cur;const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;break}
   case 'go':go(b.dataset.v);break;
-  case 'gocfg':U.cfgTab=U.role==='admin'?b.dataset.k:'ap';go('config');break;
+  case 'gocfg':U.cfgTab=can('admin')?b.dataset.k:'ap';go('config');break;
   case 'cfgap':U.cfgTab='ap';go('config');break;
   case 'cfgvet':U.cfgTab='vet';go('config');break;
   case 'cfgtab':U.cfgTab=b.dataset.k;render();break;
@@ -1224,7 +1229,7 @@ document.addEventListener('click',e=>{
   case 'tile':{const t=id;
     if(t==='sala'){const el=$('#sala');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
     else if(t==='vencidos')vencModal();
-    else if(t==='caja'){if(!cajaHoy().open&&U.role!=='pelu')abrirCaja();else go(allowed('caja')?'caja':'inicio')}
+    else if(t==='caja'){if(!cajaHoy().open&&can('venta'))abrirCaja();else go(allowed('caja')?'caja':'inicio')}
     else{const map={hoy:'agenda',avisos:'avisos',ventas:'ventas',visitas:'pacientes',vacunas:'avisos',desparas:'avisos',clientes:'pacientes',internados:'internacion',stock:'stock'};const v=map[t];if(allowed(v))go(v);else toast('Tu usuario no tiene acceso a esa sección')}
     break}
   case 'vencidos':vencModal();break;
@@ -1256,7 +1261,7 @@ document.addEventListener('click',e=>{
   case 'evoall':U.evoAll=!U.evoAll;render();break;
   case 'attnew':evoModal(null,U.attend?U.attend.reason:'');break;
   case 'attcancel':U.attend=null;U.fromAppt=null;U.fromQueue=null;render();break;
-  case 'tpl':{const f=b.closest('form'),soap=f.querySelector('#soapck').checked,t=TPL[b.dataset.k]||'';if(soap){const ex=f.querySelector('[name=exam]');ex.value=ex.value.trim()?ex.value.trim()+'\n'+t:t}else{const n=f.querySelector('[name=note]');n.value=n.value.trim()?n.value.trim()+'\n'+t:t}break}
+  case 'tpl':{const f=b.closest('form'),t=TPL[b.dataset.k]||'',n=f.querySelector('[name=note]');n.value=n.value.trim()?n.value.trim()+'\n'+t:t;n.focus();break}
   case 'epclose':{const e=S.episodes.find(x=>x.id===id),pr=probsOf(pet(e.petId)).filter(x=>e.problems.includes(x.id)&&x.status==='activo');modal(`${mh('Cerrar episodio: '+e.title)}<form data-form="epclose" data-id="${id}"><label>Resumen del episodio (epicrisis)<textarea name="sum" style="min-height:110px" placeholder="Evolución, tratamiento realizado, estado al cierre e indicaciones"></textarea></label>${pr.length?`<p style="margin:12px 0 4px"><b style="font-size:14px">Problemas activos de este episodio</b></p>${pr.map(x=>`<label class="check"><input type="checkbox" name="res_${x.id}" checked> Marcar "${esc(x.name)}" como resuelto</label>`).join('')}`:''}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar episodio</button></div></form>`);break}
   case 'epreopen':{const e=S.episodes.find(x=>x.id===id);e.status='abierto';e.end=null;log(`Reabrió el episodio ${e.title} de ${pet(e.petId).name}`);save();render();break}
   case 'probst':{const p=pet(U.petId),x=probsOf(p).find(q=>q.id===id);x.status=b.dataset.s;x.resolved=x.status==='resuelto'?TODAY:'';log(`Marcó el problema ${x.name} de ${p.name} como ${PSTAT[x.status][0].toLowerCase()}`);save();render();break}
@@ -1267,7 +1272,7 @@ document.addEventListener('click',e=>{
     U.certTxt=`CERTIFICADO DE VACUNACIÓN · ${P.clinic}\nPaciente: ${p.name} (${p.sp}, ${p.breed}, ${sexTxt(p)}, ${age(p.birth)})\nPropietario: ${c.name}, DNI ${c.dni}\n`+lib.map(x=>`- ${prod(x.prod).name}: aplicada ${fmt(x.date)}, lote ${x.lote||'s/d'}, próxima ${fmt(x.next)}`).join('\n')+`\nDra. Paula Ríos · MP 0000 (ejemplo)\n${fmt(TODAY)}`;
     modal(`${mh('Certificado de vacunación')}<div class="cert"><b>${esc(P.clinic)}</b><div class="small">${esc(branch().addr)}${branch().tel?' · '+esc(branch().tel):''}</div><div class="small">Certificado de vacunación · ${fmt(TODAY)}</div><p>Se certifica que <b>${esc(p.name)}</b>, ${esc(p.sp.toLowerCase())} ${esc(p.breed)}, ${esc(sexTxt(p).toLowerCase())}, de ${age(p.birth)}, propiedad de ${esc(c.name)} (DNI ${esc(c.dni)}), recibió:</p>${lib.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Vacuna</th><th>Aplicada</th><th>Lote</th><th>Próxima</th></tr></thead><tbody>${lib.map(x=>`<tr><td>${esc(prod(x.prod).name)}</td><td>${fmtS(x.date)}</td><td>${esc(x.lote||'—')}</td><td>${fmtS(x.next)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No hay vacunas registradas.</p>'}<p style="margin-top:24px">Dra. Paula Ríos · MP 0000 (ejemplo)</p></div><p class="note">En el sistema real se descarga en PDF con el logo y la firma de la veterinaria.</p><div class="mf"><button class="btn" data-act="copycert">Copiar texto</button><button class="btn pri" data-act="close">Listo</button></div>`);break}
   case 'copycert':if(navigator.clipboard)navigator.clipboard.writeText(U.certTxt||'').then(()=>toast('Texto copiado')).catch(()=>toast('No se pudo copiar'));else toast('No se pudo copiar');break;
-  case 'dose':{if(!canClin()){toast('Solo el equipo clínico marca dosis');break}const h=S.hosp.find(x=>x.id===id),k=b.dataset.k;const ln=h.plan.find(l=>k.startsWith(l.id+'|'));if(h.given[k])delete h.given[k];else{h.given[k]=`${USERS[U.role]} ${nowT()}`;log(`Dio ${ln?ln.drug:'una dosis'} a ${pet(h.petId).name} (${k.split('|')[2]})`)}save();render();break}
+  case 'dose':{if(!canClin()){toast('Solo el equipo clínico marca dosis');break}const h=S.hosp.find(x=>x.id===id),k=b.dataset.k;const ln=h.plan.find(l=>k.startsWith(l.id+'|'));if(h.given[k])delete h.given[k];else{h.given[k]=`${ME().name} ${nowT()}`;log(`Dio ${ln?ln.drug:'una dosis'} a ${pet(h.petId).name} (${k.split('|')[2]})`)}save();render();break}
   case 'indic':modal(`${mh('Agregar indicación')}<form data-form="indic" data-id="${id}"><div class="fg"><label class="full">Medicamento o control<input name="drug" required></label><label class="full">Dosis y vía<input name="dose" placeholder="Ej.: 0,2 mg/kg SC" required></label><label>Cada<select name="freq"><option value="6">6 h</option><option value="8" selected>8 h</option><option value="12">12 h</option><option value="24">24 h</option></select></label><label>Primera hora<select name="first">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===8?' selected':''}>${pad(i)}:00</option>`).join('')}</select></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'internar':modal(`${mh('Internar en jaula '+b.dataset.cage)}<form data-form="internar" data-cage="${b.dataset.cage}"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts()}</select></label><label class="full">Motivo<input name="reason" required></label><label>Veterinario a cargo<select name="vet"><option>Dra. Paula Ríos</option><option>Dr. Martín Sosa</option></select></label><span></span>
     <div class="full"><b>Primera indicación</b><div class="fg3" style="margin-top:6px"><input name="drug" placeholder="Medicamento" aria-label="Medicamento"><input name="dose" placeholder="Dosis y vía" aria-label="Dosis"><select name="freq" aria-label="Frecuencia"><option value="6">c/6 h</option><option value="8" selected>c/8 h</option><option value="12">c/12 h</option><option value="24">c/24 h</option></select><select name="first" aria-label="Primera hora">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===(new Date().getHours()+1)%24?' selected':''}>${pad(i)}:00</option>`).join('')}</select></div></div>
@@ -1318,7 +1323,7 @@ document.addEventListener('click',e=>{
   case 'bulkmail':{const ids=reminders().filter(r=>U.sel[r.id]&&!S.notified[r.id]);if(!ids.length)break;const noMail=ids.filter(r=>!client(pet(r.petId).clientId).email).length;modal(`${mh(`Avisar a ${ids.length} dueños`)}<form data-form="bulkmail"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS (${ids.length} mensajes, te quedan ${S.smsCredit})</option><option value="Email">Email (${ids.length-noMail} con email cargado)</option></select></label><span></span><label class="full">Mensaje<textarea name="tpl" style="min-height:120px">Hola {dueño}, te escribimos de ${esc(P.clinic)}. A {mascota} le toca la {producto} el {fecha}. Respondé este mensaje o llamanos al ${esc(branch().tel||'')} para sacar turno.</textarea></label></div><p class="note">{dueño}, {mascota}, {producto} y {fecha} se completan solos. Por SMS, cada 160 caracteres cuentan como un mensaje.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);break}
   case 'adduser':modal(`${mh('Agregar usuario')}<form data-form="user"><div class="fg"><label class="full">Nombre y apellido<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Rol<select name="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><p class="note">En el sistema real le llega un email para crear su contraseña.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'toguser':{const u=S.users.find(x=>x.id===id);u.active=!u.active;log(`${u.active?'Dio':'Quitó'} acceso a ${u.name}`);save();render();break}
-  case 'branchpick':closeMenu();modal(`${mh('Elegí la sucursal')}<div style="display:grid;gap:8px">${S.branches.map(b=>`<button class="petcard" data-act="setbranch" data-id="${b.id}" style="${b.id===BR()?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':''}"><b>${esc(b.name)}</b><span class="small">${esc(b.addr||'')} · ${S.appts.filter(a=>(a.br||'b1')===b.id&&a.date===TODAY).length} turnos hoy</span></button>`).join('')}</div>${U.role==='admin'?'<div class="mf"><button class="btn" data-act="cfgvet">Administrar sucursales</button></div>':''}`);break;
+  case 'branchpick':closeMenu();modal(`${mh('Elegí la sucursal')}<div style="display:grid;gap:8px">${S.branches.map(b=>`<button class="petcard" data-act="setbranch" data-id="${b.id}" style="${b.id===BR()?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':''}"><b>${esc(b.name)}</b><span class="small">${esc(b.addr||'')} · ${S.appts.filter(a=>(a.br||'b1')===b.id&&a.date===TODAY).length} turnos hoy</span></button>`).join('')}</div>${can('admin')?'<div class="mf"><button class="btn" data-act="cfgvet">Administrar sucursales</button></div>':''}`);break;
   case 'setbranch':P.branchId=id;saveP();U.agDate=TODAY;closeModal();render();toast('Estás en '+branch().name);break;
   case 'editbranch':{const b=id?S.branches.find(x=>x.id===id):{name:'',addr:'',tel:''};modal(`${mh(id?'Editar sucursal':'Nueva sucursal')}<form data-form="branch" data-id="${id||''}"><div class="fg"><label class="full">Nombre<input name="name" value="${esc(b.name)}" required placeholder="Sucursal Sur"></label><label>Dirección<input name="addr" value="${esc(b.addr)}"></label><label>Teléfono<input name="tel" value="${esc(b.tel)}"></label></div>${id?'':'<p class="note">Se crea con una agenda "Consultorio 1"; después le agregás las que necesites.</p>'}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'addcol':modal(`${mh('Nueva agenda en '+(S.branches.find(b=>b.id===id)||{}).name)}<form data-form="col" data-id="${id}"><label>Nombre<input name="name" required placeholder="Dr. Pérez, Consultorio 2, Quirófano…"></label><label class="check" style="margin-top:10px"><input type="checkbox" name="online" checked> Acepta turnos desde la app</label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
@@ -1350,18 +1355,18 @@ function abrirCaja(){modal(`${mh('Abrir caja chica')}<form data-form="abrircaja"
 
 document.addEventListener('submit',async e=>{
   e.preventDefault();
-  const f=e.target,fd=Object.fromEntries(new FormData(f)),who=USERS[U.role];
+  const f=e.target,fd=Object.fromEntries(new FormData(f)),who=ME().name;
   const num=s=>parseFloat(String(s||'').replace(',','.'));
   switch(f.dataset.form){
-  case 'evo':{const p=pet(U.petId),c=client(p.clientId),soap=!!fd.soap;
-    const hasText=soap?[fd.anam,fd.exam,fd.dx,fd.tx].some(x=>(x||'').trim()):(fd.note||'').trim();
-    if(!hasText&&!fd.ap1&&!(fd.ptype&&(fd.pname||'').trim())&&!fd.peso&&!fd.temp){toast('Escribí algo en la evolución');break}
-    let ep;if(fd.ep==='new'){ep={id:uid(),petId:p.id,br:BR(),type:fd.etype,title:(fd.etitle||'').trim()||(fd.dx||'').trim()||fd.etype,start:TODAY,end:null,status:'abierto',problems:[]};S.episodes.push(ep)}else ep=S.episodes.find(e=>e.id===fd.ep);
+  case 'evo':{const p=pet(U.petId),c=client(p.clientId);
+    const hasText=(fd.note||'').trim(),nfiles=(f.querySelector('[name=files]').files||[]).length;
+    if(!hasText&&!fd.ap1&&!(fd.ptype&&(fd.pname||'').trim())&&!fd.peso&&!fd.temp&&!fd.fc&&!fd.fr&&!(fd.newprob||'').trim()&&!nfiles){toast('Escribí la evolución o cargá algún dato');break}
+    let ep;if(fd.ep==='new'){ep={id:uid(),petId:p.id,br:BR(),type:fd.etype,title:(fd.etitle||'').trim()||fd.etype,start:TODAY,end:null,status:'abierto',problems:[]};S.episodes.push(ep)}else ep=S.episodes.find(e=>e.id===fd.ep);
     let w=num(fd.peso);if(!isNaN(w)){if(p.sp==='Ave')w=w/1000;p.weight=w}
     const files=await Promise.all([...(f.querySelector('[name=files]').files||[])].map(toThumb));
     const probs=probsOf(p);let np=null;if((fd.newprob||'').trim()){np={id:uid(),name:fd.newprob.trim(),status:'activo',since:TODAY,resolved:''};probs.push(np)}
     const tagged=probs.filter(x=>fd['pr_'+x.id]||x===np);for(const x of tagged)if(!ep.problems.includes(x.id))ep.problems.push(x.id);
-    const evo={br:BR(),id:uid(),petId:p.id,episodeId:ep.id,date:TODAY,time:nowT(),prof:fd.prof,motivo:fd.ep==='new'?ep.type:'Evolución',note:soap?'':(fd.note||'').trim(),anam:soap?fd.anam:'',exam:soap?fd.exam:'',dx:soap?fd.dx:'',tx:soap?fd.tx:'',files,peso:isNaN(w)?null:w,temp:isNaN(num(fd.temp))?null:num(fd.temp),fc:fd.fc||null,fr:fd.fr||null,probs:tagged.map(x=>x.name),procs:[]};
+    const evo={br:BR(),id:uid(),petId:p.id,episodeId:ep.id,date:TODAY,time:nowT(),prof:fd.prof,motivo:fd.ep==='new'?ep.type:'Evolución',note:(fd.note||'').trim(),files,peso:isNaN(w)?null:w,temp:isNaN(num(fd.temp))?null:num(fd.temp),fc:fd.fc||null,fr:fd.fr||null,probs:tagged.map(x=>x.name),procs:[]};
     if(fd.ptype&&(fd.pname||'').trim()){S.procs.push({id:uid(),petId:p.id,episodeId:ep.id,date:TODAY,type:fd.ptype,name:fd.pname.trim(),detail:''});evo.procs.push(`${fd.ptype}: ${fd.pname.trim()}`)}
     const applied=[];if(fd.ap1){const pr=prod(fd.ap1);S.apps.push({br:BR(),id:uid(),petId:p.id,prod:fd.ap1,date:TODAY,lote:pr.lote,next:addDays(TODAY,pr.every)});pr.stock=Math.max(0,pr.stock-1);applied.push(pr);evo.procs.push('Aplicó '+pr.name)}
     S.visits.push(evo);
@@ -1422,15 +1427,15 @@ document.addEventListener('submit',async e=>{
     for(const r of rs){const p=pet(r.petId),c=client(p.clientId),text=fd.tpl.replace(/\{dueño\}/g,c.name.split(' ')[0]).replace(/\{mascota\}/g,p.name).replace(/\{producto\}/g,prod(r.prod).name.toLowerCase()).replace(/\{fecha\}/g,fmt(r.next));
       if(fd.ch==='Email'&&!c.email){skip++;continue}
       if(fd.ch==='SMS'){const parts=Math.max(1,Math.ceil(text.length/160));if(S.smsCredit<parts){skip++;continue}S.smsCredit-=parts}
-      S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:USERS[U.role]});S.notified[r.id]={date:TODAY,ch:fd.ch};n++}
+      S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});S.notified[r.id]={date:TODAY,ch:fd.ch};n++}
     U.sel={};log(`Mandó ${n} recordatorios por ${fd.ch}`);save();closeModal();render();toast(`${n} ${fd.ch==='SMS'?'SMS':'emails'} enviados (simulado)${skip?` · ${skip} sin ${fd.ch==='SMS'?'crédito':'email'}`:''}`);break}
   case 'user':S.users.push({id:uid(),name:fd.name.trim(),email:fd.email.trim(),role:fd.role,active:true});log(`Agregó a ${fd.name.trim()} como ${ROLES[fd.role]}`);save();closeModal();render();toast('Usuario agregado');break;
   case 'branch':{const id=f.dataset.id,data={name:fd.name.trim(),addr:fd.addr.trim(),tel:fd.tel.trim()};if(id)Object.assign(S.branches.find(b=>b.id===id),data);else{const nid=uid();S.branches.push(Object.assign({id:nid},data));const cid=uid();S.cols.push({id:cid,name:'Consultorio 1',br:nid});S.settings.onlineCols.push(cid);S.ticket[nid]=0}log(`Guardó la sucursal ${data.name}`);save();closeModal();render();toast('Sucursal guardada');break}
   case 'col':{const cid=uid();S.cols.push({id:cid,name:fd.name.trim(),br:f.dataset.id});if(fd.online)S.settings.onlineCols.push(cid);log(`Agregó la agenda ${fd.name.trim()}`);save();closeModal();render();toast('Agenda agregada');break}
-  case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:USERS[U.role],date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
+  case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:ME().name,date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
   case 'msg':{const c=client(f.dataset.id),text=fd.text.trim(),parts=Math.max(1,Math.ceil(text.length/160));
     if(fd.ch==='SMS'){if(S.smsCredit<parts){toast('No te alcanzan los SMS: cargá más en Configuración');break}S.smsCredit-=parts}
-    S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:USERS[U.role]});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(`${fd.ch} enviado (simulado)`);break}
+    S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(`${fd.ch} enviado (simulado)`);break}
   case 'apptonline':{const p=pet(U.appPet),br=U.appBr,date=U.appDate,start=fd.start;if(!start)break;
     const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!S.appts.some(a=>a.col===c.id&&a.date===date&&a.start===start&&!['reprogramado','ausente'].includes(a.status)));if(!col){toast('Ese horario se acaba de ocupar');render();break}
     S.appts.push({id:uid(),br,date,start,col:col.id,petId:p.id,type:fd.type+(fd.note?' · '+fd.note.trim():''),dur:30,status:'pedido',online:true});
@@ -1456,9 +1461,12 @@ document.addEventListener('change',e=>{
   if(t.id==='sc'){U.saleClient=t.value;render()}
   if(t.id==='pay')U.pay=t.value;
   if(t.id==='doc')U.doc=t.value;
-  if(t.id==='role'){U.role=t.value;U.agCol=U.role==='vet'?(S.cols.find(c=>c.name.startsWith('Dra. Ríos'))||{}).id||'':'';if(!allowed(U.view))go('inicio');else render();toast('Entrás como '+USERS[U.role])}
+  if(t.id==='role'){U.uid=t.value;const me=ME(),sur=me.name.split(' ').pop();U.agCol=can('clin')&&me.role!=='admin'?(S.cols.find(c=>c.name.includes(sur))||{}).id||'':'';if(!allowed(U.view))go('inicio');else render();toast('Entrás como '+me.name)}
+  if(t.dataset.uperm){const[id,k]=t.dataset.uperm.split('|'),u=S.users.find(x=>x.id===id),ps=new Set(permsOf(u));if(t.checked)ps.add(k);else ps.delete(k);
+    if(k==='admin'&&!t.checked&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.checked=true;toast('Tiene que quedar al menos una persona con Administración');return}
+    u.perms=PERM.map(p=>p[0]).filter(x=>ps.has(x));log(`${t.checked?'Dio':'Quitó'} el permiso «${PERM.find(p=>p[0]===k)[1]}» a ${u.name}`);save();render()}
+  if(t.dataset.urole){const u=S.users.find(x=>x.id===t.dataset.urole);if(permsOf(u).includes('admin')&&!ROLE_PERMS[t.value].includes('admin')&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.value=u.role;toast('Tiene que quedar al menos una persona con Administración');return}u.role=t.value;delete u.perms;log(`Cambió el rol de ${u.name} a ${ROLES[u.role]}`);save();render()}
   if(t.id==='evoep'){const nw=t.value==='new';$('#newep').style.display=nw?'':'none';t.form.querySelector('[name=cargo]').checked=nw}
-  if(t.id==='soapck'){$('#soapbox').style.display=t.checked?'':'none';$('#freebox').style.display=t.checked?'none':''}
   if(t.id==='petphoto'&&t.files&&t.files[0]){toSquare(t.files[0]).then(src=>{if(!src){toast('No se pudo leer la imagen');return}const p=pet(U.petId);p.photo=src;log(`Cambió la foto de ${p.name}`);if(save())toast('Foto guardada');render()})}
   if(t.id==='apcolor'){P.accent=t.value;saveP();render()}
   if(t.dataset.tcolor){saveP();render()}
