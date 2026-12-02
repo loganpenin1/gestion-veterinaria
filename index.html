@@ -438,6 +438,16 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .ntm i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .nempty{padding:18px 12px;color:var(--muted);margin:0}
 @media (max-width:640px){.npanel{position:fixed;top:64px;right:12px;left:12px;width:auto}}
+
+button.turn{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px;padding:10px 6px}
+button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}button.turn:hover b{color:var(--accent)}
+.lnk.pn{font:700 16px Inter,sans-serif;text-decoration:none}.lnk.pn:hover{text-decoration:underline;color:var(--accent)}
+.datos .xrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.datos .xrow:first-of-type{border-top:0}.datos .xrow>div{flex:1 1 260px;min-width:0}.datos .xrow b{font-size:16px}.datos .xrow .small{margin-top:2px}
+.filebtn{position:relative;overflow:hidden;cursor:pointer}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.imap{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.impprev{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px}.impprev .tbl{font-size:13px}.impprev td{white-space:nowrap}
+.impres{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft)}.impres.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
 </style>
 </head>
 <body>
@@ -785,7 +795,7 @@ V.inicio=()=>{
   if(!c.open)todo.push(['$','Caja chica sin abrir','Abrila con el fondo inicial para poder cobrar en efectivo.','Abrir caja','abrircaja','warn']);
   if(low.length)todo.push([low.length,'Productos con stock bajo','Por debajo del mínimo que configuraste.','Ver stock','gostock','']);
   let agenda;
-  if(U.agTab==='hoy')agenda=apToday.map(a=>{const p=pet(a.petId);return `<div class="turn"><time>${a.start}</time><div><b>${esc(p.name)}</b> <span class="small">· ${esc(a.type)}</span><div class="small">${esc(colName(a.col))}</div></div>${pill(ST[a.status])}</div>`}).join('')||'<p class="small">No hay turnos hoy.</p>';
+  if(U.agTab==='hoy')agenda=apToday.map(a=>{const p=pet(a.petId);return `<button class="turn" data-act="ficha" data-id="${p.id}" title="Abrir la historia clínica de ${esc(p.name)}"><time>${a.start}</time><div><b>${esc(p.name)}</b> <span class="small">· ${esc(a.type)}</span><div class="small">${esc(colName(a.col))}</div></div>${pill(ST[a.status])}</button>`}).join('')||'<p class="small">No hay turnos hoy.</p>';
   else{const d0=new Date(TODAY+'T12:00:00');let rows;
     if(U.agTab==='semana'){const mon=addDays(TODAY,-((d0.getDay()+6)%7));rows=Array.from({length:7},(_,i)=>{const d=addDays(mon,i);return[cap(new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})),B(S.appts).filter(a=>a.date===d).length]})}
     else{const ym=TODAY.slice(0,7),last=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();rows=[[1,7],[8,14],[15,21],[22,last]].map(([x,y])=>[`${x} al ${y}`,B(S.appts).filter(a=>a.date.startsWith(ym)&&+a.date.slice(8)>=x&&+a.date.slice(8)<=y).length])}
@@ -796,7 +806,7 @@ V.inicio=()=>{
   <div class="cols2">
     <div class="stackv">
       <section class="panel" id="sala"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Sala de espera</h2><span class="small">más de 20 min en naranja</span></div>
-      ${q.map(x=>{const p=pet(x.petId),cl=client(p.clientId),w=waitMin(x.arrived),called=x.status==='llamado';return `<div class="q"><div class="ticket${called?' on':''}"><small>Nº</small><b>${x.n}</b></div>${avatar(p,44)}<div style="flex:1 1 200px;min-width:0"><div><b>${esc(p.name)}</b> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length?' <span class="pill bad">Alerta</span>':''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))}</div></div><div class="wait"><b class="${w>20?'warn':''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${called?(canClin()?`<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>`:pill(['En consultorio','info'])):`<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`}).join('')||'<p class="small">Nadie esperando. Cuando alguien llega, tocá "Llegó" en su turno o "Agregar a la sala".</p>'}
+      ${q.map(x=>{const p=pet(x.petId),cl=client(p.clientId),w=waitMin(x.arrived),called=x.status==='llamado';return `<div class="q"><div class="ticket${called?' on':''}"><small>Nº</small><b>${x.n}</b></div>${avatar(p,44)}<div style="flex:1 1 200px;min-width:0"><div><button class="lnk pn" data-act="ficha" data-id="${p.id}" title="Abrir la historia clínica">${esc(p.name)}</button> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length?' <span class="pill bad">Alerta</span>':''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))}</div></div><div class="wait"><b class="${w>20?'warn':''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${called?(canClin()?`<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>`:pill(['En consultorio','info'])):`<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`}).join('')||'<p class="small">Nadie esperando. Cuando alguien llega, tocá "Llegó" en su turno o "Agregar a la sala".</p>'}
       </section>
       <section class="panel"><h2>Para resolver hoy</h2>${todo.map(([n,t,d,b,act,cls])=>`<div class="todo"><div class="big ${cls}">${esc(n)}</div><div style="flex:1 1 240px;min-width:0"><b>${esc(t)}</b><div class="small">${esc(d)}</div></div><button class="btn" data-act="${act}">${esc(b)}</button></div>`).join('')||'<p class="small">Todo en orden por ahora.</p>'}</section>
     </div>
@@ -1054,7 +1064,7 @@ V.avisos=()=>{
 };
 
 V.config=()=>{
-  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['log','Actividad']]:[])];
+  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
   if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
   const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const vis=P.tiles.filter(t=>t.on);
@@ -1091,9 +1101,9 @@ V.config=()=>{
   const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
   const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
     ${lg.map(l=>`<div class="row" style="align-items:flex-start"><div>${esc(l.what)}<div class="small">${esc(l.who)}</div></div><span class="small" style="white-space:nowrap">${l.date===TODAY?'Hoy':fmtS(l.date)} ${esc(l.time)}</span></div>`).join('')||'<p class="small">Sin actividad.</p>'}<p class="note">Cada acción queda registrada con quién la hizo y cuándo.</p></section>`;
-  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo'};
+  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
   return `<div class="head"><div><h1>Configuración</h1><p class="sub">${subs[U.cfgTab]}</p></div></div>
-  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${{ap,vet,usr,log:logv}[U.cfgTab]}`;
+  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
 };
 
 /* ---------- App del dueño ---------- */
@@ -1177,7 +1187,7 @@ function toCSV(r){return '﻿'+[r.cols,...r.rows].map(row=>row.map(v=>{const t=S
 function toHTML(id,r){return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(repTitle(id))}</title><style>body{font:12px Arial,sans-serif;margin:28px;color:#111}h1{font-size:20px;margin:0}p{color:#555}table{border-collapse:collapse;width:100%;margin-top:14px}th{text-align:left;border-bottom:2px solid #111;padding:5px 6px}td{border-bottom:1px solid #ddd;padding:5px 6px}td.n,th.n{text-align:right}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body><h1>${esc(repTitle(id))}</h1><p>${esc(P.clinic)} · ${esc(repScope(id))} · generado el ${esc(fmt(TODAY))} ${esc(nowT())}</p><button onclick="print()">Imprimir o guardar como PDF</button><table><thead><tr>${r.cols.map((c,i)=>`<th${r.num.includes(i)?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td${r.num.includes(i)?' class="n"':''}>${esc(cell(v,i,r))}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`}
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
 async function saveFile(name,data,fallbackText){
-  if(!DL&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv;charset=utf-8':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);return}catch(e){}}
+  if(!DL&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv;charset=utf-8':name.endsWith('.json')?'application/json':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);return}catch(e){}}
   if(!DL){if(navigator.clipboard&&fallbackText){try{await navigator.clipboard.writeText(fallbackText);toast('Las descargas no están disponibles acá: copié los datos, pegalos en Excel')}catch(e){toast('Las descargas no están disponibles en esta vista')}}else toast('Las descargas no están disponibles en esta vista');return}
   try{await DL.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'Esperá un momento y probá de nuevo':'No se pudo descargar el archivo')}
 }
@@ -1450,6 +1460,104 @@ function goNotif(x){seenOf()[x.id]=true;saveSeen();toggleNotif(false);const g=x.
 document.addEventListener('click',e=>{if(U.notifOpen&&!e.target.closest('.bellw'))toggleNotif(false)});
 setInterval(updateBell,60000);
 
+/* ---------- importar y exportar ---------- */
+function up6(d){(d.visits||[]).forEach(oneBox);const r=(d.users||[]).find(u=>u.id==='u2');if(r&&!r.perms)r.perms=['clin','venta','stock','stats','avisos'];d.v=6}
+function datosHTML(){const imps=(S.imports||[]).slice().reverse();
+  const xr=(t,d,btn,extra)=>`<div class="xrow"><div><b>${t}</b><div class="small">${d}</div>${extra||''}</div>${btn}</div>`;
+  const pick=(k,l)=>`<label class="btn${k==='bk'?'':' pri'} filebtn">${l}<input type="file" data-imp="${k}" accept="${k==='bk'?'.json,application/json':'.xlsx,.csv,.txt,text/csv'}"></label>`;
+  return `<div class="cols2 datos">
+  <section class="panel"><h2>Exportar</h2>
+    ${xr('Copia de seguridad completa','Todo el sistema en un archivo: clientes, mascotas, historias, turnos, caja, stock, usuarios y configuración. Guardala aparte o usala para pasar los datos a otra computadora.','<button class="btn pri" data-act="xbackup">Descargar .json</button>','<label class="check" style="margin-top:6px;min-height:0"><input type="checkbox" id="bkfiles" checked style="width:18px;height:18px;min-height:0"> Incluir los archivos adjuntos (PDF, Word)</label>')}
+    ${xr('Historias clínicas en planilla','Una fila por evolución o estudio: fecha, paciente, dueño, profesional, motivo, texto, signos vitales y problemas. Se abre con Excel.','<button class="btn" data-act="xhc">Descargar .csv</button>')}
+    ${xr('Clientes y mascotas en planilla','Una fila por mascota con los datos de su dueño.','<button class="btn" data-act="xcli">Descargar .csv</button>')}
+    ${xr('Historias clínicas para imprimir','Todas las historias en un solo documento, una por página, listo para imprimir o guardar como PDF.','<button class="btn" data-act="xprint">Descargar .html</button>')}
+  </section>
+  <section class="panel"><h2>Importar</h2>
+    ${xr('Clientes y mascotas desde Excel o CSV','Por ejemplo, la planilla que exportás de MyVete u otro sistema. Elegís qué columna es cada dato y ves una vista previa antes de importar.',pick('cli','Elegir archivo'))}
+    ${xr('Historias clínicas desde Excel o CSV','Una fila por evolución. Se asocian a cada mascota por su nombre y el de su dueño; las que ya están cargadas no se repiten.',pick('hc','Elegir archivo'))}
+    ${xr('Restaurar una copia de seguridad','Reemplaza todos los datos actuales por los de la copia. Antes de confirmar ves qué contiene.',pick('bk','Elegir .json'))}
+    <p class="note">Formatos: Excel (.xlsx) o CSV. Si el sistema anterior exporta en otro formato, abrilo en Excel y guardalo como .xlsx o .csv.</p>
+    ${imps.length?`<h3 style="margin:18px 0 4px;font-size:15px">Importaciones hechas</h3>${imps.map(m=>`<div class="row"><div>${esc(m.file)}<div class="small">${m.date===TODAY?'Hoy':fmtS(m.date)} ${esc(m.time)} · ${esc(m.who)} · ${esc(m.summary)}</div></div><button class="btn sm" data-act="impundo" data-id="${m.id}">Deshacer</button></div>`).join('')}`:''}
+  </section></div>`}
+/* lectura de planillas */
+function parseCSV(t){t=t.replace(/^﻿/,'');const first=t.split(/\r?\n/).find(l=>l.trim())||'';const cnt=ch=>first.split(ch).length;const del=[';',',','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c;continue}
+    if(c==='"')q=true;else if(c===del){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}return rows}
+const colIdx=x=>[...x.toUpperCase()].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const xlDate=n=>new Date(Date.UTC(1899,11,30)+Math.round(n*86400000)).toISOString().slice(0,10);
+async function readXlsx(file){if(typeof DecompressionStream==='undefined')throw new Error('Este navegador no lee .xlsx: guardalo como CSV');
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);let e=buf.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('El archivo no parece un Excel .xlsx');
+  const ents={};let off=dv.getUint32(e+16,true);for(let i=0,n=dv.getUint16(e+10,true);i<n;i++){const nl=dv.getUint16(off+28,true),xl=dv.getUint16(off+30,true),cl=dv.getUint16(off+32,true);ents[new TextDecoder().decode(buf.subarray(off+46,off+46+nl))]={comp:dv.getUint16(off+10,true),csz:dv.getUint32(off+20,true),lho:dv.getUint32(off+42,true)};off+=46+nl+xl+cl}
+  const get=async n=>{const en=ents[n];if(!en)return null;const st=en.lho+30+dv.getUint16(en.lho+26,true)+dv.getUint16(en.lho+28,true),data=buf.subarray(st,st+en.csz);if(en.comp===0)return new TextDecoder().decode(data);return new TextDecoder().decode(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
+  const P=new DOMParser(),X=t=>P.parseFromString(t,'application/xml');let sheet='xl/worksheets/sheet1.xml';
+  try{const w=X(await get('xl/workbook.xml')),s1=w.getElementsByTagName('sheet')[0],rid=s1.getAttribute('r:id');for(const x of X(await get('xl/_rels/workbook.xml.rels')).getElementsByTagName('Relationship'))if(x.getAttribute('Id')===rid){const tg=x.getAttribute('Target');sheet=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'')}}catch(err){}
+  const ssx=await get('xl/sharedStrings.xml'),ss=ssx?[...X(ssx).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const ds=new Set();try{const sd=X(await get('xl/styles.xml')),cu={};for(const nf of sd.getElementsByTagName('numFmt'))cu[nf.getAttribute('numFmtId')]=nf.getAttribute('formatCode');[...sd.getElementsByTagName('cellXfs')[0].getElementsByTagName('xf')].forEach((xf,i)=>{const id=+xf.getAttribute('numFmtId'),code=(cu[id]||'').replace(/\[[^\]]*\]|"[^"]*"/g,'');if((id>=14&&id<=22)||(id>=45&&id<=47)||/[dy]/i.test(code))ds.add(i)})}catch(err){}
+  const sx=await get(sheet);if(!sx)throw new Error('No encontré la primera hoja del Excel');const rows=[];
+  for(const r of X(sx).getElementsByTagName('row')){const row=[];for(const c of r.getElementsByTagName('c')){const col=colIdx((c.getAttribute('r')||'A').replace(/\d+/g,'')),t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let val='';
+      if(t==='s')val=ss[+(v&&v.textContent)]||'';else if(t==='inlineStr')val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else if(t==='b')val=v&&v.textContent==='1'?'Sí':'No';else{val=v?v.textContent:'';if(val&&ds.has(+c.getAttribute('s'))&&!isNaN(+val))val=xlDate(+val)}row[col]=val}
+    const ri=+r.getAttribute('r')-1;rows[isNaN(ri)?rows.length:ri]=Array.from(row,x=>x==null?'':String(x))}
+  return Array.from(rows,x=>x||[])}
+async function readTable(file){const rows=/\.xlsx$/i.test(file.name)?await readXlsx(file):parseCSV(await file.text());const clean=rows.filter(r=>r.some(c=>String(c).trim()));if(clean.length<2)throw new Error('La planilla no tiene filas para importar');const w=Math.max(...clean.map(r=>r.length));return clean.map(r=>Array.from({length:w},(_,i)=>String(r[i]??'').trim()))}
+/* columnas */
+const IMPF={cli:[['owner','Dueño: nombre y apellido',1,/due(n|ñ)o|propietari|cliente|titular|responsable|apellido|nombre y/],['tel','Teléfono',0,/tel|cel|whats|movil|móvil/],['dni','DNI',0,/dni|document|cuit|cuil/],['email','Email',0,/mail|correo/],['zona','Dirección o barrio',0,/direcc|domic|barrio|localidad|calle/],['pet','Mascota: nombre',1,/mascota|paciente|animal|nombre/],['sp','Especie',0,/especie|tipo de animal/],['breed','Raza',0,/raza/],['sex','Sexo',0,/sexo|genero|género/],['birth','Fecha de nacimiento',0,/naci|f\.? ?nac/],['ageY','Edad en años (si no hay fecha)',0,/edad/],['weight','Peso (kg)',0,/peso/]],
+  hc:[['date','Fecha',1,/fecha|^dia|^día/],['pet','Mascota',1,/mascota|paciente|animal|nombre/],['owner','Dueño',0,/due(n|ñ)o|propietari|cliente|titular/],['tel','Teléfono del dueño',0,/tel|cel/],['prof','Profesional',0,/profesional|veterinari|medic|médic|doctor|atendi|usuario/],['motivo','Motivo o tipo',0,/motivo|tipo|categor/],['note','Texto',1,/evoluci|texto|observ|detalle|nota|anamn|descrip|diagn|tratam|indicac/],['note2','Texto (2.ª columna)',0,null],['note3','Texto (3.ª columna)',0,null],['peso','Peso (kg)',0,/peso/],['temp','Temperatura',0,/temp/]]};
+function guessMap(kind,head){const used=new Set(),m={},H=head.map(h=>norm(h));
+  for(const[k,,,re]of IMPF[kind]){const rx=re||(k.startsWith('note')?IMPF.hc.find(f=>f[0]==='note')[3]:null);if(!rx)continue;const i=H.findIndex((h,j)=>!used.has(j)&&rx.test(h));if(i>=0){m[k]=i;used.add(i)}}
+  return m}
+const dig=x=>String(x||'').replace(/\D/g,'');
+function parseDate(x){x=String(x||'').trim();if(!x)return '';let m;
+  if((m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  if((m=x.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/))){let y=+m[3];if(y<100)y+=y>40?1900:2000;const d=+m[1],mo=+m[2];if(mo<1||mo>12||d<1||d>31)return '';return `${y}-${pad(mo)}-${pad(d)}`}
+  if(/^\d{5}(\.\d+)?$/.test(x))return xlDate(+x);return ''}
+const spOf=x=>{const n=norm(x);return !n?'Sin dato':/perr|can/.test(n)?'Perro':/gat|fel/.test(n)?'Gato':/conej/.test(n)?'Conejo':/ave|lor|perico|canario|pajar|cotorr/.test(n)?'Ave':/rept|tortug|iguan|serp|lagart/.test(n)?'Reptil':/huron|hurón/.test(n)?'Hurón':/roed|hamst|cobay|rata|raton|chinch/.test(n)?'Roedor':cap(String(x).trim())};
+const sexOf=x=>{const n=norm(x);return /^h|hembra|^f/.test(n)?'Hembra':/^m|macho/.test(n)?'Macho':'Sin dato'};
+const isStudyTxt=x=>/estudio|laborat|ecograf|radiograf|^rx|ecocard|electrocard|hemograma|bioquim|analisis|análisis|citolog|histopat/i.test(norm(x));
+function planImport(){const I=U.imp,m=I.map,val=(r,k)=>m[k]===undefined?'':String(r[m[k]]||'').trim(),rows=I.rows.slice(1);
+  const cli=S.clients.slice(),pets=S.pets.slice(),newC=[],newP=[],newV=[];let skip=0,exist=0,noPet=0,dup=0;const noPetNames=[];
+  const findC=(name,tel,dni)=>{const dn=dig(dni),tl=dig(tel).slice(-8);return cli.find(c=>dn.length>=6&&dig(c.dni)===dn)||cli.find(c=>tl.length>=6&&dig(c.tel).slice(-8)===tl)||cli.find(c=>name&&norm(c.name)===norm(name))};
+  const mkC=(name,r)=>{const c={id:uid(),name:name||'Dueño sin nombre',tel:val(r,'tel'),dni:val(r,'dni'),email:val(r,'email'),zona:val(r,'zona'),since:TODAY};cli.push(c);newC.push(c);return c};
+  const mkP=(c,name,r)=>{let birth=parseDate(val(r,'birth'));const ay=parseFloat(val(r,'ageY').replace(',','.'));if(!birth&&!isNaN(ay))birth=addDays(TODAY,-Math.round(ay*365));const w=parseFloat(val(r,'weight').replace(',','.'));
+    const p={id:uid(),clientId:c.id,name,sp:spOf(val(r,'sp')),breed:val(r,'breed')||'Sin dato',sex:sexOf(val(r,'sex')),neut:/castr|esteril/i.test(val(r,'sex')),birth:birth||'',weight:isNaN(w)?0:w,alerts:[],problems:[]};pets.push(p);newP.push(p);return p};
+  if(I.kind==='cli'){for(const r of rows){const on=val(r,'owner'),pn=val(r,'pet');if(!on||!pn){skip++;continue}
+      const c=findC(on,val(r,'tel'),val(r,'dni'))||mkC(on,r);if(pets.some(p=>p.clientId===c.id&&norm(p.name)===norm(pn))){exist++;continue}mkP(c,pn,r)}
+    return{newC,newP,newV,skip,exist,noPet,dup,noPetNames,summary:`${newC.length} cliente${newC.length===1?'':'s'} y ${newP.length} mascota${newP.length===1?'':'s'}`}}
+  for(const r of rows){const date=parseDate(val(r,'date')),pn=val(r,'pet'),note=['note','note2','note3'].map(k=>val(r,k)).filter(Boolean).join('\n'),peso=parseFloat(val(r,'peso').replace(',','.')),temp=parseFloat(val(r,'temp').replace(',','.'));
+    if(!date||!pn||(!note&&isNaN(peso)&&isNaN(temp))){skip++;continue}
+    const on=val(r,'owner'),tl=dig(val(r,'tel')).slice(-8);let cands=pets.filter(p=>norm(p.name)===norm(pn));
+    if(cands.length>1||on||tl){const f=cands.filter(p=>{const c=cli.find(x=>x.id===p.clientId)||{};return (on&&(norm(c.name).includes(norm(on))||norm(on).includes(norm(c.name))))||(tl.length>=6&&dig(c.tel).slice(-8)===tl)});if(f.length||on||tl)cands=f}
+    let p=cands.length===1?cands[0]:null;
+    if(!p){if(I.create&&cands.length===0){const c=findC(on,val(r,'tel'),'')||mkC(on||'Dueño sin nombre',r);p=mkP(c,pn,{length:0})}else{noPet++;if(noPetNames.length<6&&!noPetNames.includes(pn+(on?' ('+on+')':'')))noPetNames.push(pn+(on?' ('+on+')':''));continue}}
+    if(S.visits.concat(newV).some(v=>v.petId===p.id&&v.date===date&&norm(v.note||'')===norm(note))){dup++;continue}
+    const mot=val(r,'motivo');newV.push({br:BR(),id:uid(),petId:p.id,kind:isStudyTxt(mot)?'estudio':undefined,date,time:'',prof:val(r,'prof')||'Importado',motivo:mot||'Evolución',note,files:[],probs:[],peso:isNaN(peso)?null:peso,temp:isNaN(temp)?null:temp,imp:true})}
+  const np=new Set(newV.map(v=>v.petId)).size;
+  return{newC,newP,newV,skip,exist,noPet,dup,noPetNames,summary:`${newV.length} evolucion${newV.length===1?'':'es'} de ${np} paciente${np===1?'':'s'}${newP.length?`, ${newP.length} mascota${newP.length===1?'':'s'} nueva${newP.length===1?'':'s'}`:''}`}}
+function openImport(){const I=U.imp,F=IMPF[I.kind],m=I.map,head=I.rows[0],miss=F.filter(f=>f[2]&&m[f[0]]===undefined),pl=miss.length?null:planImport();
+  const used=F.filter(f=>m[f[0]]!==undefined),prev=I.rows.slice(1,6);
+  const res=!pl?`<p class="impres bad">Falta indicar: ${miss.map(f=>esc(f[1])).join(', ')}.</p>`:I.kind==='cli'
+    ?`<p class="impres">Se van a crear <b>${pl.newC.length} cliente${pl.newC.length===1?'':'s'}</b> y <b>${pl.newP.length} mascota${pl.newP.length===1?'':'s'}</b>.${pl.exist?` ${pl.exist} mascota${pl.exist===1?' ya estaba cargada':'s ya estaban cargadas'} y se saltea${pl.exist===1?'':'n'}.`:''}${pl.skip?` ${pl.skip} fila${pl.skip===1?'':'s'} sin dueño o sin mascota.`:''}</p>`
+    :`<p class="impres">Se van a cargar <b>${pl.newV.length} evolucion${pl.newV.length===1?'':'es'}</b>${pl.newP.length?` y <b>${pl.newP.length} mascota${pl.newP.length===1?' nueva':'s nuevas'}</b>`:''}.${pl.dup?` ${pl.dup} ya estaba${pl.dup===1?'':'n'} cargada${pl.dup===1?'':'s'}.`:''}${pl.skip?` ${pl.skip} fila${pl.skip===1?'':'s'} sin fecha, mascota o texto.`:''}${pl.noPet?`<br><span class="warn">${pl.noPet} fila${pl.noPet===1?'':'s'} de mascotas que no encontré: ${esc(pl.noPetNames.join(', '))}${pl.noPet>pl.noPetNames.length?'…':''}.</span>`:''}</p>`;
+  modal(`${mh(I.kind==='cli'?'Importar clientes y mascotas':'Importar historias clínicas')}<p class="small" style="margin-top:0">${esc(I.name)} · ${I.rows.length-1} filas. Indicá qué columna de tu planilla corresponde a cada dato. Las marcadas con * son obligatorias.</p>
+    <div class="fg imap">${F.map(([k,l,req])=>`<label>${esc(l)}${req?' *':''}<select data-impf="${k}"><option value="">No usar</option>${head.map((h,i)=>`<option value="${i}"${m[k]===i?' selected':''}>${esc(h||'Columna '+(i+1))}</option>`).join('')}</select></label>`).join('')}</div>
+    ${I.kind==='hc'?`<label class="check" style="margin-top:10px"><input type="checkbox" id="impcreate" ${I.create?'checked':''}> Si la mascota no existe, crearla junto con su dueño</label>`:''}
+    <h3 style="margin:14px 0 6px;font-size:15px">Vista previa</h3><div class="scroll impprev"><table class="tbl"><thead><tr>${used.map(f=>`<th>${esc(f[1].replace(/ \(.*\)$/,''))}</th>`).join('')||'<th>—</th>'}</tr></thead><tbody>${prev.map(r=>`<tr>${used.map(f=>{const k=f[0];let v=r[m[k]]||'';if(k==='date'||k==='birth')v=parseDate(v)?parseDate(v).split('-').reverse().join('/'):(v?v+' ⚠':'');if(k==='sp')v=v?spOf(v):'';return `<td>${esc(String(v).slice(0,80))}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>
+    ${res}
+    <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="impok" ${pl&&(pl.newV.length||pl.newP.length||pl.newC.length)?'':'disabled'}>Importar</button></div>`)}
+async function importFile(kind,file){
+  if(kind==='bk'){let d;try{d=JSON.parse(await file.text())}catch(e){toast('El archivo no es una copia de seguridad válida');return}
+    const data=d&&d.data&&d.kind==='backup'?d.data:d;if(!data||!Array.isArray(data.pets)||!Array.isArray(data.clients)||!Array.isArray(data.users)||!data.v){toast('El archivo no es una copia de seguridad de este sistema');return}
+    U.bk={data,files:(d&&d.files)||{},when:d&&d.exportedAt,clinic:d&&d.clinic,name:file.name};
+    modal(`${mh('Restaurar copia de seguridad')}<p><b>${esc(file.name)}</b>${U.bk.when?`<br><span class="small">Hecha el ${esc(new Date(U.bk.when).toLocaleString('es-AR'))}${U.bk.clinic?' · '+esc(U.bk.clinic):''}</span>`:''}</p>
+      <dl class="cfm"><dt>Clientes</dt><dd>${data.clients.length}</dd><dt>Mascotas</dt><dd>${data.pets.length}</dd><dt>Evoluciones y estudios</dt><dd>${(data.visits||[]).length}</dd><dt>Turnos</dt><dd>${(data.appts||[]).length}</dd><dt>Usuarios</dt><dd>${data.users.length}</dd><dt>Archivos adjuntos</dt><dd>${Object.keys(U.bk.files).length}</dd></dl>
+      <p class="impres bad">Esto reemplaza <b>todos</b> los datos actuales de este navegador (${S.clients.length} clientes, ${S.pets.length} mascotas, ${S.visits.length} evoluciones). No se puede deshacer: si querés conservarlos, descargá antes una copia.</p>
+      <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="bkok">Reemplazar todo</button></div>`);return}
+  let rows;try{rows=await readTable(file)}catch(e){toast(e.message||'No pude leer el archivo');return}
+  U.imp={kind,name:file.name,rows,map:guessMap(kind,rows[0]),create:false};openImport()}
+async function blobToDataURL(b){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r('');fr.readAsDataURL(b)})}
+async function dataURLToBlob(u){try{return await (await fetch(u)).blob()}catch(e){return null}}
+
 function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
@@ -1477,7 +1585,7 @@ function addToCart(k){
 function toQueue(ap,reason){if(S.queue.some(q=>q.apptId===ap.id&&q.status!=='atendido'))return;S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:ap.petId,reason:reason||ap.type,col:ap.col,arrived:nowT(),status:'espera',apptId:ap.id})}
 
 /* ---------- Eventos ---------- */
-document.addEventListener('click',e=>{
+document.addEventListener('click',async e=>{
   if(!e.target.closest('.gqw'))hideSearch();
   if(e.target===$('#ov')){closeModal();return}
   const b=e.target.closest('[data-act]');
@@ -1516,7 +1624,7 @@ document.addEventListener('click',e=>{
   case 'atender':{const ap=S.appts.find(x=>x.id===id);if(!canClin()){toast('Solo veterinarios pueden cargar consultas');break}U.fromAppt=id;const q=S.queue.find(x=>x.apptId===id&&x.status!=='atendido');U.fromQueue=q?q.id:null;U.attend={petId:ap.petId,reason:ap.type,label:`Turno ${ap.start}`};openFicha(ap.petId);startAttend((S.cols.find(c=>c.id===ap.col)||{}).kind==='est'?'est':'evo');break}
   case 'newappt':U.reprog=null;U.reprogType='';turnoModal(b.dataset.col||'rios',b.dataset.time||'09:00',b.dataset.pet||U.petId,b.dataset.date);break;
   case 'appt':{const ap=S.appts.find(x=>x.id===id),p=pet(ap.petId),c=client(p.clientId);
-    modal(`${mh(ap.start+' · '+p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online?' '+pill(['Pedido desde la app','info']):''}${p.alerts.map(x=>` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type)?`<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>`:''}<div class="mf" style="justify-content:flex-start">${['confirmado','sala','ausente'].filter(s=>s!==ap.status).map(s=>`<button class="btn sm" data-act="st" data-id="${ap.id}" data-s="${s}">${s==='sala'?'Llegó':ST[s][0]}</button>`).join('')}${canClin()&&ap.status!=='atendido'?`<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>`:''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Abrir ficha</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`);break}
+    modal(`${mh(ap.start+' · '+p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online?' '+pill(['Pedido desde la app','info']):''}${p.alerts.map(x=>` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type)?`<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>`:''}<div class="mf" style="justify-content:flex-start">${['confirmado','sala','ausente'].filter(s=>s!==ap.status).map(s=>`<button class="btn sm" data-act="st" data-id="${ap.id}" data-s="${s}">${s==='sala'?'Llegó':ST[s][0]}</button>`).join('')}${canClin()&&ap.status!=='atendido'?`<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>`:''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Historia clínica</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`);break}
   case 'delappt':S.appts=S.appts.filter(x=>x.id!==id);S.queue=S.queue.filter(q=>q.apptId!==id);save();closeModal();render();toast('Turno cancelado');break;
   case 'agday':U.agDate=b.dataset.d==='0'?TODAY:addDays(U.agDate,+b.dataset.d);render();break;
   case 'nuevo':closeMenu();modal(`${mh('Nuevo cliente y mascota')}<form data-form="nuevo"><div class="fg">
@@ -1529,6 +1637,21 @@ document.addEventListener('click',e=>{
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
   case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
   case 'combo':break;
+  case 'xbackup':{const files={};if(($('#bkfiles')||{}).checked){for(const v of S.visits)for(const f of v.files||[])if(f&&f.fid&&!f.fid.startsWith('demo:')&&!files[f.fid]){const bl=await FDB.get(f.fid);if(bl)files[f.fid]=await blobToDataURL(bl)}}
+    const slug=norm(P.clinic||'veterinaria').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'veterinaria';log('Descargó una copia de seguridad completa');save();saveFile(`copia-${slug}-${TODAY}.json`,JSON.stringify({app:'gestion-veterinaria',kind:'backup',version:1,exportedAt:new Date().toISOString(),clinic:P.clinic,data:S,files}));break}
+  case 'xhc':{const rows=S.visits.slice().sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).map(v=>{const p=pet(v.petId)||{},c=client(p.clientId)||{};return[v.date,v.time||'',p.name||'',p.sp||'',p.breed||'',c.name||'',c.tel||'',isEst(v)?'Estudio':'Evolución',evTitle(v),v.prof||'',v.note||'',v.peso!=null?String(v.peso).replace('.',','):'',v.temp!=null?String(v.temp).replace('.',','):'',v.fc||'',v.fr||'',(v.probs||[]).join(', '),(v.files||[]).map(f=>typeof f==='string'?f:f.name).join(', ')]});
+    log('Exportó las historias clínicas');save();saveFile(`historias-clinicas-${TODAY}.csv`,toCSV({cols:['Fecha','Hora','Mascota','Especie','Raza','Dueño','Teléfono','Tipo','Motivo','Profesional','Texto','Peso','Temperatura','FC','FR','Problemas','Adjuntos'],rows}));break}
+  case 'xcli':{const rows=[];for(const c of S.clients){const ps=S.pets.filter(p=>p.clientId===c.id);for(const p of (ps.length?ps:[{}]))rows.push([c.name,c.dni||'',c.tel||'',c.email||'',c.zona||'',p.name||'',p.sp||'',p.breed||'',p.sex||'',p.neut?'Sí':(p.name?'No':''),p.birth||'',p.weight?String(p.weight).replace('.',','):'',p.dead?'Sí':'',c.since||''])}
+    log('Exportó clientes y mascotas');save();saveFile(`clientes-y-mascotas-${TODAY}.csv`,toCSV({cols:['Dueño','DNI','Teléfono','Email','Dirección o barrio','Mascota','Especie','Raza','Sexo','Castrado','Nacimiento','Peso','Fallecido','Cliente desde'],rows}));break}
+  case 'xprint':{const ps=S.pets.filter(p=>S.visits.some(v=>v.petId===p.id));if(!ps.length){toast('Todavía no hay historias cargadas');break}const docs=ps.map(p=>hcHTML(p)),head=docs[0].split('<body>')[0].replace(/<title>.*?<\/title>/,`<title>Historias clínicas · ${esc(P.clinic)}</title>`).replace('</style>','.pb{page-break-after:always;padding-bottom:24px}</style>');
+    const body=docs.map(d=>`<div class="pb">${d.split('<body>')[1].split('</body>')[0].replace(/<button[^>]*>.*?<\/button>/,'')}</div>`).join('');log('Exportó las historias clínicas para imprimir');save();saveFile(`historias-clinicas-${TODAY}.html`,`${head}<body><button onclick="print()">Imprimir o guardar como PDF</button>${body}</body></html>`);break}
+  case 'impok':{const pl=planImport(),I=U.imp;S.clients.push(...pl.newC);S.pets.push(...pl.newP);S.visits.push(...pl.newV.map(v=>{if(!v.kind)delete v.kind;return v}));
+    (S.imports||(S.imports=[])).push({id:uid(),date:TODAY,time:nowT(),who:ME().name,file:I.name,kind:I.kind,summary:pl.summary,clients:pl.newC.map(x=>x.id),pets:pl.newP.map(x=>x.id),visits:pl.newV.map(x=>x.id)});
+    log(`Importó ${pl.summary} desde ${I.name}`);U.imp=null;save();closeModal();render();toast('Importado: '+pl.summary);break}
+  case 'impundo':{const m=(S.imports||[]).find(x=>x.id===id);if(!m)break;modal(`${mh('Deshacer importación')}<p>Se borran <b>${esc(m.summary)}</b> que se importaron desde ${esc(m.file)}${m.pets.length?', incluidas las evoluciones que se hayan cargado después en esas mascotas':''}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="impundook" data-id="${m.id}">Deshacer</button></div>`);break}
+  case 'impundook':{const m=(S.imports||[]).find(x=>x.id===id);if(!m)break;const vs=new Set(m.visits),ps=new Set(m.pets),cs=new Set(m.clients);S.visits=S.visits.filter(v=>!vs.has(v.id)&&!ps.has(v.petId));S.appts=S.appts.filter(a=>!ps.has(a.petId));S.pets=S.pets.filter(p=>!ps.has(p.id));S.clients=S.clients.filter(c=>!cs.has(c.id)||S.pets.some(p=>p.clientId===c.id));S.imports=S.imports.filter(x=>x.id!==id);log(`Deshizo la importación de ${m.file}`);save();closeModal();render();toast('Importación deshecha');break}
+  case 'bkok':{const bk=U.bk;if(!bk)break;for(const[fid,u]of Object.entries(bk.files||{})){const bl=await dataURLToBlob(u);if(bl)await FDB.put(fid,bl)}const d=bk.data;if(d.v===5)up6(d);if(d.v===6)migrate7(d);if(d.v!==7){toast('La copia es de una versión que no reconozco');break}
+    S=d;U.bk=null;U.attend=null;U.compose=null;log(`Restauró una copia de seguridad (${bk.name})`);save();closeModal();go('inicio');toast('Copia restaurada');break}
   case 'notif':toggleNotif();break;
   case 'nall':{for(const x of notifs())seenOf()[x.id]=true;saveSeen();updateBell();break}
   case 'ngo':{const x=notifs()[+b.dataset.i];if(x)goNotif(x);break}
@@ -1777,6 +1900,9 @@ document.addEventListener('change',e=>{
     u.perms=PERM.map(p=>p[0]).filter(x=>ps.has(x));log(`${t.checked?'Dio':'Quitó'} el permiso «${PERM.find(p=>p[0]===k)[1]}» a ${u.name}`);save();render()}
   if(t.dataset.urole){const u=S.users.find(x=>x.id===t.dataset.urole);if(permsOf(u).includes('admin')&&!ROLE_PERMS[t.value].includes('admin')&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.value=u.role;toast('Tiene que quedar al menos una persona con Administración');return}u.role=t.value;delete u.perms;log(`Cambió el rol de ${u.name} a ${ROLES[u.role]}`);save();render()}
   if(t.name==='files'&&t.closest&&t.closest('.composer')){const o=t.closest('label').querySelector('.fsel');if(o)o.textContent=t.files.length?[...t.files].map(x=>x.name).join(', '):'Ningún archivo elegido'}
+  if(t.dataset.imp&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importFile(t.dataset.imp,fl)}
+  if(t.dataset.impf!==undefined&&U.imp){if(t.value==='')delete U.imp.map[t.dataset.impf];else U.imp.map[t.dataset.impf]=+t.value;openImport()}
+  if(t.id==='impcreate'&&U.imp){U.imp.create=t.checked;openImport()}
   if(t.id==='newrole'){const bx=$('#agbox');if(bx)bx.style.display=t.value==='vet'?'':'none'}
   if(t.id==='evoep'){const nw=t.value==='new';$('#newep').style.display=nw?'':'none';t.form.querySelector('[name=cargo]').checked=nw}
   if(t.id==='petphoto'&&t.files&&t.files[0]){toSquare(t.files[0]).then(src=>{if(!src){toast('No se pudo leer la imagen');return}const p=pet(U.petId);p.photo=src;log(`Cambió la foto de ${p.name}`);if(save())toast('Foto guardada');render()})}
