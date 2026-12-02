@@ -110,7 +110,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .list{list-style:none;margin:0;padding:0}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
-.row>.pill,.row>b{flex:none}
+.row>.pill{flex:none}.row>b{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:anywhere}.row>span:first-child{flex:0 0 auto}
 .q{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .q:first-of-type{border-top:0}
 .ticket{width:58px;height:58px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
@@ -482,6 +482,8 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .hsec.flash{box-shadow:0 0 0 3px var(--accent)}
 .ib{text-decoration:none}
 @container (max-width:700px){.secbar{display:flex;overflow-x:auto;scrollbar-width:thin}.sec{flex:0 0 auto;min-width:92px}}
+.kv{display:grid;gap:2px;padding:9px 0;border-top:1px solid var(--line)}.kv b{font-size:15px;overflow-wrap:anywhere}
+.nturn{display:grid;gap:1px;padding:4px 0}.nturn b{font-size:15px}
 </style>
 </head>
 <body>
@@ -923,12 +925,12 @@ V.ficha=()=>{
       <div class="pprobs"><div class="pplab">Problemas</div>${act.length?`<div class="ptags">${act.map(x=>`<span class="ptag ${x.status==='cronico'?'chr':'act'}" title="${x.status==='cronico'?'Crónico':'Activo'} desde ${fmtS(x.since)}"><i></i>${esc(x.name)}</span>`).join('')}</div><div class="plegend"><span class="ptag act sm"><i></i>activo</span><span class="ptag chr sm"><i></i>crónico</span></div>`:'<p class="small" style="margin:2px 0 0">Sin problemas activos.</p>'}${canClin()?`<button class="btn sm pmbtn" data-act="probman">Gestionar problemas${res.length?` <span class="small">· ${res.length} resuelto${res.length===1?'':'s'}</span>`:''}</button>`:''}</div>
       <div class="ibs">${ib('newappt','cal','Dar turno',`data-pet="${p.id}"`)}${canClin()?(hA?ib('alta','bed','Dar de alta',`data-id="${hA.id}"`):ib('internar','bed','Internar',`data-pet="${p.id}"`)):ib('msg','chat','Mensaje',`data-id="${c.id}"`)}${canClin()?ib('aplicar','syringe','Vacunar o desparasitar'):ib('appview','phone','App del dueño',`data-id="${p.id}"`)}${ib('cert','cert','Certificado')}${ib('hcprint','print','Imprimir HC')}${ib('editpet','edit','Editar datos',`data-id="${p.id}"`)}${canClin()?ib('appview','phone','App del dueño',`data-id="${p.id}"`)+ib('alerta','alert','Alerta')+`<a class="ib" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat',22)}<span>WhatsApp</span></a>`:''}</div></section>
     <section class="panel"><div class="ph"><h2>Libreta sanitaria</h2>${canClin()?`<button class="btn sm" data-act="aplicar">${ic('syringe',16)} Aplicar</button>`:''}</div>${lib.map(a=>`<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmtS(a.date)}${a.lote?' · lote '+esc(a.lote):''}<br>Próxima ${fmtS(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('')||'<p class="small" style="margin:0">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
-    <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="row"><span>Alimento</span><b style="text-align:right">${esc(p.nutri.food)}</b></div><div class="row"><span>Ración</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}`:'<p class="small" style="margin:0">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
+    <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}`:'<p class="small" style="margin:0">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni||'—')}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email?`<div class="small">${esc(c.email)}</div>`:''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat',16)} WhatsApp</a>${sal&&can('venta')?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar ${money(sal)}</button>`:''}</div>
       <div class="row" style="margin-top:10px"><span>Cuenta</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
       ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
-      ${next.map(a=>`<div class="row"><span>Turno ${fmtS(a.date)} ${a.start}</span><span class="small" style="text-align:right">${esc(a.type)}<br>${esc(colName(a.col))}</span></div>`).join('')}</section>
+      ${next.length?`<div class="kv"><span class="small">Próximos turnos</span>${next.map(a=>`<div class="nturn"><b>${a.date===TODAY?'Hoy':fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('')}</div>`:''}</section>
   </aside>
   <div class="hcol"><section class="panel hc">
     <div class="hchead"><h2>Historia clínica</h2>${canClin()?`<div class="hcbtns"><button class="btn pri" data-act="compose" data-k="evo">${ic('plus',18)} Nueva evolución</button><button class="btn estb" data-act="compose" data-k="est">${ic('flask',18)} Estudio complementario</button></div>`:''}</div>
