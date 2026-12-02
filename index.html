@@ -1723,7 +1723,7 @@ async function cloudBoot(){
     SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:20}}});
     CL.on=true;cloudSetStatus('saving');
     let st=await cloudLoadAll(),fresh=false;
-    if(!st){st=seed();migrate7(st);fresh=true}
+    if(!st){st=S||seed();if(st.v===6)migrate7(st);fresh=true}
     else{if(st.v===5)up6(st);if(st.v===6)migrate7(st)}
     if(!st.fx1)fixStudies(st);
     S=st;
@@ -1732,7 +1732,7 @@ async function cloudBoot(){
     SB.channel('registros-vete').on('postgres_changes',{event:'*',schema:'public',table:'registros'},cloudApply).subscribe(st2=>{if(st2==='CHANNEL_ERROR'||st2==='TIMED_OUT')cloudSetStatus('error','tiempo real');else if(st2==='SUBSCRIBED'&&CL.status==='error')cloudSetStatus('ok')});
     await cloudFlush();
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-    route();if(fresh)toast('Base de datos en la nube creada con los datos de ejemplo')}
+    route();if(fresh)toast('Listo: los datos de este navegador quedaron en la nube')}
   catch(e){CL.on=false;CL.ready=false;cloudSetStatus('local');route();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}}
 /* archivos adjuntos: también al almacenamiento de la nube */
 async function cloudPutFile(fid,blob){if(!CL.on||!SB)return;try{await SB.storage.from('archivos').upload(fid,blob,{contentType:blob.type||'application/octet-stream',upsert:true})}catch(e){console.warn(e)}}
