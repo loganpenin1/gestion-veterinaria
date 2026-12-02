@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo gestión veterinaria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the clinic's daily tool, calm, but with the coloured tiles vets already know
+   IDEA a waiting-room ticket board plus the paper ficha, inside a product any clinic can brand
+   PICTURE the working app: coloured tiles with live counts, the waiting room queue with ticket numbers
+   COLOUR stone ground, one product accent (user-chosen), a set of tile colours; green/orange/red only for status
+   TYPE Space Grotesk for titles and figures + Inter for everything else
+   LAYOUT drawer menu (or fixed side bar) + work area in two columns; phone: one column, drawer menu */
+:root{color-scheme:light dark;--bg:light-dark(#ECEAE6,#141019);--panel:light-dark(#fff,#1E1828);--soft:light-dark(#F3F0EB,#2A2235);--ink:light-dark(#1E1530,#EEE9F5);--muted:light-dark(#5E5470,#B3A9C2);--line:light-dark(#DDD8D0,#382D46);--accent:#6B2FA3;--accent-ink:#fff;--ok:light-dark(#2B7A3E,#69DB7C);--warn:light-dark(#C2410C,#FF922B);--bad:light-dark(#C92A2A,#FF8787);--info:light-dark(#1864AB,#74C0FC);--pad:16px;--tileh:132px;--sidebg:var(--accent);--sidefg:var(--accent-ink)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root[data-ap-theme=light]{color-scheme:light}
+:root[data-ap-theme=dark]{color-scheme:dark}
+:root[data-density=compacta]{--pad:11px;--tileh:104px}
+:root[data-side=oscura]{--sidebg:color-mix(in srgb,var(--accent) 22%,#110c18);--sidefg:#EEE8F6}
+:root[data-side=clara]{--sidebg:var(--panel);--sidefg:var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+:root[data-font=grande] .wrap{zoom:1.12}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px);line-height:1.05;font-weight:700;text-wrap:balance}
+h2{font-size:21px;font-weight:700;margin-bottom:10px}
+h3{font-size:17px;font-weight:700}
+a{color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.side{display:none}
+@media(min-width:900px){:root[data-menu=fijo] .app{grid-template-columns:256px minmax(0,1fr)}:root[data-menu=fijo] .side{display:flex;position:sticky;top:0;height:100vh}:root[data-menu=fijo] .hamb,:root[data-menu=fijo] .tbrand{display:none}}
+.side,.drawer{flex-direction:column;background:var(--sidebg);color:var(--sidefg);overflow-y:auto}
+:root[data-side=clara] .side{border-right:1px solid var(--line)}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);transform:translateX(-102%);transition:transform .2s;z-index:45;display:flex;box-shadow:8px 0 30px rgba(0,0,0,.25)}
+.drawer.open{transform:none}
+.scrim{position:fixed;inset:0;background:rgba(10,6,16,.45);z-index:44;display:none}
+.scrim.open{display:block}
+.mbrand{padding:18px 14px 14px;display:grid;gap:12px}
+.pname{display:flex;align-items:center;gap:10px;font:700 22px/1.1 'Space Grotesk',sans-serif;padding:0 4px}
+.plogo{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--sidefg) 16%,transparent);display:flex;align-items:center;justify-content:center;flex:none}
+.clinic{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:8px 10px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sidefg) 22%,transparent);background:color-mix(in srgb,var(--sidefg) 6%,transparent);color:inherit;text-align:left;cursor:pointer;font-family:Inter,sans-serif}
+.clinic .ini{width:34px;height:34px;border-radius:50%;background:var(--sidefg);color:var(--sidebg);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.clinic b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clinic small{display:block;font-size:13px;opacity:.8}
+.menu{display:flex;flex-direction:column;padding:4px 0}
+.mi{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:0 18px;border:0;background:transparent;color:inherit;font:500 15px Inter,sans-serif;text-decoration:none;cursor:pointer;text-align:left}
+.mi:hover{background:color-mix(in srgb,var(--sidefg) 10%,transparent)}
+.mi.on{background:var(--sidefg);color:var(--sidebg);font-weight:600}
+:root[data-side=clara] .mi.on{background:var(--accent);color:var(--accent-ink)}
+.mi.msub{padding-left:38px;font-size:14px;min-height:40px}
+.mi .car{transition:transform .15s;flex:none}
+.mi[aria-expanded=true] .car{transform:rotate(180deg)}
+.mfoot{margin-top:auto;border-top:1px solid color-mix(in srgb,var(--sidefg) 18%,transparent);padding:6px 0 10px;background:color-mix(in srgb,#000 10%,transparent)}
+.mnote{font-size:12px;opacity:.75;padding:8px 18px}
+.cnt{font-size:12px;font-weight:700;background:#E8590C;color:#fff;border-radius:99px;padding:1px 8px}
+.top{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px max(2.5vw,14px);background:var(--panel);border-bottom:1px solid var(--line)}
+.hamb{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.tbrand{font:700 18px 'Space Grotesk',sans-serif;white-space:nowrap}
+.top .gq{flex:1 1 200px;max-width:420px;margin-left:auto}
+.top .who{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.top .who select{width:auto}
+main{padding:22px max(2.5vw,14px) 80px;max-width:1320px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sub{color:var(--muted);margin:6px 0 0}
+.kick{font-size:15px;color:var(--muted);font-weight:500}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:calc(var(--pad) + 4px)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-bottom:16px}
+.figs .panel{padding:14px 16px}
+.fn{font:700 clamp(22px,2.3vw,30px)/1.05 'Space Grotesk',sans-serif;display:block;margin-bottom:6px;white-space:nowrap}
+.fl{font-size:14px;color:var(--muted)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.stackv{display:grid;gap:18px}
+@media(max-width:1020px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:20px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:var(--tileh);padding:var(--pad);border-radius:16px;border:0;cursor:pointer;text-align:left;font-family:inherit;transition:transform .15s,box-shadow .15s;background:var(--tc);color:var(--ti,#fff)}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,10,30,.14)}
+.tt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,currentColor 16%,transparent);flex:none}
+.tn{font:700 clamp(28px,2.6vw,40px)/1 'Space Grotesk',sans-serif;white-space:nowrap}
+.tn.long{font-size:clamp(19px,1.7vw,24px);white-space:normal;text-align:right;line-height:1.1}
+.tl{font-weight:600;font-size:15px;display:block}
+.ts{font-size:13px;opacity:.88;display:block}
+.tiles.s-suaves .tile{background:color-mix(in srgb,var(--tc) 14%,var(--panel));color:var(--ink)}
+.tiles.s-suaves .tn,.tiles.s-suaves .tic{color:color-mix(in srgb,var(--tc) 82%,var(--ink))}
+.tiles.s-sobrios .tile{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.tiles.s-sobrios .tic{color:var(--tc)}
+.tiles.s-acento .tile{background:var(--accent);color:var(--accent-ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;min-height:44px}
+textarea{min-height:76px;resize:vertical}
+input[type=color]{width:44px;min-height:36px;height:36px;padding:2px;cursor:pointer}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--accent)}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.pill{flex-shrink:0;display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,currentColor 13%,transparent)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--info)}.mut{color:var(--muted)}
+.c-ok{--c:var(--ok)}.c-warn{--c:var(--warn)}.c-bad{--c:var(--bad)}.c-info{--c:var(--info)}.c-mut{--c:var(--muted)}
+.sp{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.small{font-size:14px;color:var(--muted)}
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row>.pill,.row>b{flex:none}
+.q{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.ticket{width:58px;height:58px;border-radius:12px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;line-height:1}
+.ticket small{font-size:11px;font-weight:600}
+.ticket b{font:700 22px 'Space Grotesk',sans-serif;margin-top:3px}
+.ticket.on{background:var(--accent);color:var(--accent-ink)}
+.wait{text-align:right;flex:none;min-width:80px}
+.wait b{font:700 20px/1 'Space Grotesk',sans-serif;white-space:nowrap;display:block}
+.todo{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.todo:first-of-type{border-top:0}
+.todo .big{font:700 30px/1 'Space Grotesk',sans-serif;width:60px;flex:none}
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.turn{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.turn:first-child{border-top:0}
+.turn time{font:700 18px/1 'Space Grotesk',sans-serif;white-space:nowrap}
+.hbar{display:grid;grid-template-columns:76px minmax(0,1fr) 30px;gap:10px;align-items:center;margin:8px 0}
+.hbar div{height:14px;border-radius:7px;background:var(--soft)}
+.hbar i{display:block;height:14px;border-radius:7px;background:var(--accent)}
+.scroll{overflow-x:auto}
+.ag{display:grid;grid-template-columns:56px repeat(4,minmax(150px,1fr));grid-auto-rows:42px;min-width:700px}
+.colh{position:sticky;top:0;font-weight:600;font-size:14px;padding:4px 8px;border-bottom:1px solid var(--line);background:var(--panel);z-index:2}
+.tlb{font-size:12px;color:var(--muted);padding-right:8px;text-align:right;transform:translateY(-8px);white-space:nowrap}
+.slot{border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:transparent;cursor:pointer;padding:0}
+.slot.h{border-top-color:var(--line)}
+.slot:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.appt{z-index:1;margin:2px 4px;border-radius:8px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 14%,var(--panel));color:var(--ink);text-align:left;padding:3px 8px;font:13px/1.3 Inter,sans-serif;overflow:hidden;cursor:pointer}
+.appt b,.appt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt span{color:var(--muted)}
+.prow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto auto;gap:12px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:12px 4px;color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;min-height:56px}
+.prow:hover{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+.prow b{font-size:16px}
+@media(max-width:700px){.prow{grid-template-columns:minmax(0,1fr) auto}.prow .hm{display:none}}
+.alert{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);border-radius:8px;padding:4px 10px;margin:8px 8px 0 0}
+.fhead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-bottom:16px}
+.fhead .acts{display:flex;gap:8px;flex-wrap:wrap}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--muted);cursor:pointer;background:none;border:0;padding:6px 0;font-family:Inter,sans-serif}
+.visit{border-top:1px solid var(--line);padding:14px 0}
+.visit:first-of-type{border-top:0;padding-top:4px}
+.visit dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:15px}
+.visit dt{color:var(--muted)}
+.visit dd{margin:0;white-space:pre-line}
+@media(max-width:600px){.visit dl{grid-template-columns:minmax(0,1fr)}.visit dt{margin-top:6px}}
+.file{display:inline-block;font-size:13px;border:1px dashed var(--line);border-radius:6px;padding:2px 8px;margin:6px 6px 0 0}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td.num,.tbl th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.cage.free{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;min-height:160px;border-style:dashed;color:var(--muted)}
+.drug{padding:10px 0;border-top:1px solid var(--line)}
+.doses{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.dose{min-height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.dose.done{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
+.dose.late{border-color:var(--bad);color:var(--bad)}
+.dose.na{opacity:.45}
+.pos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:1020px){.pos{grid-template-columns:minmax(0,1fr)}}
+.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-top:12px}
+.item{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:14px/1.3 Inter,sans-serif;min-height:72px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.item:hover{border-color:var(--accent)}
+.item b{font-weight:600}
+.item span{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:13px}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 16px Inter,sans-serif;cursor:pointer}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:12px 0;border-top:2px solid var(--ink);margin-top:6px}
+.total b{font:700 30px/1 'Space Grotesk',sans-serif;white-space:nowrap}
+.bar{height:10px;border-radius:5px;background:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:600 14px Inter,sans-serif;cursor:pointer}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sw{width:40px;height:40px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.opt{display:grid;gap:10px;padding:16px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0;padding-top:4px}
+.opt>b{font-size:16px}
+.stylecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sc{border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--panel);cursor:pointer;text-align:left;color:var(--ink);font:600 14px Inter,sans-serif}
+.sc.on{border-color:var(--accent)}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:8px}
+.mini span{height:28px;border-radius:6px}
+.tilerow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.tilerow:first-child{border-top:0}
+.arrows{display:flex;gap:4px}
+.arrows button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(10,6,16,.55);display:none;align-items:flex-start;justify-content:center;padding:5vh 12px;overflow:auto;z-index:50}
+.ov.open{display:flex}
+.modal{background:var(--panel);color:var(--ink);border-radius:16px;max-width:680px;width:100%;padding:20px;border:1px solid var(--line)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.x{background:none;border:0;color:var(--muted);font-size:26px;cursor:pointer;width:44px;height:44px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fg .full{grid-column:1/-1}
+.fg3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.7fr);gap:8px}
+@media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}.fg3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .who label{display:none}}
+.mf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.check{display:flex;gap:8px;align-items:center;font-weight:500}
+.cert{border:1px solid var(--line);border-radius:10px;padding:18px;font-size:15px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.gqw{position:relative;flex:1 1 200px;max-width:440px;margin-left:auto}
+.srch{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(10,6,16,.18);padding:6px;display:none;z-index:35;max-height:70vh;overflow:auto}
+.srch.open{display:block}
+.sres{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;font:15px Inter,sans-serif}
+.sres:hover,.sres:focus-visible{background:var(--soft)}
+.sres .av{width:32px;height:32px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.petgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.petcard{display:grid;gap:4px;justify-items:start;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font:15px Inter,sans-serif}
+.petcard:hover{border-color:var(--accent)}
+.petcard b{font:700 20px 'Space Grotesk',sans-serif}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.thumb{width:96px;height:72px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;cursor:zoom-in;background:var(--soft)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cchart{display:flex;align-items:flex-end;gap:3px;height:220px;padding-top:8px;border-bottom:1px solid var(--line)}
+.cchart .cc{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%;min-width:0}
+.cchart .cc i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.cx{display:flex;gap:3px;margin-top:6px}
+.cx span{flex:1;font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:6px 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stack1{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}
+.delta{font-size:13px;font-weight:600}
+.stack1 span{display:block;height:100%}
+.week{display:grid;grid-template-columns:repeat(7,minmax(140px,1fr));gap:8px;min-width:1000px}
+.wday{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:300px;display:flex;flex-direction:column;gap:6px}
+.wday.today{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wday h3{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.wap{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--panel));border-radius:8px;padding:6px 8px;text-align:left;font:13px/1.3 Inter,sans-serif;color:var(--ink);cursor:pointer}
+.wap b{display:block}
+.perm td,.perm th{text-align:center}
+.perm td:first-child,.perm th:first-child{text-align:left}
+.rem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rem:first-of-type{border-top:0}
+.appwrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;align-items:start}
+@media(max-width:1020px){.appwrap{grid-template-columns:minmax(0,1fr)}.appwrap .phone{order:-1}}
+.phone{width:400px;max-width:100%;margin:0 auto;border:10px solid #15101d;border-radius:46px;background:#15101d;box-shadow:0 24px 50px rgba(10,6,16,.28)}
+.pscreen{height:780px;border-radius:36px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.phead{background:var(--accent);color:var(--accent-ink);padding:26px 18px 14px}
+.phead b{font:700 24px/1.2 'Space Grotesk',sans-serif;display:block}
+.ppets{display:flex;gap:6px;margin-top:12px;overflow-x:auto}
+.ppet{border:1px solid color-mix(in srgb,var(--accent-ink) 45%,transparent);background:transparent;color:inherit;border-radius:99px;min-height:36px;padding:0 14px;font:600 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.ppet.on{background:var(--accent-ink);color:var(--accent)}
+.pbody{flex:1;overflow-y:auto;padding:14px;display:grid;gap:12px;align-content:start}
+.pcard{background:var(--panel);border-radius:16px;padding:14px;border:1px solid var(--line)}
+.pcard label{font-size:13px}
+.ptabs{display:flex;border-top:1px solid var(--line);background:var(--panel)}
+.ptabs button{flex:1;min-height:60px;border:0;background:none;color:var(--muted);font:600 12px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ptabs button.on{color:var(--accent)}
+@media(max-width:600px){.phone{border-width:6px;border-radius:30px}.pscreen{height:700px;border-radius:24px}}
+.repgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.repcard{display:flex;flex-direction:column}
+.repcard.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.msgs .row{align-items:flex-start}
+@media(prefers-reduced-motion:reduce){.toast,.drawer,.tile,.mi .car{transition:none}.tile:hover{transform:none}}
+</style>
+</head>
+<body>
+<div class="scrim" id="scrim" data-act="closemenu"></div>
+<aside class="drawer" id="drawer" aria-label="Menú principal" aria-hidden="true"></aside>
+<div class="wrap">
+<div class="app">
+  <aside class="side" id="side" aria-label="Menú principal"></aside>
+  <div>
+    <header class="top">
+      <button class="hamb" type="button" data-act="openmenu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="tbrand hamb-brand" id="tbrand"></span>
+      <div class="gqw"><input id="gq" type="search" placeholder="Buscar mascota, dueño, DNI o teléfono" aria-label="Buscar en todo el sistema" autocomplete="off" aria-controls="srch"><div class="srch" id="srch" role="listbox"></div></div>
+      <span class="who"><label for="role" style="display:inline;font-weight:400">Entrás como</label>
+        <select id="role">
+          <option value="admin">Administración</option>
+          <option value="vet">Veterinaria (Dra. Ríos)</option>
+          <option value="rec">Recepción (Sole)</option>
+          <option value="pelu">Peluquería (Caro)</option>
+        </select></span>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+</div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY=iso(new Date());
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+const D=n=>addDays(TODAY,n);
+const diff=(a,b)=>Math.round((Date.parse(a+'T12:00:00')-Date.parse(b+'T12:00:00'))/864e5);
+const fmt=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'});
+const fmtS=s=>new Date(s+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short'});
+const money=n=>(n<0?'−':'')+'$\u00a0'+Math.abs(Math.round(n)).toLocaleString('es-AR');
+const hm=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+const nowT=()=>hm(new Date());
+const minsAgo=m=>hm(new Date(Date.now()-m*60000));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const norm=s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const sum=a=>a.reduce((t,x)=>t+x,0);
+const waitMin=t=>{const[h,m]=t.split(':').map(Number);const n=new Date();let d=n.getHours()*60+n.getMinutes()-(h*60+m);if(d<0)d+=1440;return d};
+
+/* ---------- Apariencia (preferencias del usuario) ---------- */
+const ICON={
+  sala:'<path d="M5 20v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6"/><path d="M3 20h18"/><circle cx="12" cy="6" r="3"/>',
+  hoy:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15h3"/>',
+  vencidos:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M5 4L3 6M19 4l2 2"/>',
+  avisos:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  ventas:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  visitas:'<circle cx="12" cy="5" r="2"/><path d="M10 22l1-7-3-3 2-4h4l2 4M14 22l-1-7"/>',
+  vacunas:'<path d="M18 2l4 4M17 7l-9 9-4 1 1-4 9-9zM14 4l6 6M11 9l4 4"/>',
+  desparas:'<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M7 10H3M21 10h-4M7 15H3M21 15h-4M9 4l1.5 2M15 4l-1.5 2"/>',
+  caja:'<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  clientes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/>',
+  internados:'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  stock:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  bowl:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M9 7c0-2 1-3 2-3M13 7c0-2 1-3 2-3"/>'
+};
+const TILES=[
+  ['sala','Sala de espera','#D9480F',true],['hoy','Turnos de hoy','#6B2FA3',true],['vencidos','Turnos vencidos','#C2255C',true],
+  ['avisos','Recordatorios','#1864AB',true],['ventas','Ventas de hoy','#2B8A3E',true],['visitas','Visitas atendidas','#0B7285',true],
+  ['vacunas','Vacunas aplicadas','#4C3BB0',true],['desparas','Desparasitaciones','#862E9C',true],['caja','Caja chica','#B35C00',true],
+  ['clientes','Clientes activos','#364152',true],['internados','Internados','#1F7A5C',false],['stock','Stock bajo','#A61E4D',false]
+];
+const ACCENTS=[['Violeta','#6B2FA3'],['Azul','#1F5FBF'],['Verde azulado','#0F766E'],['Verde','#2B7A3E'],['Naranja','#C2410C'],['Frambuesa','#B5285A'],['Índigo','#4338CA'],['Grafito','#33363D']];
+const DEFAULT_P=()=>({theme:'auto',accent:'#6B2FA3',side:'color',menu:'desplegable',tileStyle:'colores',density:'comoda',font:'normal',tiles:TILES.map(([id,,color,on])=>({id,color,on})),product:'Nombre del sistema',clinic:'Veterinaria Ejemplo',branchId:''});
+const PKEY='vete-apariencia-v1';
+let P=DEFAULT_P();
+try{const s=JSON.parse(localStorage.getItem(PKEY));if(s&&s.tiles){P=Object.assign(DEFAULT_P(),s);for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on})}}catch(e){}
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+function inkFor(hex){const h=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!h)return'#fff';const n=parseInt(h[1],16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});const L=.2126*c[0]+.7152*c[1]+.0722*c[2];return L>.36?'#1E1530':'#fff'}
+function applyP(){
+  const r=document.documentElement;
+  if(P.theme==='auto')delete r.dataset.apTheme;else r.dataset.apTheme=P.theme;
+  r.style.setProperty('--accent',P.accent);r.style.setProperty('--accent-ink',inkFor(P.accent));
+  r.dataset.side=P.side;r.dataset.menu=P.menu;r.dataset.density=P.density;r.dataset.font=P.font;
+}
+
+/* ---------- Datos de ejemplo ---------- */
+function seed(){
+  const clients=[
+    ['c1','Laura Fernández','11 5555-0101','28.411.207','laura.f@ejemplo.com','Villa Urquiza'],
+    ['c2','Diego Paz','11 5555-0102','31.902.455','diegopaz@ejemplo.com','Coghlan'],
+    ['c3','Sofía Medina','11 5555-0103','36.120.884','sofi.medina@ejemplo.com','Saavedra'],
+    ['c4','Julián Acosta','11 5555-0104','33.775.019','','Villa Urquiza'],
+    ['c5','Marta Giménez','11 5555-0105','17.540.332','','Villa Pueyrredón'],
+    ['c6','Nicolás Herrera','11 5555-0106','29.664.120','nherrera@ejemplo.com','Belgrano'],
+    ['c7','Valeria Romero','11 5555-0107','30.218.776','vale.romero@ejemplo.com','Coghlan'],
+    ['c8','Pablo Luna','11 5555-0108','25.009.431','','Saavedra'],
+    ['c9','Ana Torres','11 5555-0109','34.881.250','anatorres@ejemplo.com','Villa Urquiza']
+  ].map(([id,name,tel,dni,email,zona])=>({id,name,tel,dni,email,zona}));
+  const pets=[
+    ['p1','c1','Toto','Perro','Caniche toy','Macho',true,D(-365*7-40),4.2,[]],
+    ['p2','c1','Mora','Gato','Europeo','Hembra',true,D(-365*3-100),3.8,[]],
+    ['p3','c2','Rocco','Perro','Labrador','Macho',false,D(-365*4-20),31.5,[]],
+    ['p4','c3','Pepa','Conejo','Cabeza de león','Hembra',true,D(-365*2-60),1.6,[]],
+    ['p5','c4','Kiwi','Ave','Ninfa (cacatúa ninfa)','Macho',false,D(-565),0.092,[]],
+    ['p6','c5','Luna','Perro','Mestiza','Hembra',false,D(-515),14,[]],
+    ['p7','c6','Simón','Gato','Siamés','Macho',true,D(-365*9),5.1,['Agresivo: manejar con toalla']],
+    ['p8','c7','Kira','Perro','Ovejero alemán','Hembra',true,D(-365*6),29,['Alérgica a la amoxicilina']],
+    ['p9','c8','Lola','Reptil','Tortuga de tierra','Hembra',false,D(-365*12),1.2,[]],
+    ['p10','c9','Coco','Perro','Beagle','Macho',true,D(-365*10),13.4,[]],
+    ['p11','c6','Bruno','Perro','Golden retriever','Macho',true,D(-365*5),32,[]],
+    ['p12','c9','Nina','Gato','Europeo','Hembra',true,D(-365*2),4.1,[]],
+    ['p13','c3','Milo','Perro','Border collie','Macho',false,D(-300),17.5,[]],
+    ['p14','c8','Frida','Gato','Persa','Hembra',true,D(-365*4),3.9,['Cardiópata: evitar estrés']]
+  ].map(([id,clientId,name,sp,breed,sex,neut,birth,weight,alerts])=>({id,clientId,name,sp,breed,sex,neut,birth,weight,alerts}));
+  const products=[
+    ['pr1','Vacuna séxtuple canina','Vacunas',9000,18000,14,10,'SX-2611',D(210),'vacuna',365],
+    ['pr2','Vacuna antirrábica','Vacunas',4000,9000,22,10,'AR-2608',D(150),'vacuna',365],
+    ['pr3','Vacuna triple felina','Vacunas',8500,17000,6,8,'TF-2603',D(40),'vacuna',365],
+    ['pr4','Antiparasitario interno (comprimido)','Antiparasitarios',2500,5500,40,20,'AP-2612',D(400),'antiparasitario',90],
+    ['pr5','Pipeta antipulgas perro 10 a 25 kg','Antiparasitarios',7000,14500,9,12,'PP-2702',D(300),'antiparasitario',30],
+    ['pr6','Alimento perro adulto 15 kg','Alimentos',42000,68000,7,4,'',D(240),'',0],
+    ['pr7','Alimento gato adulto 7,5 kg','Alimentos',31000,52000,3,4,'',D(200),'',0],
+    ['pr8','Heno para conejos 1 kg','Alimentos',4500,8900,12,5,'',D(120),'',0],
+    ['pr9','Collar de nylon','Accesorios',3000,7500,18,5,'','','',0],
+    ['pr10','Shampoo dermatológico','Accesorios',6500,13900,5,3,'SH-2610',D(320),'',0],
+    ['pr11','Meloxicam 1,5 mg/ml gotas','Medicamentos',5200,11000,8,4,'MX-2601',D(25),'',0],
+    ['pr12','Ringer lactato 500 ml','Insumos',1800,4000,30,15,'RL-2709',D(500),'',0]
+  ].map(([id,name,cat,cost,price,stock,min,lote,venc,kind,every])=>({id,name,cat,cost,price,stock,min,lote,venc,kind,every}));
+  const services=[['s1','Consulta',25000],['s2','Consulta de urgencia',38000],['s3','Castración hembra',150000],['s4','Baño y corte',28000],['s5','Día de internación',45000],['s6','Radiografía (2 placas)',40000],['s7','Ecografía abdominal',48000],['s8','Certificado de buena salud',15000],['s9','Guardería (por noche)',22000]].map(([id,name,price])=>({id,name,price}));
+  const ap=(petId,prod,d)=>{const p=products.find(x=>x.id===prod);return{id:uid(),petId,prod,date:d,lote:p.lote,next:addDays(d,p.every)}};
+  const apps=[ap('p1','pr1',D(-372)),ap('p1','pr2',D(-372)),ap('p1','pr4',D(-80)),ap('p2','pr3',D(-350)),ap('p2','pr4',D(-120)),ap('p3','pr1',D(-200)),ap('p3','pr2',D(-200)),ap('p3','pr5',D(-40)),ap('p4','pr4',D(-60)),ap('p6','pr1',D(-300)),ap('p6','pr2',D(-300)),ap('p7','pr3',D(-400)),ap('p7','pr2',D(-400)),ap('p8','pr1',D(-358)),ap('p8','pr2',D(-358)),ap('p8','pr5',D(-25)),ap('p10','pr1',D(-100)),ap('p10','pr4',D(-95))];
+  const v=(petId,date,prof,motivo,anam,exam,dx,tx,extra)=>Object.assign({id:uid(),petId,date,prof,motivo,anam,exam,dx,tx,files:[]},extra||{});
+  const visits=[
+    v('p1',D(-372),'Dra. Paula Ríos','Control anual','Sin novedades. Come bien, paseos diarios.','Estado general bueno. Sarro grado 1 en premolares.','Paciente sano. Enfermedad periodontal leve.','Vacunación séxtuple y antirrábica. Profilaxis dental a evaluar en 6 meses.',{peso:4.3,temp:38.6}),
+    v('p2',D(-120),'Dr. Martín Sosa','Consulta','Se rasca la oreja izquierda hace una semana.','Conducto auditivo izquierdo eritematoso con cerumen oscuro.','Otitis externa izquierda.','Limpieza ótica cada 48 h y gotas óticas 7 días. Control si no mejora.',{peso:3.7}),
+    v('p3',D(-1),'Dra. Paula Ríos','Urgencia','Vómitos y diarrea desde hace 48 h. Decaído, no come.','Deshidratación estimada 7%. Abdomen sensible a la palpación. T° 39,4 °C.','Gastroenteritis aguda.','Internación con fluidoterapia, antiemético y protector gástrico. Ayuno 12 h.',{peso:30.8,temp:39.4,fc:120}),
+    v('p4',D(-60),'Dr. Martín Sosa','Control','Dieta con heno a voluntad y verduras de hoja.','Incisivos y molares con desgaste normal. Pelaje sano.','Paciente sana.','Desparasitación interna. Mantener dieta.',{peso:1.6}),
+    v('p5',D(-90),'Dr. Martín Sosa','Control','Muda reciente, canta normalmente.','Plumaje en recambio. Pico y uñas largas.','Paciente sano.','Corte de uñas. Turno para corte de pico en 3 meses.',{peso:0.09}),
+    v('p6',D(-14),'Dra. Paula Ríos','Prequirúrgico','Viene para castración programada.','Estado general bueno. Hemograma y bioquímica dentro de valores normales.','Apta para cirugía.','Castración programada. Ayuno de sólidos 8 h previas.',{peso:14}),
+    v('p7',D(-30),'Dr. Martín Sosa','Control geriátrico','Bajó de peso en los últimos meses. Toma más agua.','Pérdida de 300 g en 6 meses. Mucosas levemente pálidas.','A evaluar función renal.','Pedido de análisis de sangre y orina. Volver con resultados.',{peso:5.1}),
+    v('p8',D(-60),'Dra. Paula Ríos','Consulta','Se rasca y se lame las patas.','Eritema interdigital en miembros anteriores.','Dermatitis alérgica.','Shampoo dermatológico semanal. Evitar amoxicilina (alergia registrada).',{peso:29.2}),
+    v('p9',D(-180),'Dr. Martín Sosa','Control','Salió de la hibernación hace dos semanas.','Caparazón firme, ojos limpios. Activa.','Paciente sana.','Baños tibios y exposición solar. Dieta rica en calcio.',{peso:1.2}),
+    v('p10',D(-20),'Dra. Paula Ríos','Consulta','Renguea de la pata trasera derecha desde un salto.','Prueba de cajón positiva en rodilla derecha.','Ruptura de ligamento cruzado craneal derecho.','Radiografía de rodilla. Reposo y meloxicam. Evaluar cirugía.',{peso:13.4,files:['rx-rodilla-derecha.jpg','rx-rodilla-lateral.jpg']})
+  ];
+  const a2=(id,date,start,col,petId,type,dur,status)=>({id,date,start,col,petId,type,dur,status});
+  const appts=[
+    a2('a1',TODAY,'09:00','rios','p1','Control anual y vacunas',30,'sala'),
+    a2('a2',TODAY,'09:30','rios','p2','Vacunación',30,'sala'),
+    a2('a3',TODAY,'10:00','qx','p6','Castración (Dra. Ríos)',120,'confirmado'),
+    a2('a4',TODAY,'10:30','sosa','p4','Control',30,'pedido'),
+    a2('a5',TODAY,'11:00','pelu','p8','Baño y corte',60,'sala'),
+    a2('a6',TODAY,'12:00','sosa','p7','Resultados de análisis',30,'sala'),
+    a2('a7',TODAY,'16:00','sosa','p5','Corte de uñas y pico',30,'pedido'),
+    a2('a8',TODAY,'17:30','rios','p9','Control',30,'confirmado'),
+    a2('a9',TODAY,'18:00','rios','p10','Prequirúrgico rodilla',30,'pedido'),
+    a2('a10',D(1),'09:30','rios','p8','Vacunación',30,'confirmado'),
+    a2('a11',D(1),'15:00','pelu','p1','Baño y corte',60,'pedido'),
+    a2('a12',D(2),'10:00','sosa','p3','Control post internación',30,'pedido'),
+    a2('v1',D(-1),'10:00','sosa','p2','Control otitis',30,'confirmado'),
+    a2('v2',D(-2),'11:30','rios','p8','Control dermatitis',30,'pedido'),
+    a2('v3',D(-3),'16:00','rios','p10','Control rodilla',30,'confirmado'),
+    a2('v4',D(-5),'09:30','sosa','p5','Corte de pico',30,'confirmado'),
+    a2('v5',D(-6),'17:00','pelu','p1','Baño',60,'confirmado')
+  ];
+  appts.forEach(a=>a.br='b1');
+  appts.push(...[a2('n1',TODAY,'09:30','ben','p13','Vacunación',30,'sala'),a2('n2',TODAY,'11:00','ben','p14','Control cardiológico',30,'pedido'),a2('n3',TODAY,'15:00','pelu2','p13','Baño y corte',60,'confirmado'),a2('n4',D(1),'10:00','ben','p14','Videoconsulta',30,'confirmado')].map(a=>Object.assign(a,{br:'b2'})));
+  appts.find(a=>a.id==='a7').online=true;appts.find(a=>a.id==='n2').online=true;
+  const queue=[[21,'p1','Control anual y vacunas','rios',26,'llamado','a1'],[22,'p7','Resultados de análisis','sosa',17,'espera','a6'],[23,'p10','Dolor en la rodilla','rios',14,'espera',''],[24,'p4','Corte de uñas','sosa',10,'espera',''],[25,'p8','Baño y corte','pelu',8,'espera','a5'],[26,'p2','Vacunación','rios',5,'espera','a2'],[27,'p9','Consulta','sosa',2,'espera','']].map(([n,petId,reason,col,m,status,apptId])=>({id:uid(),n,petId,reason,col,arrived:minsAgo(m),status,apptId,br:'b1'}));
+  queue.push({id:uid(),n:5,petId:'p13',reason:'Vacunación',col:'ben',arrived:minsAgo(6),status:'espera',apptId:'n1',br:'b2'});
+  const hosp=[{id:'h1',br:'b1',petId:'p3',cage:2,since:D(-1),reason:'Gastroenteritis aguda, deshidratación 7%',vet:'Dra. Paula Ríos',active:true,
+    plan:[{id:'l1',drug:'Ringer lactato',dose:'60 ml/h IV continuo, control de bolsa',times:['08:00','14:00','20:00']},
+          {id:'l2',drug:'Metoclopramida',dose:'0,5 mg/kg SC cada 8 h',times:['06:00','14:00','22:00']},
+          {id:'l3',drug:'Omeprazol',dose:'1 mg/kg IV cada 24 h',times:['09:00']},
+          {id:'l4',drug:'Control de T° y FC',dose:'cada 6 h',times:['00:00','06:00','12:00','18:00']}],
+    given:{[`l4|${TODAY}|00:00`]:'Enf. Lucía 00:05',[`l2|${TODAY}|06:00`]:'Enf. Lucía 06:02',[`l4|${TODAY}|06:00`]:'Enf. Lucía 06:10',[`l1|${TODAY}|08:00`]:'Dra. Ríos 08:15'},
+    notes:[{date:D(-1),time:'19:30',who:'Dra. Paula Ríos',text:'Ingresa con 7% de deshidratación. Tres vómitos en el día.'},{date:TODAY,time:'07:10',who:'Enf. Lucía',text:'Noche sin vómitos. Tomó agua. Heces blandas.'}]}];
+  const charges=[{id:uid(),clientId:'c2',petId:'p3',date:D(-1),concept:'Consulta de urgencia · Rocco',amount:38000,paid:false},{id:uid(),clientId:'c2',petId:'p3',date:D(-1),concept:'Día de internación · Rocco',amount:45000,paid:false}];
+  const cash=[{id:uid(),br:'b1',date:TODAY,time:'08:40',type:'in',amount:14500,pay:'Débito',concept:'Venta: pipeta antipulgas'},{id:uid(),br:'b1',date:TODAY,time:'08:55',type:'in',amount:68000,pay:'Mercado Pago',concept:'Venta: alimento perro adulto 15 kg'}];
+  const sales=[{id:uid(),br:'b1',date:TODAY,time:'08:40',clientId:'',items:[{name:'Pipeta antipulgas perro 10 a 25 kg',qty:1,price:14500}],total:14500,pay:'Débito',doc:''},{id:uid(),br:'b1',date:TODAY,time:'08:55',clientId:'',items:[{name:'Alimento perro adulto 15 kg',qty:1,price:68000}],total:68000,pay:'Mercado Pago',doc:''}];
+  /* historial de ejemplo: 90 días de ventas, compras y gastos */
+  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
+  for(const c of clients)c.since=D(-(100+Math.floor(rnd()*480)));
+  const providers=[['pv1','Distribuidora Pampa','30-71234567-8','11 5555-0201'],['pv2','Laboratorio del Sur','30-70987654-3','11 5555-0202'],['pv3','Alimentos Balanceados Norte','30-71555444-1','11 5555-0203']].map(([id,name,cuit,tel])=>({id,name,cuit,tel}));
+  const hsales=[],hcash=[],hist={b1:{},b2:{}},purchases=[];
+  for(let d=90;d>=1;d--){const date=D(-d),dow=new Date(date+'T12:00:00').getDay();if(dow===0)continue;
+    const n=dow===6?2+Math.floor(rnd()*3):3+Math.floor(rnd()*6);
+    hist.b1[date]={visits:Math.max(2,n+Math.floor(rnd()*4)-1),turnos:n+2+Math.floor(rnd()*5)};hist.b2[date]={visits:1+Math.floor(rnd()*4),turnos:2+Math.floor(rnd()*4)};
+    for(let i=0;i<n;i++){const items=[],k=1+Math.floor(rnd()*2);
+      for(let j=0;j<k;j++){if(rnd()<.45){const s=pick([services[0],services[0],services[1],services[3]]);items.push({name:s.name,qty:1,price:s.price})}else{const p=pick(products);items.push({name:p.name,qty:1,price:p.price,pid:p.id})}}
+      const total=sum(items.map(x=>x.price*x.qty)),pay=pick(['Efectivo','Efectivo','Débito','Débito','Crédito','Transferencia','Mercado Pago','Mercado Pago']),time=pad(9+Math.floor(rnd()*10))+':'+pad(Math.floor(rnd()*60));
+      const br=rnd()<.7?'b1':'b2';hsales.push({id:uid(),br,date,time,clientId:rnd()<.5?pick(clients).id:'',items,total,pay,doc:'Factura B 0003-'+String(1000+hsales.length).padStart(8,'0')});
+      hcash.push({id:uid(),br,date,time,type:'in',amount:total,pay,concept:'Venta: '+items.map(x=>x.name).join(', ')})}
+    if(dow===2){const pv=pick(providers),its=[pick(products),pick(products)].map(p=>({prodId:p.id,name:p.name,qty:5+Math.floor(rnd()*10),cost:p.cost})),total=sum(its.map(x=>x.qty*x.cost)),paid=d>14;
+      purchases.push({id:uid(),date,provId:pv.id,items:its,total,paidAmount:paid?total:0,doc:'A 0001-'+String(4000+purchases.length).padStart(8,'0')});
+      if(paid)hcash.push({id:uid(),br:'b1',date,time:'18:00',type:'out',amount:total,pay:'Transferencia',concept:`Pago a ${pv.name}`})}
+    if(date.slice(8)==='05'){hcash.push({id:uid(),br:'b1',date,time:'10:00',type:'out',amount:850000,pay:'Transferencia',concept:'Alquiler del local'});hcash.push({id:uid(),br:'b2',date,time:'10:05',type:'out',amount:520000,pay:'Transferencia',concept:'Alquiler del local'})}
+  }
+  const boarding=[{id:'g1',br:'b1',petId:'p11',since:D(-2),until:D(3),rate:22000,notes:'Balanceado 2 veces por día. Le dan miedo los truenos.',active:true},{id:'g2',br:'b1',petId:'p12',since:D(-1),until:D(1),rate:22000,notes:'Comida húmeda a la noche. Arenero aparte.',active:true}];
+  const users=[['u1','Administración','admin@ejemplo.com','admin'],['u2','Dra. Paula Ríos','paula.rios@ejemplo.com','vet'],['u3','Dr. Martín Sosa','martin.sosa@ejemplo.com','vet'],['u4','Sole Vega','recepcion@ejemplo.com','rec'],['u5','Caro Díaz','peluqueria@ejemplo.com','pelu'],['u6','Enf. Lucía Paz','lucia.paz@ejemplo.com','vet']].map(([id,name,email,role])=>({id,name,email,role,active:true}));
+  const log=[[D(-1),'19:30','Dra. Paula Ríos','Internó a Rocco en la jaula 2'],[TODAY,'07:10','Enf. Lucía Paz','Cargó evolución de Rocco'],[TODAY,'08:40','Sole Vega','Registró una venta de $ 14.500'],[TODAY,'08:55','Sole Vega','Registró una venta de $ 68.000']].map(([date,time,who,what])=>({date,time,who,what}));
+  const nut=(id,food,grams,meals,notes)=>{pets.find(p=>p.id===id).nutri={food,grams,meals,notes,by:'Dra. Paula Ríos',date:D(-20)}};
+  nut('p1','Alimento perro adulto (raza pequeña)',90,2,'Sin comida de la mesa. Premios dentales 1 por día.');nut('p4','Heno a voluntad + verduras de hoja',150,2,'Verduras de hoja frescas, nada de frutas con azúcar. Agua fresca siempre.');nut('p11','Alimento perro adulto 15 kg',380,2,'Controlar peso cada mes: tendencia a engordar.');
+  const messages=[{date:D(-3),time:'11:20',clientId:'c7',ch:'SMS',text:'Hola Valeria, a Kira le toca la vacuna séxtuple. Pedí turno respondiendo este mensaje.',who:'Sole Vega'},{date:D(-1),time:'17:05',clientId:'c2',ch:'Email',text:'Hola Diego, Rocco quedó internado y estable. Te mantenemos al tanto.',who:'Dra. Paula Ríos'}];
+  return{v:4,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,notified:{},cajaOpen:{}};
+}
+
+const KEY='vete-prototipo-v4';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||S.v!==4)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('El navegador se quedó sin espacio para guardar. Probá reiniciar los datos de ejemplo.');return false}}
+
+const U={view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},role:'admin',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
+const USERS={admin:'Administración',vet:'Dra. Paula Ríos',rec:'Sole Vega',pelu:'Caro Díaz'};
+const ROLES={admin:'Administración',vet:'Veterinario/a',rec:'Recepción',pelu:'Peluquería'};
+const VIEWS=['inicio','agenda','pacientes','internacion','mostrador','ventas','caja','compras','proveedores','stock','estadisticas','reportes','app','avisos','config'];
+const VLABEL={inicio:'Inicio',agenda:'Agenda',pacientes:'Clientes y mascotas',internacion:'Internación y guardería',mostrador:'Mostrador',ventas:'Historial de ventas',caja:'Caja',compras:'Compras',proveedores:'Proveedores',stock:'Productos y stock',estadisticas:'Estadísticas',reportes:'Reportes',app:'App para dueños',avisos:'Recordatorios',config:'Configuración'};
+const ACCESS={admin:VIEWS,vet:['inicio','agenda','pacientes','internacion','mostrador','ventas','stock','estadisticas','app','avisos','config'],rec:['inicio','agenda','pacientes','mostrador','ventas','caja','compras','proveedores','stock','reportes','app','avisos','config'],pelu:['inicio','agenda','pacientes','config']};
+const allowed=v=>v==='ficha'||v==='cliente'?true:ACCESS[U.role].includes(v);
+const BR=()=>P.branchId&&S.branches.some(b=>b.id===P.branchId)?P.branchId:S.branches[0].id;
+const inBr=x=>(x.br||'b1')===BR(),B=a=>a.filter(inBr),cols=()=>S.cols.filter(inBr),branch=()=>S.branches.find(b=>b.id===BR());
+const histV=(d,key,brs)=>sum(brs.map(b=>((S.hist[b]||{})[d]||{})[key]||0));
+function log(what){S.log.push({date:TODAY,time:nowT(),who:USERS[U.role],what});if(S.log.length>400)S.log=S.log.slice(-400)}
+const canClin=()=>U.role==='admin'||U.role==='vet';
+const ST={pedido:['Pedido','mut'],confirmado:['Confirmado','info'],sala:['En sala','warn'],atendido:['Atendido','ok'],ausente:['Ausente','bad'],reprogramado:['Reprogramado','mut']};
+const PAYS=['Efectivo','Débito','Crédito','Transferencia','Mercado Pago','Cuenta corriente'];
+
+const pet=id=>S.pets.find(p=>p.id===id);
+const client=id=>S.clients.find(c=>c.id===id);
+const prod=id=>S.products.find(p=>p.id===id);
+const svc=name=>S.services.find(s=>s.name===name);
+const colName=id=>(S.cols.find(c=>c.id===id)||{name:''}).name;
+const unit=p=>p.sp==='Ave'?'g':'kg';
+const wfmt=p=>p.weight<1?Math.round(p.weight*1000)+' g':p.weight.toLocaleString('es-AR',{maximumFractionDigits:1})+' kg';
+const age=b=>{const m=Math.floor(diff(TODAY,b)/30.44);return m<24?m+' meses':Math.floor(m/12)+' años'};
+const sexTxt=p=>p.sex+(p.neut?(p.sex==='Hembra'?' castrada':' castrado'):'');
+const status=d=>d<0?['Vencida','bad']:d<=15?['Próxima','warn']:['Al día','ok'];
+function libreta(petId){const last={};for(const a of S.apps.filter(a=>a.petId===petId)){if(!last[a.prod]||last[a.prod].date<a.date)last[a.prod]=a}return Object.values(last).map(a=>({...a,days:diff(a.next,TODAY)})).sort((x,y)=>x.days-y.days)}
+function petStatus(petId){const l=libreta(petId);if(!l.length)return['Sin vacunas','mut'];return status(Math.min(...l.map(a=>a.days)))}
+function reminders(){const out=[];for(const p of S.pets)for(const a of libreta(p.id))if(a.days<=15&&a.days>=-180)out.push(a);return out.sort((x,y)=>x.days-y.days)}
+const pendRem=()=>reminders().filter(r=>!S.notified[r.id]);
+const vencidos=()=>B(S.appts).filter(a=>a.date<TODAY&&(a.status==='pedido'||a.status==='confirmado')).sort((a,b)=>b.date.localeCompare(a.date));
+const inQueue=()=>B(S.queue).filter(q=>q.status!=='atendido');
+const pending=cid=>S.charges.filter(c=>c.clientId===cid&&!c.paid);
+const saldo=cid=>sum(pending(cid).map(c=>c.amount));
+const cajaHoy=()=>{const ms=B(S.cash).filter(m=>m.date===TODAY);const tin=sum(ms.filter(m=>m.type==='in').map(m=>m.amount)),tout=sum(ms.filter(m=>m.type==='out').map(m=>m.amount));const co=S.cajaOpen[BR()],open=co&&co.date===TODAY?co:null;return{ms,tin,tout,open,saldo:(open?open.amount:0)+tin-tout}};
+const pill=([t,c])=>`<span class="pill ${c}">${esc(t)}</span>`;
+const daysTxt=d=>d===0?'hoy':d<0?`hace ${-d} día${d===-1?'':'s'}`:`en ${d} día${d===1?'':'s'}`;
+const waLink=(c,txt)=>`https://wa.me/549${c.tel.replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`;
+const svg=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');const f=$('#modal input:not([type=hidden]):not([type=checkbox]),#modal select,#modal textarea');if(f)f.focus()}
+function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML=''}
+const mh=t=>`<div class="mh"><h2 style="margin:0">${esc(t)}</h2><button class="x" type="button" data-act="close" aria-label="Cerrar">×</button></div>`;
+const petOpts=sel=>[...S.pets].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} · ${esc(client(p.clientId).name)}</option>`).join('');
+const longDate=()=>new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- Cuadros del inicio ---------- */
+function tileData(id){
+  const c=cajaHoy();
+  switch(id){
+    case 'sala':{const q=inQueue(),avg=q.length?Math.round(sum(q.map(x=>waitMin(x.arrived)))/q.length):0;return[q.length,q.length?`espera promedio ${avg} min`:'nadie esperando']}
+    case 'hoy':{const a=B(S.appts).filter(x=>x.date===TODAY);return[a.length,`${a.filter(x=>x.status==='atendido').length} atendidos`]}
+    case 'vencidos':return[vencidos().length,'sin reprogramar'];
+    case 'avisos':return[pendRem().length,'vacunas por avisar'];
+    case 'ventas':{const s=B(S.sales).filter(x=>x.date===TODAY);return[s.length,money(sum(s.map(x=>x.total)))]}
+    case 'visitas':return[B(S.visits).filter(x=>x.date===TODAY).length,'consultas cargadas hoy'];
+    case 'vacunas':return[B(S.apps).filter(a=>a.date===TODAY&&prod(a.prod).kind==='vacuna').length,'aplicadas hoy'];
+    case 'desparas':return[B(S.apps).filter(a=>a.date===TODAY&&prod(a.prod).kind==='antiparasitario').length,'aplicadas hoy'];
+    case 'caja':return c.open?[money(c.saldo),'saldo del día']:['Sin abrir','tocá para abrirla'];
+    case 'clientes':return[S.clients.length.toLocaleString('es-AR'),`${S.pets.length} mascotas`];
+    case 'internados':return[B(S.hosp).filter(h=>h.active).length,'de 6 jaulas'];
+    case 'stock':return[S.products.filter(p=>p.stock<=p.min).length,'productos bajo el mínimo'];
+  }
+  return['',''];
+}
+const tileLabel=id=>(TILES.find(t=>t[0]===id)||['',''])[1];
+function tilesHTML(list,style){return `<div class="tiles s-${style}">${list.map(t=>{const[val,sub]=tileData(t.id);return `<button class="tile" type="button" data-act="tile" data-id="${t.id}" style="--tc:${esc(t.color)};--ti:${inkFor(t.color)}"><span class="tt"><span class="tic">${svg(t.id)}</span><span class="tn${String(val).length>5?' long':''}">${esc(val)}</span></span><span><span class="tl">${esc(tileLabel(t.id))}</span><span class="ts">${esc(sub)}</span></span></button>`}).join('')}</div>`}
+
+/* ---------- Vistas ---------- */
+const V={};
+V.inicio=()=>{
+  const q=inQueue().sort((a,b)=>a.n-b.n),ven=vencidos(),pr=pendRem(),c=cajaHoy(),low=S.products.filter(p=>p.stock<=p.min);
+  const apToday=B(S.appts).filter(a=>a.date===TODAY).sort((a,b)=>a.start.localeCompare(b.start));
+  const pedidos=apToday.filter(a=>a.status==='pedido');
+  const visibles=P.tiles.filter(t=>t.on);
+  const todo=[];
+  if(ven.length)todo.push([ven.length,'Turnos vencidos','Pacientes que tenían turno y no vinieron. Conviene llamarlos o mandarles un WhatsApp para reprogramar.','Reprogramar','vencidos','bad']);
+  const onl=B(S.appts).filter(a=>a.online&&a.status==='pedido'&&a.date>=TODAY);
+  if(onl.length)todo.push([onl.length,'Turnos pedidos desde la app','Dueños que pidieron turno online. Confirmalos para que les llegue el aviso.','Confirmar','onlinemodal','info']);
+  if(pedidos.length)todo.push([pedidos.length,'Turnos de hoy sin confirmar','Pedidos que nadie confirmó todavía. Un mensaje evita que la agenda quede con huecos.','Ver agenda','goagenda','']);
+  if(pr.length)todo.push([pr.length,'Recordatorios sin enviar','Vacunas y desparasitaciones vencidas o por vencer en 15 días.','Ver recordatorios','goavisos','']);
+  if(!c.open)todo.push(['$','Caja chica sin abrir','Abrila con el fondo inicial para poder cobrar en efectivo.','Abrir caja','abrircaja','warn']);
+  if(low.length)todo.push([low.length,'Productos con stock bajo','Por debajo del mínimo que configuraste.','Ver stock','gostock','']);
+  let agenda;
+  if(U.agTab==='hoy')agenda=apToday.map(a=>{const p=pet(a.petId);return `<div class="turn"><time>${a.start}</time><div><b>${esc(p.name)}</b> <span class="small">· ${esc(a.type)}</span><div class="small">${esc(colName(a.col))}</div></div>${pill(ST[a.status])}</div>`}).join('')||'<p class="small">No hay turnos hoy.</p>';
+  else{const d0=new Date(TODAY+'T12:00:00');let rows;
+    if(U.agTab==='semana'){const mon=addDays(TODAY,-((d0.getDay()+6)%7));rows=Array.from({length:7},(_,i)=>{const d=addDays(mon,i);return[cap(new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})),B(S.appts).filter(a=>a.date===d).length]})}
+    else{const ym=TODAY.slice(0,7),last=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();rows=[[1,7],[8,14],[15,21],[22,last]].map(([x,y])=>[`${x} al ${y}`,B(S.appts).filter(a=>a.date.startsWith(ym)&&+a.date.slice(8)>=x&&+a.date.slice(8)<=y).length])}
+    const mx=Math.max(1,...rows.map(r=>r[1]));agenda=rows.map(([l,n])=>`<div class="hbar"><span class="small" style="white-space:nowrap">${esc(l)}</span><div><i style="width:${(n/mx*100).toFixed(0)}%"></i></div><b style="text-align:right">${n}</b></div>`).join('')}
+  const counts={hoy:apToday.length,semana:(()=>{const mon=addDays(TODAY,-((new Date(TODAY+'T12:00:00').getDay()+6)%7)),sun=addDays(mon,6);return B(S.appts).filter(a=>a.date>=mon&&a.date<=sun).length})(),mes:B(S.appts).filter(a=>a.date.startsWith(TODAY.slice(0,7))).length};
+  return `<div class="head"><div><div class="kick">${S.branches.length>1?esc(branch().name)+' · ':''}${esc(cap(longDate()))} · ${nowT()}</div><h1 style="margin-top:4px">${q.length?`${q.length} esperando en sala`:'La sala de espera está vacía'}</h1><p class="sub">${apToday.length} turnos hoy · ${ven.length} turnos vencidos sin reprogramar · ${c.open?'caja abierta':'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sala">Agregar a la sala</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
+  ${visibles.length?tilesHTML(visibles,P.tileStyle):''}
+  <div class="cols2">
+    <div class="stackv">
+      <section class="panel" id="sala"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Sala de espera</h2><span class="small">más de 20 min en naranja</span></div>
+      ${q.map(x=>{const p=pet(x.petId),cl=client(p.clientId),w=waitMin(x.arrived),called=x.status==='llamado';return `<div class="q"><div class="ticket${called?' on':''}"><small>Nº</small><b>${x.n}</b></div><div style="flex:1 1 220px;min-width:0"><div><b>${esc(p.name)}</b> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length?' <span class="pill bad">Alerta</span>':''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))}</div></div><div class="wait"><b class="${w>20?'warn':''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${called?(canClin()?`<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>`:pill(['En consultorio','info'])):`<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`}).join('')||'<p class="small">Nadie esperando. Cuando alguien llega, tocá "Llegó" en su turno o "Agregar a la sala".</p>'}
+      </section>
+      <section class="panel"><h2>Para resolver hoy</h2>${todo.map(([n,t,d,b,act,cls])=>`<div class="todo"><div class="big ${cls}">${esc(n)}</div><div style="flex:1 1 240px;min-width:0"><b>${esc(t)}</b><div class="small">${esc(d)}</div></div><button class="btn" data-act="${act}">${esc(b)}</button></div>`).join('')||'<p class="small">Todo en orden por ahora.</p>'}</section>
+    </div>
+    <aside class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Agenda</h2><a class="btn sm" href="#agenda">Abrir agenda</a></div>
+      <div class="tabs" role="tablist">${[['hoy','Hoy'],['semana','Semana'],['mes','Mes']].map(([k,t])=>`<button role="tab" aria-selected="${U.agTab===k}" class="${U.agTab===k?'on':''}" data-act="agtab" data-k="${k}">${t} <b>${counts[k]}</b></button>`).join('')}</div>
+      ${agenda}
+    </aside>
+  </div>`;
+};
+
+const SLOTS=Array.from({length:24},(_,i)=>pad(8+Math.floor(i/2))+':'+(i%2?'30':'00'));
+const rowOf=t=>{const[h,m]=t.split(':').map(Number);return Math.max(0,Math.min(23,(h-8)*2+(m>=30?1:0)))};
+const agModes=()=>`<div class="seg" role="radiogroup" aria-label="Vista">${[['dia','Día'],['semana','Semana']].map(([k,t])=>`<button type="button" role="radio" aria-checked="${U.agMode===k}" class="${U.agMode===k?'on':''}" data-act="agmode" data-k="${k}">${t}</button>`).join('')}</div>`;
+V.agenda=()=>{
+  if(U.agMode==='semana'){
+    const d0=new Date(U.agDate+'T12:00:00'),mon=addDays(U.agDate,-((d0.getDay()+6)%7)),days=Array.from({length:7},(_,i)=>addDays(mon,i));
+    const tot=B(S.appts).filter(a=>a.date>=days[0]&&a.date<=days[6]&&a.status!=='reprogramado').length;
+    return `<div class="head"><div><h1>Agenda</h1><p class="sub">Semana del ${fmtS(days[0])} al ${fmtS(days[6])} · ${tot} turnos</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${agModes()}<button class="btn" data-act="agday" data-d="-7" aria-label="Semana anterior">‹</button><button class="btn" data-act="agday" data-d="0">Hoy</button><button class="btn" data-act="agday" data-d="7" aria-label="Semana siguiente">›</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
+    <div class="scroll" style="padding-bottom:6px"><div class="week">${days.map(d=>{const ap=B(S.appts).filter(a=>a.date===d&&a.status!=='reprogramado').sort((a,b)=>a.start.localeCompare(b.start));return `<div class="wday${d===TODAY?' today':''}"><h3>${esc(cap(new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'short',day:'numeric'})))}<button class="btn sm" data-act="newappt" data-date="${d}" aria-label="Nuevo turno el ${fmtS(d)}">+</button></h3>${ap.map(a=>`<button class="wap c-${ST[a.status][1]}" data-act="appt" data-id="${a.id}"><b>${a.start} ${esc(pet(a.petId).name)}${a.online?' · app':''}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></button>`).join('')||'<span class="small">Sin turnos</span>'}<button class="btn sm" style="margin-top:auto" data-act="agopen" data-d="${d}">Ver día</button></div>`}).join('')}</div></div>`;
+  }
+  const d=U.agDate,ap=B(S.appts).filter(a=>a.date===d&&a.status!=='reprogramado');
+  const cells=SLOTS.map((t,r)=>`<div class="tlb" style="grid-row:${r+2};grid-column:1">${t.endsWith('00')?t:''}</div>`+cols().map((c,ci)=>`<button class="slot${t.endsWith('00')?' h':''}" style="grid-row:${r+2};grid-column:${ci+2}" data-act="newappt" data-col="${c.id}" data-time="${t}" aria-label="Nuevo turno ${esc(c.name)} ${t}"></button>`).join('')).join('');
+  const items=ap.map(a=>{const ci=cols().findIndex(c=>c.id===a.col),p=pet(a.petId),r=rowOf(a.start),span=Math.max(1,Math.min(24-r,Math.round(a.dur/30)));return `<button class="appt c-${ST[a.status][1]}" style="grid-row:${r+2} / span ${span};grid-column:${ci+2}" data-act="appt" data-id="${a.id}"><b>${a.start} ${esc(p.name)}${a.online?' · app':''}</b><span>${esc(a.type)}</span></button>`}).join('');
+  const label=new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
+  return `<div class="head"><div><h1>Agenda</h1><p class="sub">${esc(label)} · ${ap.length} turnos · tocá un hueco para dar turno</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${agModes()}<button class="btn" data-act="agday" data-d="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="agday" data-d="0">Hoy</button><button class="btn" data-act="agday" data-d="1" aria-label="Día siguiente">›</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
+  <div class="panel scroll" style="padding:8px 8px 12px"><div class="ag" style="grid-template-columns:56px repeat(${cols().length},minmax(150px,1fr));min-width:${56+cols().length*165}px">${cols().map((c,ci)=>`<div class="colh" style="grid-row:1;grid-column:${ci+2}">${esc(c.name)}</div>`).join('')}${cells}${items}</div></div>
+  <p class="note">Columnas por profesional, quirófano y peluquería. Estados: ${['pedido','confirmado','sala','atendido','ausente'].map(k=>pill(ST[k])).join(' ')}</p>`;
+};
+
+function listPets(){
+  const q=norm(U.q);
+  const ps=S.pets.filter(p=>{const c=client(p.clientId);return norm([p.name,p.sp,p.breed,c.name,c.tel,c.dni].join(' ')).includes(q)}).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!ps.length)return '<p class="small" style="padding:12px 4px">No hay coincidencias. Probá con otro nombre o cargá un paciente nuevo.</p>';
+  return ps.map(p=>{const c=client(p.clientId),last=S.visits.filter(v=>v.petId===p.id).map(v=>v.date).sort().pop();return `<button class="prow" data-act="ficha" data-id="${p.id}"><span><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span><br><span class="small">${esc(p.breed)}</span></span><span class="hm">${esc(c.name)}<br><span class="small">${esc(c.tel)}</span></span><span class="small hm">${last?'Última visita '+fmtS(last):'Sin visitas'}</span>${pill(petStatus(p.id))}</button>`}).join('');
+}
+function listClients(){
+  const q=norm(U.q);
+  const cs=S.clients.filter(c=>norm([c.name,c.tel,c.dni,c.email,c.zona,...S.pets.filter(p=>p.clientId===c.id).map(p=>p.name)].join(' ')).includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!cs.length)return '<p class="small" style="padding:12px 4px">No hay coincidencias.</p>';
+  return cs.map(c=>{const ps=S.pets.filter(p=>p.clientId===c.id),sal=saldo(c.id);return `<button class="prow" data-act="cliente" data-id="${c.id}"><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.tel)}</span></span><span class="hm">${ps.map(p=>esc(p.name)).join(', ')||'Sin mascotas'}<br><span class="small">${esc(c.zona||'')}</span></span><span class="small hm">${c.since?'Cliente desde '+fmtS(c.since):''}</span>${sal?pill(['Debe '+money(sal),'bad']):pill(['Al día','ok'])}</button>`}).join('');
+}
+V.pacientes=()=>`<div class="head"><div><h1>Clientes y mascotas</h1><p class="sub">${S.pets.length} mascotas de ${S.clients.length} clientes</p></div><button class="btn pri" data-act="nuevo">Nuevo cliente y mascota</button></div>
+  <div class="chips" role="tablist">${[['mascotas','Mascotas'],['clientes','Clientes']].map(([k,t])=>`<button class="chip${U.cliTab===k?' on':''}" role="tab" aria-selected="${U.cliTab===k}" data-act="clitab" data-k="${k}">${t}</button>`).join('')}</div>
+  <div class="panel"><input id="q" type="search" placeholder="${U.cliTab==='mascotas'?'Buscá por mascota, dueño, teléfono, DNI o especie':'Buscá por nombre, teléfono, DNI, email, barrio o mascota'}" value="${esc(U.q)}" aria-label="Buscar"><div id="plist" style="margin-top:8px">${U.cliTab==='mascotas'?listPets():listClients()}</div></div>`;
+
+V.cliente=()=>{
+  const c=client(U.clientId);if(!c)return V.pacientes();
+  const ps=S.pets.filter(p=>p.clientId===c.id),pend=pending(c.id),sal=saldo(c.id);
+  const sales=S.sales.filter(s=>s.clientId===c.id).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,10);
+  return `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>
+  <div class="fhead"><div><span class="sp">Cliente${c.since?' desde '+fmt(c.since):''}</span><h1 style="margin-top:6px">${esc(c.name)}</h1><p class="sub">DNI ${esc(c.dni||'—')} · ${esc(c.tel)}${c.email?' · '+esc(c.email):''}${c.zona?' · '+esc(c.zona):''}</p></div>
+  <div class="acts"><a class="btn" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}.`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" data-act="msg" data-id="${c.id}">SMS o email</button><button class="btn" data-act="editcli" data-id="${c.id}">Editar datos</button><button class="btn pri" data-act="addpet" data-id="${c.id}">Agregar mascota</button></div></div>
+  <div class="cols2"><div class="stackv">
+    <section class="panel"><h2>Mascotas</h2><div class="petgrid">${ps.map(p=>`<button class="petcard" data-act="ficha" data-id="${p.id}"><span class="sp">${esc(p.sp)}${p.dead?' · fallecido':''}</span><b>${esc(p.name)}</b><span class="small">${esc(p.breed)} · ${age(p.birth)}</span>${pill(petStatus(p.id))}</button>`).join('')||'<p class="small">Todavía no tiene mascotas cargadas.</p>'}</div></section>
+    <section class="panel scroll"><h2>Últimas compras</h2>${sales.length?`<table class="tbl"><thead><tr><th>Fecha</th><th>Detalle</th><th>Medio</th><th class="num">Total</th></tr></thead><tbody>${sales.map(s=>`<tr><td style="white-space:nowrap">${fmtS(s.date)}</td><td>${esc(s.items.map(i=>i.name).join(', '))}</td><td>${esc(s.pay)}</td><td class="num">${money(s.total)}</td></tr>`).join('')}</tbody></table>`:'<p class="small">Todavía no compró nada.</p>'}</section>
+  </div>
+  <section class="panel"><h2>Cuenta corriente</h2><div class="total" style="border-top:0;margin-top:0;padding-top:0"><span>${sal?'Debe':'Saldo'}</span><b class="${sal?'bad':'ok'}">${money(sal)}</b></div>${pend.map(ch=>`<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><b>${money(ch.amount)}</b></div>`).join('')||'<p class="small">No tiene nada pendiente.</p>'}${sal?`<button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)} en mostrador</button>`:''}</section>
+  </div>
+  <section class="panel msgs" style="margin-top:18px"><h2>Mensajes enviados</h2>${S.messages.filter(m=>m.clientId===c.id).slice().reverse().map(m=>`<div class="row"><div>${esc(m.text)}<div class="small">${esc(m.ch)} · ${esc(m.who||'')}</div></div><span class="small" style="white-space:nowrap">${fmtS(m.date)} ${esc(m.time)}</span></div>`).join('')||'<p class="small">Todavía no le mandaste mensajes desde el sistema.</p>'}</section>`;
+};
+
+V.ficha=()=>{
+  const p=pet(U.petId);if(!p)return V.pacientes();
+  const c=client(p.clientId),lib=libreta(p.id),vis=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  const others=S.pets.filter(x=>x.clientId===c.id&&x.id!==p.id),next=B(S.appts).filter(a=>a.petId===p.id&&a.date>=TODAY&&!['atendido','reprogramado'].includes(a.status)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  const sal=saldo(c.id);
+  return `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>
+  <div class="fhead"><div><span class="sp">${esc(p.sp)}</span><h1 style="margin-top:6px">${esc(p.name)}</h1><p class="sub">${esc(p.breed)} · ${esc(sexTxt(p))} · ${age(p.birth)} · ${wfmt(p)}</p>${p.alerts.map(a=>`<span class="alert">${esc(a)}</span>`).join('')}</div>
+  <div class="acts"><button class="btn pri" data-act="consulta" ${canClin()?'':'disabled title="Solo veterinarios"'}>Nueva consulta</button><button class="btn" data-act="newappt" data-pet="${p.id}">Dar turno</button><button class="btn" data-act="cert">Certificado</button><button class="btn" data-act="editpet" data-id="${p.id}">Editar datos</button><button class="btn" data-act="appview" data-id="${p.id}">Ver en la app del dueño</button>${canClin()?`<button class="btn" data-act="alerta">Agregar alerta</button>`:''}</div></div>
+  <div class="cols2">
+    <section class="panel"><h2>Historia clínica</h2>${vis.map(v=>`<article class="visit"><h3>${fmt(v.date)} · ${esc(v.motivo)}</h3><div class="small">${esc(v.prof)}${v.peso?` · ${p.sp==='Ave'?Math.round(v.peso*1000)+' g':String(v.peso).replace('.',',')+' kg'}`:''}${v.temp?` · ${String(v.temp).replace('.',',')} °C`:''}${v.fc?` · FC ${esc(v.fc)}`:''}</div><dl>${v.anam?`<dt>Anamnesis</dt><dd>${esc(v.anam)}</dd>`:''}${v.exam?`<dt>Examen</dt><dd>${esc(v.exam)}</dd>`:''}${v.dx?`<dt>Diagnóstico</dt><dd>${esc(v.dx)}</dd>`:''}${v.tx?`<dt>Tratamiento</dt><dd>${esc(v.tx)}</dd>`:''}</dl>${fileList(v)}</article>`).join('')||'<p class="small">Todavía no hay consultas registradas.</p>'}</section>
+    <div class="stackv">
+      <section class="panel"><h2>Dueño</h2><button class="back" style="font:600 16px Inter,sans-serif;color:var(--ink);margin:0;padding:0;text-decoration:underline" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni)}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:8px 0">${esc(c.tel)}${c.email?' · '+esc(c.email):''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">WhatsApp</a>${sal?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)}</button>`:''}</div>
+        <div class="row" style="margin-top:10px"><span>Cuenta corriente</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
+        ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
+        ${next.map(a=>`<div class="row"><span>Turno ${fmtS(a.date)} ${a.start}</span><span class="small">${esc(a.type)}</span></div>`).join('')}
+      </section>
+      <section class="panel"><h2>Libreta sanitaria</h2>${lib.map(a=>`<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmt(a.date)}${a.lote?' · lote '+esc(a.lote):''}<br>Próxima ${fmt(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('')||'<p class="small">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
+      <section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px"><h2 style="margin:0">Plan de alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="row"><span>Alimento</span><b style="text-align:right">${esc(p.nutri.food)}</b></div><div class="row"><span>Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}<p class="note">${esc(p.nutri.by)} · ${fmt(p.nutri.date)} · el dueño lo ve en la app</p>`:'<p class="small">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
+    </div>
+  </div>`;
+};
+
+V.internacion=()=>{
+  const now=nowT();
+  const cage=n=>{const h=B(S.hosp).find(x=>x.active&&x.cage===n);if(!h)return `<div class="panel cage free"><b>Jaula ${n}</b><span>Libre</span>${canClin()?`<button class="btn sm" data-act="internar" data-cage="${n}">Internar paciente</button>`:''}</div>`;
+    const p=pet(h.petId),day=diff(TODAY,h.since)+1,last=h.notes.slice(-2).reverse();
+    return `<section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="small">Jaula ${n} · día ${day}</span><h2 style="margin:2px 0 0"><button class="back" style="font:inherit;color:inherit;padding:0;margin:0" data-act="ficha" data-id="${p.id}">${esc(p.name)}</button></h2><div class="small">${esc(p.sp)} · ${wfmt(p)} · ${esc(h.reason)}<br>${esc(h.vet)}</div></div>${canClin()?`<button class="btn sm" data-act="alta" data-id="${h.id}">Dar de alta</button>`:''}</div>
+    <h3 style="margin-top:14px">Hoja de tratamiento de hoy</h3>${h.plan.map(l=>`<div class="drug"><b>${esc(l.drug)}</b> <span class="small">${esc(l.dose)}</span><div class="doses">${l.times.map(t=>{const k=`${l.id}|${TODAY}|${t}`,g=h.given[k],na=!g&&h.since===TODAY&&h.at&&t<h.at;return `<button class="dose${g?' done':na?' na':t<now?' late':''}" data-act="dose" data-id="${h.id}" data-k="${esc(k)}" title="${g?esc('Hecho: '+g):na?'Antes del ingreso':t<now?'Atrasada':'Pendiente'}">${g?'✓ ':''}${t}</button>`}).join('')}</div></div>`).join('')}
+    ${canClin()?`<button class="btn sm" style="margin-top:8px" data-act="indic" data-id="${h.id}">Agregar indicación</button>`:''}
+    <h3 style="margin-top:16px">Evolución</h3>${last.map(nn=>`<div class="row" style="align-items:flex-start"><div>${esc(nn.text)}<div class="small">${fmtS(nn.date)} ${esc(nn.time)} · ${esc(nn.who)}</div></div></div>`).join('')}
+    <form data-form="nota" data-id="${h.id}" style="display:flex;gap:8px;margin-top:8px"><input name="text" placeholder="Agregar evolución" aria-label="Agregar evolución" required><button class="btn">Guardar</button></form></section>`};
+  const act=B(S.hosp).filter(h=>h.active).length,bo=B(S.boarding).filter(g=>g.active);
+  const tabs=`<div class="chips" role="tablist">${[['internacion',`Internación (${act})`],['guarderia',`Guardería (${bo.length})`]].map(([k,t])=>`<button class="chip${U.intTab===k?' on':''}" role="tab" aria-selected="${U.intTab===k}" data-act="inttab" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if(U.intTab==='guarderia'){
+    const card=g=>{const p=pet(g.petId),c=client(p.clientId),nights=Math.max(1,diff(TODAY,g.since)),total=Math.max(1,diff(g.until,g.since))*g.rate,left=diff(g.until,TODAY);
+      return `<section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="small">Noche ${nights} de ${Math.max(1,diff(g.until,g.since))}</span><h2 style="margin:2px 0 0"><button class="back" style="font:inherit;color:inherit;padding:0;margin:0" data-act="ficha" data-id="${p.id}">${esc(p.name)}</button></h2><div class="small">${esc(p.sp)} · ${esc(p.breed)} · ${esc(c.name)} · ${esc(c.tel)}</div></div>${left<=0?pill(['Sale hoy','warn']):pill([`Sale ${daysTxt(left)}`,'info'])}</div>
+      <div class="row" style="margin-top:10px"><span>Ingreso</span><b>${fmtS(g.since)}</b></div><div class="row"><span>Salida prevista</span><b>${fmtS(g.until)}</b></div><div class="row"><span>Tarifa</span><b>${money(g.rate)} por noche · ${money(total)}</b></div>
+      <div style="margin-top:10px;padding:12px;border-radius:12px;background:var(--soft);white-space:pre-line">${esc(g.notes||'Sin indicaciones especiales.')}</div>
+      <div class="mf" style="justify-content:flex-start"><button class="btn sm pri" data-act="gsalida" data-id="${g.id}">Registrar salida</button><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: ${p.name} está muy bien en la guardería.`)}" target="_blank" rel="noopener">Mandar novedades</a></div></section>`};
+    return `<div class="head"><div><h1>Internación y guardería</h1><p class="sub">${bo.length} en guardería · las noches se cargan a la cuenta del dueño al registrar la salida</p></div><button class="btn pri" data-act="gnuevo">Nuevo ingreso a guardería</button></div>${tabs}<div class="cages">${bo.map(card).join('')||'<div class="panel cage free"><b>No hay mascotas en guardería</b></div>'}</div>`;
+  }
+  return `<div class="head"><div><h1>Internación y guardería</h1><p class="sub">${act} de 6 jaulas ocupadas · tocá una dosis para marcarla como hecha</p></div></div>${tabs}<div class="cages">${[1,2,3,4,5,6].map(cage).join('')}</div>`;
+};
+
+function catalog(){
+  const q=norm(U.ps);
+  const ps=S.products.filter(p=>norm(p.name+' '+p.cat).includes(q)).map(p=>`<button class="item" data-act="add" data-k="p:${p.id}"><b>${esc(p.name)}</b><span><span>${money(p.price)}</span><span>${p.stock} u.</span></span></button>`);
+  const ss=S.services.filter(s=>norm(s.name+' servicio').includes(q)).map(s=>`<button class="item" data-act="add" data-k="s:${s.id}"><b>${esc(s.name)}</b><span><span>${money(s.price)}</span><span>servicio</span></span></button>`);
+  return ss.concat(ps).join('')||'<p class="small">Sin resultados.</p>';
+}
+V.mostrador=()=>{
+  const debt=S.clients.filter(c=>saldo(c.id)>0);
+  const cl=U.saleClient?client(U.saleClient):null,pc=cl?pending(cl.id).filter(ch=>!U.cart.some(l=>l.k==='c:'+ch.id)):[];
+  const total=sum(U.cart.map(l=>l.price*l.qty));
+  return `<div class="head"><div><h1>Mostrador</h1><p class="sub">Venta de productos y servicios, cobro de consultas e internación</p></div></div>
+  <div class="pos">
+    <section class="panel"><input id="ps" type="search" placeholder="Buscá producto o servicio, o escaneá el código" value="${esc(U.ps)}" aria-label="Buscar producto"><div class="catalog" id="catalog">${catalog()}</div></section>
+    <section class="panel"><h2>Ticket</h2>
+      <label>Cliente<select id="sc"><option value="">Consumidor final</option>${debt.map(c=>`<option value="${c.id}"${c.id===U.saleClient?' selected':''}>${esc(c.name)} · debe ${money(saldo(c.id))}</option>`).join('')}${S.clients.filter(c=>!saldo(c.id)).map(c=>`<option value="${c.id}"${c.id===U.saleClient?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+      ${pc.length?`<div style="margin-top:10px">${pc.map(ch=>`<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><button class="btn sm" data-act="addch" data-id="${ch.id}">Sumar ${money(ch.amount)}</button></div>`).join('')}</div>`:''}
+      <div style="margin-top:10px">${U.cart.map(l=>`<div class="line"><div>${esc(l.name)}<div class="small">${money(l.price)} c/u</div></div><div class="qty">${l.k.startsWith('c:')?'':`<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:')?'':`<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price*l.qty)}</b></div>`).join('')||'<p class="small">Tocá productos o servicios para sumarlos.</p>'}</div>
+      <div class="total"><span>Total</span><b>${money(total)}</b></div>
+      <div class="fg"><label>Medio de pago<select id="pay">${PAYS.map(p=>`<option${p===U.pay?' selected':''}>${p}</option>`).join('')}</select></label><label>Comprobante<select id="doc">${['Factura B','Factura C','Sin comprobante'].map(p=>`<option${p===U.doc?' selected':''}>${p}</option>`).join('')}</select></label></div>
+      <button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrar" ${U.cart.length?'':'disabled'}>Cobrar ${money(total)}</button>
+      <p class="note">En el prototipo la factura es simulada; en el sistema real se pide el CAE a ARCA.</p>
+    </section>
+  </div>`;
+};
+
+V.stock=()=>{
+  const cats=['Todos',...new Set(S.products.map(p=>p.cat))];
+  const ps=S.products.filter(p=>U.cat==='Todos'||p.cat===U.cat).sort((a,b)=>a.name.localeCompare(b.name));
+  const flag=p=>p.stock<=p.min?pill(['Stock bajo','bad']):(p.venc&&diff(p.venc,TODAY)<=60?pill(['Vence pronto','warn']):pill(['OK','ok']));
+  const marg=(c,p)=>c?Math.round((p-c)/c*100)+'%':'—';
+  const tabs=`<div class="chips" role="tablist">${[['productos','Productos'],['servicios','Servicios']].map(([k,t])=>`<button class="chip${U.prodTab===k?' on':''}" role="tab" aria-selected="${U.prodTab===k}" data-act="prodtab" data-k="${k}">${t}</button>`).join('')}</div>`;
+  if(U.prodTab==='servicios')return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${S.services.length} servicios con precio · se cobran desde el mostrador o la consulta</p></div><button class="btn pri" data-act="editsvc">Nuevo servicio</button></div>${tabs}
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Servicio</th><th class="num">Precio</th><th></th></tr></thead><tbody>${S.services.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td class="num">${money(s.price)}</td><td style="text-align:right"><button class="btn sm" data-act="editsvc" data-id="${s.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${S.products.length} productos · ${S.products.filter(p=>p.stock<=p.min).length} con stock bajo · valor al costo ${money(sum(S.products.map(p=>p.stock*p.cost)))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${allowed('compras')?'<button class="btn" data-act="compra">Registrar compra</button>':''}<button class="btn pri" data-act="editprod">Nuevo producto</button></div></div>${tabs}
+  <div class="chips">${cats.map(c=>`<button class="chip${c===U.cat?' on':''}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Producto</th><th>Estado</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Lote</th><th>Vence</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Margen</th><th></th></tr></thead><tbody>${ps.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="small">${esc(p.cat)}${p.kind?' · se repite cada '+p.every+' días':''}</div></td><td>${flag(p)}</td><td class="num">${p.stock}</td><td class="num">${p.min}</td><td>${esc(p.lote||'—')}</td><td style="white-space:nowrap">${p.venc?fmtS(p.venc):'—'}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${marg(p.cost,p.price)}</td><td><span style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-act="editprod" data-id="${p.id}">Editar</button>${allowed('compras')?`<button class="btn sm" data-act="compra" data-id="${p.id}">Compra</button>`:''}</span></td></tr>`).join('')}</tbody></table></div>`;
+};
+
+/* ---------- Ventas, compras, proveedores, estadísticas ---------- */
+const PER={semana:7,mes:30,trimestre:90};
+const inLast=(date,days)=>date>D(-days)&&date<=TODAY;
+const perChips=(key,opts)=>`<div class="chips" role="tablist">${opts.map(([k,t])=>`<button class="chip${U[key]===k?' on':''}" role="tab" aria-selected="${U[key]===k}" data-act="period" data-key="${key}" data-k="${k}">${t}</button>`).join('')}</div>`;
+const saleWho=s=>s.clientId&&client(s.clientId)?client(s.clientId).name:'Consumidor final';
+function ventasList(){
+  const q=norm(U.vq),ss=B(S.sales).filter(s=>inLast(s.date,PER[U.vPer])&&(!q||norm(s.items.map(i=>i.name).join(' ')+' '+saleWho(s)+' '+s.doc+' '+s.pay).includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const tot=sum(ss.map(s=>s.total));
+  return `<div class="figs"><div class="panel"><span class="fn">${ss.length}</span><span class="fl">ventas</span></div><div class="panel"><span class="fn">${money(tot)}</span><span class="fl">facturado</span></div><div class="panel"><span class="fn">${money(ss.length?tot/ss.length:0)}</span><span class="fl">ticket promedio</span></div></div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Detalle</th><th>Medio</th><th class="num">Total</th><th></th></tr></thead><tbody>${ss.slice(0,80).map(s=>`<tr><td style="white-space:nowrap">${fmtS(s.date)} ${esc(s.time)}</td><td style="white-space:nowrap">${esc(s.doc||'Sin comprobante')}</td><td>${esc(saleWho(s))}</td><td>${esc(s.items.map(i=>i.name+(i.qty>1?' ×'+i.qty:'')).join(', '))}</td><td>${esc(s.pay)}</td><td class="num">${money(s.total)}</td><td><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></td></tr>`).join('')||'<tr><td colspan="7" class="small">No hay ventas en este período.</td></tr>'}</tbody></table>${ss.length>80?`<p class="note">Se muestran las 80 más recientes de ${ss.length}.</p>`:''}</div>`;
+}
+V.ventas=()=>`<div class="head"><div><h1>Historial de ventas</h1><p class="sub">Todas las ventas con su comprobante, cliente y medio de pago</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="repdl" data-id="ventas" data-per="${U.vPer}">Exportar a Excel</button>${allowed('mostrador')?'<a class="btn pri" href="#mostrador">Nueva venta</a>':''}</div></div>
+  ${perChips('vPer',[['semana','7 días'],['mes','30 días'],['trimestre','90 días']])}
+  <input id="vq" type="search" placeholder="Buscá por cliente, producto, comprobante o medio de pago" value="${esc(U.vq)}" aria-label="Buscar ventas" style="margin-bottom:14px;max-width:560px"><div id="vlist">${ventasList()}</div>`;
+
+const provDebt=id=>sum(S.purchases.filter(p=>p.provId===id).map(p=>p.total-p.paidAmount));
+const prov=id=>S.providers.find(p=>p.id===id)||{name:'—'};
+V.compras=()=>{
+  const ps=[...S.purchases].sort((a,b)=>b.date.localeCompare(a.date)),debt=sum(ps.map(p=>p.total-p.paidAmount)),mes=sum(ps.filter(p=>inLast(p.date,30)).map(p=>p.total));
+  return `<div class="head"><div><h1>Compras</h1><p class="sub">Lo que entra al stock y lo que se le debe a cada proveedor</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#proveedores">Proveedores</a><button class="btn pri" data-act="compra">Nueva compra</button></div></div>
+  <div class="figs"><div class="panel"><span class="fn">${money(mes)}</span><span class="fl">comprado en 30 días</span></div><div class="panel"><span class="fn ${debt?'bad':'ok'}">${money(debt)}</span><span class="fl">deuda con proveedores</span></div><div class="panel"><span class="fn">${S.providers.length}</span><span class="fl">proveedores</span></div></div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Comprobante</th><th>Productos</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>${ps.slice(0,60).map(p=>{const due=p.total-p.paidAmount;return `<tr><td style="white-space:nowrap">${fmtS(p.date)}</td><td>${esc(prov(p.provId).name)}</td><td style="white-space:nowrap">${esc(p.doc||'—')}</td><td>${esc(p.items.map(i=>`${i.name} ×${i.qty}`).join(', '))}</td><td class="num">${money(p.total)}</td><td>${due>0?pill(['Debe '+money(due),'bad']):pill(['Pagada','ok'])}</td></tr>`}).join('')}</tbody></table></div>`;
+};
+V.proveedores=()=>`<div class="head"><div><h1>Proveedores</h1><p class="sub">${S.providers.length} proveedores · deuda total ${money(sum(S.providers.map(p=>provDebt(p.id))))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#compras">Compras</a><button class="btn pri" data-act="editprov">Nuevo proveedor</button></div></div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Proveedor</th><th>CUIT</th><th>Teléfono</th><th class="num">Compras</th><th class="num">Deuda</th><th></th></tr></thead><tbody>${S.providers.map(p=>{const d=provDebt(p.id);return `<tr><td><b>${esc(p.name)}</b></td><td style="white-space:nowrap">${esc(p.cuit||'—')}</td><td style="white-space:nowrap">${esc(p.tel||'—')}</td><td class="num">${S.purchases.filter(x=>x.provId===p.id).length}</td><td class="num ${d?'bad':''}">${money(d)}</td><td><span style="display:flex;gap:6px;justify-content:flex-end">${d?`<button class="btn sm pri" data-act="pagoprov" data-id="${p.id}">Pagar</button>`:''}<button class="btn sm" data-act="editprov" data-id="${p.id}">Editar</button></span></td></tr>`}).join('')}</tbody></table></div>`;
+
+function hbars(rows,fmtv){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,n])=>`<div class="hbar" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) auto"><span class="small" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(l)}</span><div><i style="width:${(n/mx*100).toFixed(0)}%"></i></div><b style="text-align:right;white-space:nowrap">${fmtv?fmtv(n):n}</b></div>`).join('')}
+V.estadisticas=()=>{
+  const brs=U.statBr==='all'?S.branches.map(b=>b.id):[U.statBr==='cur'?BR():U.statBr],SB=a=>a.filter(x=>brs.includes(x.br||'b1'));
+  const days=PER[U.sPer],dates=Array.from({length:days},(_,i)=>D(-(days-1-i))),prevDates=dates.map(d=>addDays(d,-days));
+  const cin=d=>sum(SB(S.cash).filter(m=>m.date===d&&m.type==='in').map(m=>m.amount)),cout=d=>sum(SB(S.cash).filter(m=>m.date===d&&m.type==='out').map(m=>m.amount));
+  const vis=d=>d===TODAY?SB(S.visits).filter(v=>v.date===d).length:histV(d,'visits',brs),tur=d=>d===TODAY?SB(S.appts).filter(a=>a.date===d).length:histV(d,'turnos',brs);
+  const inc=sum(dates.map(cin)),out=sum(dates.map(cout)),pinc=sum(prevDates.map(cin));
+  const sales=SB(S.sales).filter(s=>inLast(s.date,days)),visits=sum(dates.map(vis)),pvis=sum(prevDates.map(vis)),turnos=sum(dates.map(tur));
+  const delta=(a,b)=>{if(!b)return '';const p=Math.round((a-b)/b*100);return `<span class="delta ${p>=0?'ok':'bad'}">${p>=0?'▲':'▼'} ${Math.abs(p)}% vs período anterior</span>`};
+  const step=days>30?7:1,buckets=[];for(let i=0;i<dates.length;i+=step){const ds=dates.slice(i,i+step);buckets.push({l:step===1?ds[0].slice(8):fmtS(ds[0]),inc:sum(ds.map(cin)),out:sum(ds.map(cout))})}
+  const mx=Math.max(1,...buckets.map(b=>Math.max(b.inc,b.out))),every=Math.ceil(buckets.length/6);
+  const prodAgg={};for(const s of sales)for(const it of s.items){prodAgg[it.name]=(prodAgg[it.name]||0)+it.price*it.qty}
+  const top=Object.entries(prodAgg).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const payAgg={};for(const s of sales)payAgg[s.pay]=(payAgg[s.pay]||0)+s.total;const payTot=Math.max(1,sum(Object.values(payAgg)));
+  const PCOL=['var(--accent)','#2B8A3E','#1864AB','#D9480F','#862E9C','#0B7285'];
+  const zone={};for(const c of S.clients){const z=c.zona||'Sin barrio';zone[z]=(zone[z]||0)+1}
+  const spc={};for(const p of S.pets)spc[p.sp]=(spc[p.sp]||0)+1;
+  const months=Array.from({length:6},(_,i)=>{const d=new Date(TODAY+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-(5-i));return iso(d).slice(0,7)});
+  const newCli=months.map(m=>[cap(new Date(m+'-15T12:00:00').toLocaleDateString('es-AR',{month:'short'})),S.clients.filter(c=>(c.since||'').startsWith(m)).length]);
+  const deud=S.clients.filter(c=>saldo(c.id)>0).sort((a,b)=>saldo(b.id)-saldo(a.id)).slice(0,5);
+  return `<div class="head"><div><h1>Estadísticas</h1><p class="sub">Cómo viene la veterinaria: plata, pacientes y clientes</p></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${perChips('sPer',[['semana','7 días'],['mes','30 días'],['trimestre','90 días']])}${S.branches.length>1?perChips('statBr',[['all','Todas las sucursales'],...S.branches.map(b=>[b.id,b.name])]):''}</div>
+  <div class="figs">
+    <div class="panel"><span class="fn ok">${money(inc)}</span><span class="fl">ingresos</span><br>${delta(inc,pinc)}</div>
+    <div class="panel"><span class="fn bad">${money(out)}</span><span class="fl">egresos</span></div>
+    <div class="panel"><span class="fn ${inc-out<0?'bad':''}">${money(inc-out)}</span><span class="fl">resultado</span></div>
+    <div class="panel"><span class="fn">${money(sales.length?sum(sales.map(s=>s.total))/sales.length:0)}</span><span class="fl">ticket promedio (${sales.length} ventas)</span></div>
+    <div class="panel"><span class="fn">${visits}</span><span class="fl">visitas</span><br>${delta(visits,pvis)}</div>
+    <div class="panel"><span class="fn">${turnos}</span><span class="fl">turnos</span></div>
+  </div>
+  <section class="panel" style="margin-bottom:18px"><h2>Ingresos y egresos ${step===7?'por semana':'por día'}</h2><div class="legend"><span><i style="background:var(--accent)"></i>Ingresos</span><span><i style="background:var(--warn)"></i>Egresos</span></div>
+    <div class="cchart" role="img" aria-label="Ingresos ${money(inc)} y egresos ${money(out)} en el período">${buckets.map(b=>`<div class="cc" title="${esc(b.l)}: ingresos ${money(b.inc)}, egresos ${money(b.out)}"><i style="height:${(b.inc/mx*100).toFixed(1)}%;background:var(--accent)"></i><i style="height:${(b.out/mx*100).toFixed(1)}%;background:var(--warn);opacity:.75"></i></div>`).join('')}</div>
+    <div class="cx">${buckets.map((b,i)=>`<span>${i%every===0?esc(b.l):''}</span>`).join('')}</div></section>
+  <div class="cols2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <section class="panel"><h2>Lo que más se vende</h2>${hbars(top,money)||'<p class="small">Sin ventas.</p>'}</section>
+    <section class="panel"><h2>Medios de pago</h2><div class="stack1">${Object.entries(payAgg).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>`<span title="${esc(k)}" style="width:${(v/payTot*100).toFixed(1)}%;background:${PCOL[i%PCOL.length]}"></span>`).join('')}</div>${Object.entries(payAgg).sort((a,b)=>b[1]-a[1]).map(([k,v],i)=>`<div class="row"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${PCOL[i%PCOL.length]};margin-right:8px"></i>${esc(k)}</span><b>${Math.round(v/payTot*100)}% · ${money(v)}</b></div>`).join('')}</section>
+    <section class="panel"><h2>Clientes nuevos por mes</h2>${hbars(newCli)}</section>
+    <section class="panel"><h2>Clientes por barrio</h2>${hbars(Object.entries(zone).sort((a,b)=>b[1]-a[1]))}</section>
+    <section class="panel"><h2>Pacientes por especie</h2>${hbars(Object.entries(spc).sort((a,b)=>b[1]-a[1]))}</section>
+    <section class="panel"><h2>Mayores deudores</h2>${deud.map(c=>`<div class="row"><button class="back" style="margin:0;padding:0;color:var(--ink);font:500 15px Inter,sans-serif" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><b class="bad">${money(saldo(c.id))}</b></div>`).join('')||'<p class="small">Nadie debe nada.</p>'}</section>
+  </div>
+  <p class="note">Datos de ejemplo: el historial de los últimos 90 días es inventado para mostrar los gráficos.</p>`;
+};
+
+V.caja=()=>{
+  const ch=cajaHoy(),open=ch.open,days=U.cPer==='hoy'?1:PER[U.cPer];
+  const ms=B(S.cash).filter(m=>inLast(m.date,days)),tin=sum(ms.filter(m=>m.type==='in').map(m=>m.amount)),tout=sum(ms.filter(m=>m.type==='out').map(m=>m.amount)),sl=ch.saldo;
+  const list=[...ms].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,100);
+  const closed=open&&open.closed;
+  return `<div class="head"><div><h1>Caja</h1><p class="sub">${esc(cap(longDate()))} · ${open?(closed?`cerrada a las ${esc(closed.time)} · diferencia ${money(closed.diff)}`:`abierta a las ${esc(open.time)} con ${money(open.amount)}`):'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open?'':'<button class="btn pri" data-act="abrircaja">Abrir caja</button>'}${open&&!closed?'<button class="btn pri" data-act="cerrarcaja">Cerrar caja</button>':''}<button class="btn" data-act="egreso">Registrar egreso</button></div></div>
+  ${perChips('cPer',[['hoy','Hoy'],['semana','7 días'],['mes','30 días']])}
+  <div class="figs"><div class="panel"><span class="fn ok">${money(tin)}</span><span class="fl">ingresos</span></div><div class="panel"><span class="fn bad">${money(tout)}</span><span class="fl">egresos</span></div><div class="panel"><span class="fn">${U.cPer==='hoy'?(open?money(sl):'—'):money(tin-tout)}</span><span class="fl">${U.cPer==='hoy'?(open?'saldo con fondo inicial':'abrí la caja para ver el saldo'):'resultado del período'}</span></div></div>
+  <div class="cols2"><section class="panel scroll"><h2>Movimientos</h2><table class="tbl"><thead><tr><th>${U.cPer==='hoy'?'Hora':'Fecha'}</th><th>Concepto</th><th>Medio</th><th class="num">Monto</th></tr></thead><tbody>${list.map(m=>`<tr><td style="white-space:nowrap">${U.cPer==='hoy'?'':fmtS(m.date)+' '}${esc(m.time)}</td><td>${esc(m.concept)}</td><td>${esc(m.pay)}</td><td class="num ${m.type==='in'?'ok':'bad'}">${m.type==='in'?'+':'−'}${money(m.amount)}</td></tr>`).join('')||'<tr><td colspan="4" class="small">Sin movimientos.</td></tr>'}</tbody></table>${ms.length>100?`<p class="note">Se muestran los 100 más recientes de ${ms.length}.</p>`:''}</section>`+(()=>{
+  const by=PAYS.filter(p=>p!=='Cuenta corriente').map(p=>[p,sum(ms.filter(m=>m.type==='in'&&m.pay===p).map(m=>m.amount))]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+  const mx=Math.max(1,...by.map(x=>x[1]));
+  const deud=S.clients.filter(c=>saldo(c.id)>0).sort((a,b)=>saldo(b.id)-saldo(a.id));
+  return `<div class="stackv"><section class="panel"><h2>Ingresos por medio de pago</h2>${by.map(([p,v])=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(p)}</span><b style="white-space:nowrap">${money(v)}</b></div><div class="bar" style="width:${(v/mx*100).toFixed(1)}%"></div></div>`).join('')||'<p class="small">Sin ingresos todavía.</p>'}</section>
+  <section class="panel"><h2>Deudores</h2>${deud.map(c=>`<div class="row"><button class="back" style="margin:0;padding:0;color:var(--ink);font:500 15px Inter,sans-serif" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><b style="white-space:nowrap">${money(saldo(c.id))}</b></div>`).join('')||'<p class="small">Nadie debe nada.</p>'}</section></div></div>`;
+  })();
+};
+
+V.avisos=()=>{
+  const rem=reminders();
+  const item=r=>{const p=pet(r.petId),c=client(p.clientId),pr=prod(r.prod),done=S.notified[r.id];
+    const txt=`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: a ${p.name} ${r.days<0?'se le venció':'se le vence'} la ${pr.name.toLowerCase()} el ${fmt(r.next)}. ¿Querés que te demos un turno?`;
+    return `<div class="rem">${done?'<span style="width:22px"></span>':`<input type="checkbox" data-rem="${r.id}" ${U.sel[r.id]?'checked':''} aria-label="Seleccionar ${esc(p.name)}">`}<div><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span> · ${esc(c.name)}<div class="small">${esc(pr.name)} · ${r.days<0?'venció':'vence'} ${fmtS(r.next)} (${daysTxt(r.days)})</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${done?pill(['Avisado '+fmtS(done.date||done)+(done.ch?' · '+done.ch:''),'ok']):`<a class="btn sm pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm" data-act="avisado" data-id="${r.id}">Marcar avisado</button>`}</div></div>`};
+  const a=rem.filter(r=>r.days<0),b=rem.filter(r=>r.days>=0),nsel=rem.filter(r=>U.sel[r.id]&&!S.notified[r.id]).length;
+  return `<div class="head"><div><h1>Recordatorios</h1><p class="sub">${a.length} vencidas y ${b.length} por vencer en 15 días. WhatsApp abre el chat con el mensaje armado; para muchos a la vez, seleccionalos y mandá SMS o email.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="selall">${nsel?'Deseleccionar':'Seleccionar todos'}</button><button class="btn pri" data-act="bulkmail" ${nsel?'':'disabled'}>Avisar por SMS o email${nsel?` (${nsel})`:''}</button></div></div>
+  <div class="cols2"><section class="panel"><h2 class="bad">Vencidas</h2>${a.map(item).join('')||'<p class="small">Ninguna.</p>'}</section><section class="panel"><h2 class="warn">Próximos 15 días</h2>${b.map(item).join('')||'<p class="small">Ninguna.</p>'}</section></div>
+  <p class="note">Los SMS y emails son simulados. En el sistema final también pueden salir solos todos los días, y por WhatsApp Business.</p>`;
+};
+
+V.config=()=>{
+  const tabs=[['ap','Apariencia'],...(U.role==='admin'?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['log','Actividad']]:[])];
+  if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
+  const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  const vis=P.tiles.filter(t=>t.on);
+  const styleCard=(v,t,d)=>{const cols=P.tiles.slice(0,3);const sty=s=>v==='colores'?`background:${s.color}`:v==='acento'?'background:var(--accent)':v==='suaves'?`background:color-mix(in srgb,${s.color} 16%,var(--panel))`:'background:var(--panel);border:1px solid var(--line)';return `<button type="button" class="sc${P.tileStyle===v?' on':''}" data-act="ap" data-k="tileStyle" data-v="${v}" aria-pressed="${P.tileStyle===v}"><span class="mini">${cols.map(s=>`<span style="${sty(s)}"></span>`).join('')}</span>${t}<span class="small" style="display:block;font-weight:400">${d}</span></button>`};
+  const ap=`<section class="panel" style="margin-bottom:18px"><h2>Vista previa</h2>${tilesHTML(vis.slice(0,4),P.tileStyle)}<p class="note" style="margin-top:-8px">Los cambios se aplican al instante en todo el sistema.</p></section>
+  <section class="panel">
+    <div class="opt"><b>Tema</b>${seg('theme',[['auto','Automático'],['light','Claro'],['dark','Oscuro']])}</div>
+    <div class="opt"><b>Color principal</b><span class="small">Botones, selección y barra del menú.</span><div class="swatches">${ACCENTS.map(([n,c])=>`<button type="button" class="sw${P.accent.toLowerCase()===c.toLowerCase()?' on':''}" style="background:${c}" data-act="ap" data-k="accent" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join('')}<label style="display:flex;align-items:center;gap:8px;font-weight:500">Otro<input type="color" id="apcolor" value="${esc(P.accent)}"></label></div></div>
+    <div class="opt"><b>Menú</b>${seg('menu',[['desplegable','Desplegable (☰)'],['fijo','Fijo a la izquierda']])}<span class="small">En el celular siempre es desplegable.</span></div>
+    <div class="opt"><b>Color del menú</b>${seg('side',[['color','Color principal'],['oscura','Oscuro'],['clara','Claro']])}</div>
+    <div class="opt"><b>Estilo de los cuadros del inicio</b><div class="stylecards">${styleCard('colores','Colores','cada cuadro con su color')}${styleCard('acento','Un solo color','todos en el color principal')}${styleCard('suaves','Suaves','fondo claro, número en color')}${styleCard('sobrios','Sobrios','blancos, solo el ícono en color')}</div></div>
+    <div class="opt"><b>Cuadros del inicio</b><span class="small">Elegí cuáles ver, en qué orden y de qué color.</span><div>${P.tiles.map((t,i)=>`<div class="tilerow"><input type="checkbox" data-tile="${t.id}" ${t.on?'checked':''} aria-label="Mostrar ${esc(tileLabel(t.id))}"><input type="color" data-tcolor="${t.id}" value="${esc(t.color)}" aria-label="Color de ${esc(tileLabel(t.id))}"><span style="${t.on?'':'color:var(--muted)'}">${esc(tileLabel(t.id))}</span><span class="arrows"><button type="button" data-act="tmove" data-i="${i}" data-d="-1" aria-label="Subir" ${i===0?'disabled':''}>↑</button><button type="button" data-act="tmove" data-i="${i}" data-d="1" aria-label="Bajar" ${i===P.tiles.length-1?'disabled':''}>↓</button></span></div>`).join('')}</div></div>
+    <div class="opt"><b>Densidad</b>${seg('density',[['comoda','Cómoda'],['compacta','Compacta']])}</div>
+    <div class="opt"><b>Tamaño de letra</b>${seg('font',[['normal','Normal'],['grande','Grande']])}</div>
+    <div class="opt"><div><button type="button" class="btn" data-act="apreset">Restablecer apariencia</button></div><span class="small">En el sistema real la apariencia se guarda en tu usuario y te sigue en cualquier equipo. En este prototipo queda en este navegador.</span></div>
+  </section>`;
+  const vet=`<section class="panel" style="margin-bottom:18px"><h2>Veterinaria</h2><form data-form="clinica"><div class="fg">
+    <label>Nombre de la veterinaria<input name="clinic" value="${esc(P.clinic)}" required></label>
+    <label>Nombre del sistema <span class="small" style="font-weight:400">(solo para el prototipo)</span><input name="product" value="${esc(P.product)}"></label>
+  </div><div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form><p class="note">El nombre aparece en el menú, los certificados, los mensajes y la app de los dueños.</p></section>
+  <section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Sucursales y agendas</h2><button class="btn pri" data-act="editbranch">Agregar sucursal</button></div>
+    ${S.branches.map(b=>`<div class="opt"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><b style="font-size:17px">${esc(b.name)}</b>${b.id===BR()?' '+pill(['Estás acá','info']):''}<div class="small">${esc(b.addr||'Sin dirección')} · ${esc(b.tel||'Sin teléfono')}</div></div><button class="btn sm" data-act="editbranch" data-id="${b.id}">Editar</button></div>
+    <div class="chips" style="margin:0">${S.cols.filter(c=>(c.br||'b1')===b.id).map(c=>`<span class="chip" style="display:inline-flex;align-items:center">${esc(c.name)}${S.settings.onlineCols.includes(c.id)?' · turnos online':''}</span>`).join('')}<button class="chip" data-act="addcol" data-id="${b.id}">+ Agenda</button></div></div>`).join('')}
+    <p class="note">Cada sucursal tiene su agenda, sala de espera, caja, ventas e internación. Clientes, mascotas, historia clínica y stock se comparten.</p></section>
+  <section class="panel"><h2>App para dueños y mensajes</h2>
+    <div class="opt"><label class="check"><input type="checkbox" id="onlineok" ${S.settings.online?'checked':''}> Los dueños pueden pedir turnos desde la app</label><span class="small">Agendas que aceptan turnos online:</span><div class="chips" style="margin:0">${S.cols.map(c=>`<label class="chip" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" data-ocol="${c.id}" ${S.settings.onlineCols.includes(c.id)?'checked':''} style="width:18px;height:18px;min-height:0"> ${esc(c.name)} <span class="small">· ${esc((S.branches.find(b=>b.id===(c.br||'b1'))||{}).name||'')}</span></label>`).join('')}</div></div>
+    <div class="opt"><b>Crédito de SMS</b><span>Te quedan <b>${S.smsCredit}</b> SMS. Cada SMS tiene hasta 160 caracteres. <button class="btn sm" data-act="smsbuy">Cargar 500 más</button></span><span class="small">En el sistema real se compran paquetes a un proveedor de SMS.</span></div></section>`;
+  const PERMS=[...VIEWS.filter(v=>v!=='config').map(v=>[VLABEL[v],r=>ACCESS[r].includes(v)]),['Cargar consultas y marcar dosis',r=>r==='admin'||r==='vet'],['Usuarios, permisos y actividad',r=>r==='admin']];
+  const usr=`<section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Usuarios</h2><button class="btn pri" data-act="adduser">Agregar usuario</button></div>
+    <table class="tbl"><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(ROLES[u.role])}</td><td>${u.active?pill(['Activo','ok']):pill(['Sin acceso','mut'])}</td><td style="text-align:right"><button class="btn sm" data-act="toguser" data-id="${u.id}">${u.active?'Quitar acceso':'Dar acceso'}</button></td></tr>`).join('')}</tbody></table></section>
+    <section class="panel scroll"><h2>Qué puede hacer cada rol</h2><table class="tbl perm"><thead><tr><th>Sección</th>${Object.values(ROLES).map(r=>`<th>${esc(r)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([l,f])=>`<tr><td>${esc(l)}</td>${Object.keys(ROLES).map(r=>`<td>${f(r)?'<span class="ok" aria-label="Sí">✓</span>':'<span class="mut" aria-label="No">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="note">Probá cada rol con "Entrás como", arriba a la derecha.</p></section>`;
+  const who=[...new Set(S.log.map(l=>l.who))];
+  const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
+  const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
+    ${lg.map(l=>`<div class="row" style="align-items:flex-start"><div>${esc(l.what)}<div class="small">${esc(l.who)}</div></div><span class="small" style="white-space:nowrap">${l.date===TODAY?'Hoy':fmtS(l.date)} ${esc(l.time)}</span></div>`).join('')||'<p class="small">Sin actividad.</p>'}<p class="note">Cada acción queda registrada con quién la hizo y cuándo.</p></section>`;
+  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo'};
+  return `<div class="head"><div><h1>Configuración</h1><p class="sub">${subs[U.cfgTab]}</p></div></div>
+  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${{ap,vet,usr,log:logv}[U.cfgTab]}`;
+};
+
+/* ---------- App del dueño ---------- */
+const brName=id=>(S.branches.find(b=>b.id===(id||'b1'))||{name:'—'}).name;
+function freeSlots(br,date){const oc=S.cols.filter(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id));const now=nowT();
+  return SLOTS.filter(t=>!(date===TODAY&&t<=now)).filter(t=>oc.some(c=>!S.appts.some(a=>a.col===c.id&&a.date===date&&a.start===t&&!['reprogramado','ausente'].includes(a.status))))}
+V.app=()=>{
+  const c=client(U.appC)||S.clients[0];if(!c)return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Cargá un cliente con su mascota y acá vas a ver la app como la ve el dueño.</p></div><button class="btn pri" data-act="nuevo">Nuevo cliente y mascota</button></div>`;U.appC=c.id;
+  const ps=S.pets.filter(p=>p.clientId===c.id&&!p.dead);let p=pet(U.appPet);if(!p||p.clientId!==c.id)p=ps[0];U.appPet=p?p.id:'';
+  const first=c.name.split(' ')[0];
+  const next=p?S.appts.filter(a=>a.petId===p.id&&a.date>=TODAY&&!['atendido','reprogramado','ausente'].includes(a.status)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)):[];
+  const lib=p?libreta(p.id):[];
+  const apLabel=a=>`${cap(new Date(a.date+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}))} · ${a.start}`;
+  const apCard=a=>`<div class="pcard"><div class="small">${esc(brName(a.br))}</div><b style="font-size:17px">${esc(apLabel(a))}</b><div>${esc(a.type)} · ${esc(colName(a.col))}</div><div style="margin-top:6px">${a.status==='pedido'?pill(['Pedido, falta que te confirmen','warn']):pill(['Confirmado','ok'])}</div>${/videoconsulta/i.test(a.type)?`<a class="btn sm pri" style="margin-top:10px" href="${esc(videoLink(a))}" target="_blank" rel="noopener">Entrar a la videoconsulta</a>`:''}</div>`;
+  let body='';
+  if(!p)body='<div class="pcard">Todavía no hay mascotas cargadas.</div>';
+  else if(U.appTab==='inicio'){const st=petStatus(p.id),nx=lib[0];
+    body=`${next[0]?apCard(next[0]):`<div class="pcard"><b>No tenés turnos</b><div class="small">Pedí uno en un minuto.</div><button class="btn sm pri" style="margin-top:10px" data-act="apptab" data-k="turnos">Pedir turno</button></div>`}
+    <div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Libreta sanitaria</b>${pill(st)}</div>${nx?`<div style="margin-top:6px">${esc(prod(nx.prod).name)}: ${nx.days<0?'venció':'vence'} el ${fmt(nx.next)}</div>`:'<div class="small">Sin vacunas cargadas.</div>'}<button class="btn sm" style="margin-top:10px" data-act="apptab" data-k="libreta">Ver libreta</button></div>
+    ${p.nutri?`<div class="pcard"><b>Plan de alimentación</b><div>${esc(p.nutri.food)} · ${p.nutri.grams} g por día</div><div class="small">${p.nutri.meals} comidas de ${Math.round(p.nutri.grams/p.nutri.meals)} g</div></div>`:''}
+    <div class="pcard"><b>${esc(P.clinic)}</b>${S.branches.map(b=>`<div class="row"><div>${esc(b.name)}<div class="small">${esc(b.addr)}</div></div><span class="small">${esc(b.tel)}</span></div>`).join('')}</div>`}
+  else if(U.appTab==='libreta'){const all=S.apps.filter(a=>a.petId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+    body=`<div class="pcard"><b style="font-size:18px">${esc(p.name)}</b><div class="small">${esc(p.breed)} · ${age(p.birth)} · ${wfmt(p)}</div></div>
+    ${lib.map(a=>`<div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(prod(a.prod).name)}</b>${pill(status(a.days))}</div><div class="small">Última: ${fmt(a.date)} · Próxima: ${fmt(a.next)}</div></div>`).join('')||'<div class="pcard">Sin vacunas ni desparasitaciones.</div>'}
+    ${all.length?`<div class="pcard"><b>Historial</b>${all.map(a=>`<div class="row"><span>${esc(prod(a.prod).name)}</span><span class="small">${fmtS(a.date)}${a.lote?' · lote '+esc(a.lote):''}</span></div>`).join('')}</div>`:''}`}
+  else if(U.appTab==='turnos'){
+    const obrs=S.branches.filter(b=>S.cols.some(c=>(c.br||'b1')===b.id&&S.settings.onlineCols.includes(c.id)));
+    if(!obrs.some(b=>b.id===U.appBr))U.appBr=(obrs[0]||{}).id;if(!U.appDate||U.appDate<TODAY)U.appDate=D(1);
+    const fs=U.appBr?freeSlots(U.appBr,U.appDate):[];
+    body=`${U.appMsg?`<div class="pcard" style="border-color:var(--ok)"><b class="ok">${esc(U.appMsg)}</b></div>`:''}${next.map(apCard).join('')}
+    ${S.settings.online&&obrs.length?`<form class="pcard" data-form="apptonline" style="display:grid;gap:10px"><b style="font-size:17px">Pedir turno para ${esc(p.name)}</b>
+      <label>Motivo<select name="type"><option>Consulta</option><option>Vacunación</option><option>Control</option><option>Baño y corte</option><option>Videoconsulta</option></select></label>
+      <label>Sucursal<select id="appbr">${obrs.map(b=>`<option value="${b.id}"${b.id===U.appBr?' selected':''}>${esc(b.name)}</option>`).join('')}</select></label>
+      <label>Día<input type="date" id="appdate" min="${TODAY}" value="${U.appDate}"></label>
+      <label>Horario${fs.length?`<select name="start">${fs.map(t=>`<option>${t}</option>`).join('')}</select>`:'<span class="small">No quedan horarios ese día. Probá otro.</span>'}</label>
+      <label>Comentario<input name="note" placeholder="Opcional"></label>
+      <button class="btn pri" ${fs.length?'':'disabled'}>Pedir turno</button></form>`:`<div class="pcard"><b>Pedí tu turno por WhatsApp</b><div class="small">La veterinaria todavía no habilitó los turnos online.</div></div>`}`}
+  else{const n=p.nutri;body=n?`<div class="pcard"><b style="font-size:18px">Plan de alimentación de ${esc(p.name)}</b><div class="row"><span>Alimento</span><b style="text-align:right">${esc(n.food)}</b></div><div class="row"><span>Ración diaria</span><b>${n.grams} g</b></div><div class="row"><span>Comidas por día</span><b>${n.meals} de ${Math.round(n.grams/n.meals)} g</b></div>${n.notes?`<div style="margin-top:10px;padding:10px;border-radius:12px;background:var(--soft)">${esc(n.notes)}</div>`:''}<div class="small" style="margin-top:8px">Indicado por ${esc(n.by)} · ${fmt(n.date)}</div></div>`:`<div class="pcard"><b>Sin plan de alimentación</b><div class="small">Tu veterinaria todavía no cargó un plan para ${esc(p.name)}.</div></div>`}
+  const tabs=[['inicio','Inicio','home'],['libreta','Libreta','vacunas'],['turnos','Turnos','hoy'],['nutricion','Nutrición','bowl']].map(([k,t,ic])=>`<button type="button" class="${U.appTab===k?'on':''}" data-act="apptab" data-k="${k}" aria-current="${U.appTab===k}">${svg(ic,20)}${t}</button>`).join('');
+  return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Lo que ve cada dueño en su celular: libreta, turnos, plan de alimentación y contacto</p></div></div>
+  <div class="appwrap"><div class="stackv"><section class="panel"><h2>Ver la app como</h2><label>Cliente<select id="appc">${[...S.clients].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+    <p class="small" style="margin-top:12px">Los turnos que se piden desde la app aparecen en la agenda como "Pedido", marcados como online, y en el inicio en "Para resolver".</p>
+    <a class="btn" style="margin-top:6px" href="${waLink(c,`Hola ${first}, desde ahora podés ver la libreta de tus mascotas y pedir turnos desde la app de ${P.clinic}.`)}" target="_blank" rel="noopener">Invitar a ${esc(first)} por WhatsApp</a></section>
+    <section class="panel"><h2>Qué tiene la app</h2><div class="row"><span>Libreta sanitaria con vencimientos</span>${pill(['Sí','ok'])}</div><div class="row"><span>Pedir y ver turnos</span>${pill([S.settings.online?'Sí':'Apagado',S.settings.online?'ok':'mut'])}</div><div class="row"><span>Videoconsulta</span>${pill(['Sí','ok'])}</div><div class="row"><span>Plan de alimentación</span>${pill(['Sí','ok'])}</div><div class="row"><span>Contacto y sucursales</span>${pill(['Sí','ok'])}</div><p class="note">En el producto final es una app instalable para Android y iPhone, como MyVete GO.</p></section></div>
+  <div class="phone" aria-label="Vista previa de la app del dueño"><div class="pscreen"><div class="phead"><div style="opacity:.85;font-size:13px">${esc(P.clinic)}</div><b>Hola, ${esc(first)}</b><div class="ppets">${ps.map(x=>`<button type="button" class="ppet${p&&x.id===p.id?' on':''}" data-act="apppet" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div></div><div class="pbody">${body}</div><nav class="ptabs">${tabs}</nav></div></div></div>`;
+};
+const videoLink=a=>`https://meet.jit.si/${norm(P.clinic).replace(/[^a-z0-9]+/g,'-')}-${a.id}`;
+
+/* ---------- Reportes ---------- */
+const REPORTS=[
+  ['ventas','Ventas detalladas','Cada venta con comprobante, cliente, detalle y medio de pago.',1,1],
+  ['productos','Ventas por producto y servicio','Cuánto se vendió de cada cosa.',1,1],
+  ['caja','Movimientos de caja','Ingresos y egresos con concepto y medio de pago.',1,1],
+  ['turnos','Turnos','Turnos dados, con estado y si se pidieron desde la app.',1,1],
+  ['vacunas','Vacunas y desparasitaciones aplicadas','Con lote y próxima dosis, para controles sanitarios.',1,0],
+  ['compras','Compras por proveedor','Total comprado y deuda con cada proveedor.',1,0],
+  ['stock','Stock valorizado','Stock actual, costo, precio y valor de cada producto.',0,0],
+  ['vencimientos','Productos por vencer','Lo que vence en los próximos 90 días.',0,0],
+  ['clientes','Padrón de clientes','Contacto, mascotas, antigüedad y saldo de cada cliente.',0,0],
+  ['deudores','Deudores','Quién debe, cuánto y desde cuándo.',0,0]
+];
+function buildReport(id){
+  const days=PER[U.rPer],RB=a=>U.rBr==='all'?a:B(a),inP=d=>inLast(d,days);
+  switch(id){
+    case 'ventas':{const ss=RB(S.sales).filter(s=>inP(s.date)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));return{cols:['Fecha','Hora','Sucursal','Comprobante','Cliente','Detalle','Medio de pago','Total'],num:[7],rows:ss.map(s=>[s.date,s.time,brName(s.br),s.doc||'Sin comprobante',saleWho(s),s.items.map(i=>i.name+(i.qty>1?' x'+i.qty:'')).join(', '),s.pay,s.total])}}
+    case 'productos':{const agg={};for(const s of RB(S.sales).filter(s=>inP(s.date)))for(const i of s.items){const a=agg[i.name]||(agg[i.name]={q:0,t:0});a.q+=i.qty;a.t+=i.qty*i.price}return{cols:['Producto o servicio','Cantidad','Total vendido'],num:[1,2],rows:Object.entries(agg).sort((a,b)=>b[1].t-a[1].t).map(([n,a])=>[n,a.q,a.t])}}
+    case 'caja':{const ms=RB(S.cash).filter(m=>inP(m.date)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));return{cols:['Fecha','Hora','Sucursal','Tipo','Concepto','Medio','Monto'],num:[6],rows:ms.map(m=>[m.date,m.time,brName(m.br),m.type==='in'?'Ingreso':'Egreso',m.concept,m.pay,m.type==='in'?m.amount:-m.amount])}}
+    case 'turnos':{const as=RB(S.appts).filter(a=>inP(a.date)||a.date>TODAY).sort((a,b)=>(b.date+b.start).localeCompare(a.date+a.start));return{cols:['Fecha','Hora','Sucursal','Agenda','Mascota','Dueño','Tipo','Estado','Pedido desde la app'],num:[],rows:as.map(a=>{const p=pet(a.petId);return[a.date,a.start,brName(a.br),colName(a.col),p.name,client(p.clientId).name,a.type,ST[a.status][0],a.online?'Sí':'No']})}}
+    case 'vacunas':{const as=S.apps.filter(a=>inP(a.date)).sort((a,b)=>b.date.localeCompare(a.date));return{cols:['Fecha','Mascota','Especie','Dueño','Producto','Lote','Próxima dosis'],num:[],rows:as.map(a=>{const p=pet(a.petId);return[a.date,p.name,p.sp,client(p.clientId).name,prod(a.prod).name,a.lote||'',a.next]})}}
+    case 'compras':return{cols:['Proveedor','CUIT','Compras','Total comprado','Deuda actual'],num:[2,3,4],rows:S.providers.map(pv=>{const ps=S.purchases.filter(x=>x.provId===pv.id&&inP(x.date));return[pv.name,pv.cuit||'',ps.length,sum(ps.map(x=>x.total)),provDebt(pv.id)]})};
+    case 'stock':return{cols:['Producto','Categoría','Stock','Mínimo','Costo','Valor al costo','Precio','Vence'],num:[2,3,4,5,6],rows:[...S.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>[p.name,p.cat,p.stock,p.min,p.cost,p.stock*p.cost,p.price,p.venc||''])};
+    case 'vencimientos':return{cols:['Producto','Lote','Vence','Días','Stock'],num:[3,4],rows:S.products.filter(p=>p.venc&&diff(p.venc,TODAY)<=90).sort((a,b)=>a.venc.localeCompare(b.venc)).map(p=>[p.name,p.lote||'',p.venc,diff(p.venc,TODAY),p.stock])};
+    case 'clientes':return{cols:['Cliente','DNI','Teléfono','Email','Barrio','Mascotas','Cliente desde','Saldo'],num:[7],rows:[...S.clients].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>[c.name,c.dni||'',c.tel,c.email||'',c.zona||'',S.pets.filter(p=>p.clientId===c.id).map(p=>p.name).join(', '),c.since||'',saldo(c.id)])};
+    case 'deudores':return{cols:['Cliente','Teléfono','Debe','Desde'],num:[2],rows:S.clients.filter(c=>saldo(c.id)>0).sort((a,b)=>saldo(b.id)-saldo(a.id)).map(c=>[c.name,c.tel,saldo(c.id),pending(c.id).map(x=>x.date).sort()[0]])};
+  }
+}
+const repTitle=id=>(REPORTS.find(r=>r[0]===id)||['',''])[1];
+const repScope=id=>{const r=REPORTS.find(x=>x[0]===id);return [r[3]?`últimos ${PER[U.rPer]} días`:'al día de hoy',r[4]?(U.rBr==='all'?'todas las sucursales':branch().name):''].filter(Boolean).join(' · ')};
+const cell=(v,i,r)=>r.num.includes(i)&&typeof v==='number'?(/(Cantidad|Compras|Stock|Mínimo|Días)$/.test(r.cols[i])?v.toLocaleString('es-AR'):money(v)):(/^\d{4}-\d{2}-\d{2}$/.test(v)?fmtS(v):v);
+function toCSV(r){return '﻿'+[r.cols,...r.rows].map(row=>row.map(v=>{const t=String(v??'');return /[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}).join(';')).join('\r\n')}
+function toHTML(id,r){return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(repTitle(id))}</title><style>body{font:12px Arial,sans-serif;margin:28px;color:#111}h1{font-size:20px;margin:0}p{color:#555}table{border-collapse:collapse;width:100%;margin-top:14px}th{text-align:left;border-bottom:2px solid #111;padding:5px 6px}td{border-bottom:1px solid #ddd;padding:5px 6px}td.n,th.n{text-align:right}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body><h1>${esc(repTitle(id))}</h1><p>${esc(P.clinic)} · ${esc(repScope(id))} · generado el ${esc(fmt(TODAY))} ${esc(nowT())}</p><button onclick="print()">Imprimir o guardar como PDF</button><table><thead><tr>${r.cols.map((c,i)=>`<th${r.num.includes(i)?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td${r.num.includes(i)?' class="n"':''}>${esc(cell(v,i,r))}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`}
+let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+async function saveFile(name,data,fallbackText){
+  if(!DL&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv;charset=utf-8':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);return}catch(e){}}
+  if(!DL){if(navigator.clipboard&&fallbackText){try{await navigator.clipboard.writeText(fallbackText);toast('Las descargas no están disponibles acá: copié los datos, pegalos en Excel')}catch(e){toast('Las descargas no están disponibles en esta vista')}}else toast('Las descargas no están disponibles en esta vista');return}
+  try{await DL.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'Esperá un momento y probá de nuevo':'No se pudo descargar el archivo')}
+}
+V.reportes=()=>{
+  const r=U.rep?buildReport(U.rep):null;
+  const prev=r?`<section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0">${esc(repTitle(U.rep))}</h2><div class="small">${esc(repScope(U.rep))} · ${r.rows.length} fila${r.rows.length===1?'':'s'}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="repdl" data-id="${U.rep}">Descargar Excel</button><button class="btn" data-act="repprint" data-id="${U.rep}">Versión para imprimir o PDF</button><button class="btn" data-act="repclose" aria-label="Cerrar vista previa">×</button></div></div>
+    <table class="tbl" style="margin-top:10px"><thead><tr>${r.cols.map((c,i)=>`<th${r.num.includes(i)?' class="num"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.slice(0,40).map(row=>`<tr>${row.map((v,i)=>`<td${r.num.includes(i)?' class="num"':''}>${esc(cell(v,i,r))}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${r.cols.length}" class="small">Sin datos en este período.</td></tr>`}</tbody></table>${r.rows.length>40?`<p class="note">Vista previa de 40 filas; el archivo trae las ${r.rows.length}.</p>`:''}</section>`:'';
+  return `<div class="head"><div><h1>Reportes</h1><p class="sub">Elegí un reporte, miralo y descargalo en Excel o en una versión para imprimir o guardar como PDF</p></div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${perChips('rPer',[['semana','7 días'],['mes','30 días'],['trimestre','90 días']])}${S.branches.length>1?perChips('rBr',[['cur',branch().name],['all','Todas las sucursales']]):''}</div>
+  ${prev}<div class="repgrid">${REPORTS.map(([id,t,d,per,br])=>`<section class="panel repcard${U.rep===id?' on':''}"><h3>${esc(t)}</h3><p class="small" style="margin:4px 0 12px">${esc(d)}</p><div class="small" style="margin-bottom:10px">${per?'Usa el período elegido':'Datos al día de hoy'}${br?' · por sucursal':''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto"><button class="btn sm" data-act="repview" data-id="${id}">Ver</button><button class="btn sm pri" data-act="repdl" data-id="${id}">Excel</button><button class="btn sm" data-act="repprint" data-id="${id}">Imprimir</button></div></section>`).join('')}</div>`;
+};
+
+/* ---------- Modales ---------- */
+const TPL={Control:'Estado general bueno. Mucosas rosadas, TLLC < 2 s. Ganglios sin particularidades. Auscultación cardiopulmonar normal. Abdomen blando, no doloroso.',Vacunación:'Estado general bueno. Mucosas rosadas. Auscultación normal. Apto para vacunar.',Consulta:'',Urgencia:'Estado de conciencia:\nDeshidratación:\nMucosas y TLLC:\nDolor:',['Control post-quirúrgico']:'Herida limpia, sin secreción ni inflamación. Puntos en su lugar.'};
+function consultaModal(){
+  const p=pet(U.petId),opts=S.products.filter(x=>x.kind).map(x=>`<option value="${x.id}">${esc(x.name)} (${x.stock} u.)</option>`).join('');
+  modal(`${mh('Nueva consulta · '+p.name)}<form data-form="consulta"><div class="fg">
+    <label>Profesional<select name="prof"><option>Dra. Paula Ríos</option><option>Dr. Martín Sosa</option></select></label>
+    <label>Motivo<select name="motivo">${Object.keys(TPL).map(k=>`<option>${k}</option>`).join('')}</select></label>
+    <label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label>
+    <label>Temperatura (°C) y FC<span style="display:flex;gap:6px"><input name="temp" inputmode="decimal" placeholder="38,5" aria-label="Temperatura"><input name="fc" inputmode="numeric" placeholder="FC" aria-label="Frecuencia cardíaca"></span></label>
+    <label class="full">Anamnesis<textarea name="anam"></textarea></label>
+    <label class="full">Examen físico<textarea name="exam">${esc(TPL.Control)}</textarea></label>
+    <label class="full">Diagnóstico<input name="dx"></label>
+    <label class="full">Tratamiento e indicaciones<textarea name="tx"></textarea></label>
+    <label>Vacuna o antiparasitario<select name="ap1"><option value="">Ninguno</option>${opts}</select></label>
+    <label>Otra aplicación<select name="ap2"><option value="">Ninguna</option>${opts}</select></label>
+    <label class="full">Adjuntos (fotos, estudios, PDF)<input name="files" type="file" multiple></label>
+    <label class="check full"><input type="checkbox" name="cargo" checked> Cargar consulta y aplicaciones a la cuenta para cobrar en mostrador</label>
+  </div>${p.alerts.length?`<p>${p.alerts.map(a=>`<span class="alert">${esc(a)}</span>`).join('')}</p>`:''}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar consulta</button></div></form>`);
+}
+function turnoModal(col,time,petId,date){
+  const d=date||(U.view==='agenda'?U.agDate:TODAY);
+  modal(`${mh(U.reprog?'Reprogramar turno':'Nuevo turno')}<form data-form="turno"><div class="fg">
+  <label class="full">Paciente<select name="pet" required>${petOpts(petId)}</select></label>
+  <label>Día<input type="date" name="date" value="${d}" required></label>
+  <label>Hora<select name="start">${SLOTS.map(t=>`<option${t===time?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label>Agenda<select name="col">${cols().map(c=>`<option value="${c.id}"${c.id===col?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Duración<select name="dur"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
+  <label class="full">Tipo de turno<input name="type" list="tipos" placeholder="Control, vacunación, baño y corte…" required value="${esc(U.reprogType||'')}"><datalist id="tipos"><option>Control</option><option>Vacunación</option><option>Consulta</option><option>Baño y corte</option><option>Castración</option><option>Ecografía</option><option>Radiografía</option><option>Videoconsulta</option></datalist></label>
+  </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog?'Reprogramar':'Dar turno'}</button></div></form>`);
+}
+
+/* ---------- Menú ---------- */
+const MENU=[
+  {k:'inicio',t:'Inicio'},
+  {k:'agenda',t:'Agenda'},
+  {g:'clientes',t:'Clientes',items:[['pacientes','Clientes y mascotas'],['@nuevo','Nuevo cliente'],['avisos','Recordatorios']]},
+  {k:'internacion',t:'Internación y guardería'},
+  {g:'ventas',t:'Ventas',items:[['mostrador','Mostrador'],['ventas','Historial de ventas'],['caja','Caja']]},
+  {g:'compras',t:'Compras',items:[['compras','Compras'],['proveedores','Proveedores']]},
+  {k:'stock',t:'Productos y stock'},
+  {k:'estadisticas',t:'Estadísticas'},
+  {k:'reportes',t:'Reportes'},
+  {k:'app',t:'App para dueños'}
+];
+const caret='<svg class="car" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function menuHTML(){
+  const cur=U.view==='ficha'||U.view==='cliente'?'pacientes':U.view;
+  const badge=k=>{if(k==='avisos'){const n=pendRem().filter(r=>r.days<0).length;return n?`<span class="cnt">${n}</span>`:''}if(k==='internacion'){const n=B(S.hosp).filter(h=>h.active).length;return n?`<span class="cnt">${n}</span>`:''}return ''};
+  const link=(k,t,sub)=>k.startsWith('@')?`<button type="button" class="mi${sub?' msub':''}" data-act="${k.slice(1)}">${t}</button>`:allowed(k)?`<a class="mi${sub?' msub':''}${cur===k?' on':''}" href="#${k}"${cur===k?' aria-current="page"':''}>${t}${badge(k)}</a>`:'';
+  const group=(g,t,items)=>{const vis=items.filter(([k])=>k.startsWith('@')||allowed(k));if(!vis.length)return '';const open=U.open[g]??vis.some(([k])=>k===cur);return `<button type="button" class="mi" data-act="grp" data-g="${g}" aria-expanded="${open}">${t}${caret}</button>${open?vis.map(([k,tt])=>link(k,tt,true)).join(''):''}`};
+  const ini=(P.clinic.replace(/^veterinaria\s+/i,'').trim()||P.clinic).charAt(0).toUpperCase();
+  return `<div class="mbrand"><div class="pname"><span class="plogo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-1.5 3-4 3s-4-1-4-3z"/></svg></span>${esc(P.product)}</div>
+  <button type="button" class="clinic" data-act="branchpick" aria-label="Cambiar de sucursal"><span class="ini">${esc(ini)}</span><span style="flex:1;min-width:0"><b>${esc(P.clinic)}</b><small>${esc(branch().name)}${S.branches.length>1?' · cambiar':''}</small></span></button></div>
+  <nav class="menu">${MENU.map(m=>m.g?group(m.g,m.t,m.items):link(m.k,m.t)).join('')}</nav>
+  <div class="mfoot">${group('cuenta','Mi cuenta · '+USERS[U.role],[['@cfgap','Apariencia'],...(U.role==='admin'?[['@cfgvet','Datos de la veterinaria'],['@cfgusr','Usuarios y permisos'],['@cfglog','Actividad']]:[])])}<button type="button" class="mi" data-act="salir">Salir</button><div class="mnote">Prototipo con datos de ejemplo. <button type="button" data-act="reset" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Reiniciar datos</button></div></div>`;
+}
+function openMenu(){$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');const f=$('#drawer .mi');if(f)f.focus()}
+function closeMenu(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')}
+
+/* ---------- Ayudas y modales nuevos ---------- */
+function fileList(v){const fs=v.files||[];const imgs=fs.map((f,i)=>[f,i]).filter(([f])=>f&&f.src),others=fs.filter(f=>!(f&&f.src));
+  return (imgs.length?`<div class="thumbs">${imgs.map(([f,i])=>`<button class="thumb" data-act="img" data-id="${v.id}" data-i="${i}" aria-label="Ver ${esc(f.name)}"><img src="${esc(f.src)}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'')+others.map(f=>`<span class="file">${esc(typeof f==='string'?f:f.name)}</span>`).join('')}
+const toThumb=file=>new Promise(res=>{if(!file.type||!file.type.startsWith('image/')){res({name:file.name});return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let src='';try{src=c.toDataURL('image/jpeg',.72)}catch(e){}res(src?{name:file.name,src}:{name:file.name})};im.onerror=()=>res({name:file.name});im.src=fr.result};fr.onerror=()=>res({name:file.name});fr.readAsDataURL(file)});
+function openCliente(id){const g=$('#gq');if(g)g.value='';U.clientId=id;U.view='cliente';closeModal();closeMenu();hideSearch();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
+function compraModal(prodId){
+  const opts=sel=>`<option value="">Elegí un producto</option>`+[...S.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} (${p.stock} u.)</option>`).join('');
+  const first=prodId?prod(prodId):null;
+  modal(`${mh('Nueva compra')}<form data-form="compra"><div class="fg">
+    <label>Proveedor<select name="prov">${S.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
+    <label>Comprobante del proveedor<input name="doc" placeholder="A 0001-00001234"></label>
+    <div class="full"><b>Productos</b><div style="display:grid;gap:8px;margin-top:6px">${[0,1,2,3].map(i=>`<div class="fg3" style="grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,1fr)"><select name="p${i}" aria-label="Producto ${i+1}">${opts(i===0&&first?first.id:'')}</select><input name="q${i}" type="number" min="1" placeholder="Cant." aria-label="Cantidad ${i+1}" value="${i===0&&first?Math.max(1,first.min*2-first.stock):''}"><input name="c${i}" type="number" min="0" placeholder="Costo unit." aria-label="Costo unitario ${i+1}" value="${i===0&&first?first.cost:''}"></div>`).join('')}</div></div>
+    <label class="check full"><input type="checkbox" name="pagada" checked> Pagada hoy (si no, queda como deuda con el proveedor)</label>
+    <label>Medio de pago<select name="pay">${PAYS.slice(0,5).map(p=>`<option${p==='Transferencia'?' selected':''}>${p}</option>`).join('')}</select></label>
+  </div><p class="note">Al guardar se suma al stock y se actualiza el costo de cada producto.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar compra</button></div></form>`);
+}
+function prodModal(id){const p=id?prod(id):{name:'',cat:'',code:'',cost:'',price:'',stock:0,min:5,lote:'',venc:'',kind:'',every:0};
+  modal(`${mh(id?'Editar producto':'Nuevo producto')}<form data-form="prod" data-id="${id||''}"><div class="fg">
+    <label class="full">Nombre<input name="name" value="${esc(p.name)}" required></label>
+    <label>Categoría<input name="cat" list="cats" value="${esc(p.cat)}" required><datalist id="cats">${[...new Set(S.products.map(x=>x.cat))].map(c=>`<option>${esc(c)}</option>`).join('')}</datalist></label>
+    <label>Código de barras<input name="code" value="${esc(p.code||'')}" inputmode="numeric"></label>
+    <label>Costo<input name="cost" type="number" min="0" value="${p.cost}" required></label>
+    <label>Precio de venta<input name="price" type="number" min="0" value="${p.price}" required></label>
+    ${id?'':`<label>Stock inicial<input name="stock" type="number" min="0" value="0"></label>`}
+    <label>Stock mínimo<input name="min" type="number" min="0" value="${p.min}"></label>
+    <label>Lote<input name="lote" value="${esc(p.lote||'')}"></label>
+    <label>Vencimiento<input name="venc" type="date" value="${esc(p.venc||'')}"></label>
+    <label>¿Se aplica a pacientes?<select name="kind"><option value=""${!p.kind?' selected':''}>No</option><option value="vacuna"${p.kind==='vacuna'?' selected':''}>Sí, es una vacuna</option><option value="antiparasitario"${p.kind==='antiparasitario'?' selected':''}>Sí, es un antiparasitario</option></select></label>
+    <label>Se repite cada (días)<input name="every" type="number" min="0" value="${p.every||''}" placeholder="365"></label>
+  </div><p class="note">Si se aplica a pacientes, aparece en la consulta y genera el recordatorio de la próxima dosis.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`)}
+function updMsgCount(){const t=$('form[data-form=msg] [name=text]'),o=$('#msgcount');if(t&&o){const n=t.value.length;o.textContent=`${n} caracteres · ${Math.max(1,Math.ceil(n/160))} SMS`}}
+function hideSearch(){const s=$('#srch');if(s){s.classList.remove('open');s.innerHTML=''}}
+function showSearch(q){const s=$('#srch');q=norm(q.trim());if(q.length<2){hideSearch();return}
+  const ps=S.pets.filter(p=>{const c=client(p.clientId);return norm([p.name,p.breed,c.name,c.tel,c.dni].join(' ')).includes(q)}).slice(0,6);
+  const cs=S.clients.filter(c=>norm([c.name,c.tel,c.dni,c.email].join(' ')).includes(q)).slice(0,4);
+  s.innerHTML=(ps.length||cs.length)?ps.map(p=>`<button class="sres" role="option" data-act="ficha" data-id="${p.id}"><span class="av">${esc(p.name.charAt(0))}</span><span><b>${esc(p.name)}</b> <span class="small">· ${esc(p.sp)} · ${esc(client(p.clientId).name)}</span></span></button>`).join('')+cs.map(c=>`<button class="sres" role="option" data-act="cliente" data-id="${c.id}"><span class="av">${esc(c.name.charAt(0))}</span><span><b>${esc(c.name)}</b> <span class="small">· cliente · ${esc(c.tel)}</span></span></button>`).join('')+`<button class="sres" data-act="gosearch"><span class="small">Ver todos los resultados en Clientes y mascotas</span></button>`:'<p class="small" style="padding:10px">Sin resultados. Probá con el teléfono o el DNI.</p>';
+  s.classList.add('open')}
+
+/* ---------- Render ---------- */
+function render(){
+  if(!allowed(U.view))U.view='inicio';
+  applyP();
+  $('#main').innerHTML=V[U.view]();
+  const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;
+  $('#tbrand').textContent=P.product;
+  $('#role').value=U.role;
+}
+function go(v){closeMenu();if(location.hash==='#'+v){U.view=v;render()}else location.hash=v;window.scrollTo(0,0)}
+function openFicha(id){const g=$('#gq');if(g)g.value='';U.petId=id;U.view='ficha';closeModal();closeMenu();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);U.view=VIEWS.includes(h)?h:'inicio';closeMenu();render()}
+function addToCart(k){
+  const[t,id]=k.split(':');const l=U.cart.find(x=>x.k===k);
+  if(l){l.qty++;return}
+  if(t==='p'){const p=prod(id);U.cart.push({k,name:p.name,price:p.price,qty:1})}
+  else if(t==='s'){const s=S.services.find(x=>x.id===id);U.cart.push({k,name:s.name,price:s.price,qty:1})}
+  else{const ch=S.charges.find(x=>x.id===id);U.cart.push({k,name:ch.concept,price:ch.amount,qty:1})}
+}
+function toQueue(ap,reason){if(S.queue.some(q=>q.apptId===ap.id&&q.status!=='atendido'))return;S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:ap.petId,reason:reason||ap.type,col:ap.col,arrived:nowT(),status:'espera',apptId:ap.id})}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.gqw'))hideSearch();
+  if(e.target===$('#ov')){closeModal();return}
+  const b=e.target.closest('[data-act]');
+  if(!b){const lk=e.target.closest('a[href^="#"]');if(lk&&lk.getAttribute('href')===location.hash){e.preventDefault();go(location.hash.slice(1))}return}
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+  case 'close':closeModal();break;
+  case 'openmenu':openMenu();break;
+  case 'closemenu':closeMenu();break;
+  case 'grp':{const g=b.dataset.g;const cur=b.getAttribute('aria-expanded')==='true';U.open[g]=!cur;const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;break}
+  case 'go':go(b.dataset.v);break;
+  case 'gocfg':U.cfgTab=U.role==='admin'?b.dataset.k:'ap';go('config');break;
+  case 'cfgap':U.cfgTab='ap';go('config');break;
+  case 'cfgvet':U.cfgTab='vet';go('config');break;
+  case 'cfgtab':U.cfgTab=b.dataset.k;render();break;
+  case 'salir':closeMenu();modal(`${mh('Salir')}<p>En el prototipo no hay inicio de sesión: para probar otro usuario usá "Entrás como" arriba a la derecha.</p><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
+  case 'goagenda':go('agenda');break;
+  case 'goavisos':go('avisos');break;
+  case 'gostock':go('stock');break;
+  case 'agtab':U.agTab=b.dataset.k;render();break;
+  case 'tile':{const t=id;
+    if(t==='sala'){const el=$('#sala');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+    else if(t==='vencidos')vencModal();
+    else if(t==='caja'){if(!cajaHoy().open&&U.role!=='pelu')abrirCaja();else go(allowed('caja')?'caja':'inicio')}
+    else{const map={hoy:'agenda',avisos:'avisos',ventas:'ventas',visitas:'pacientes',vacunas:'avisos',desparas:'avisos',clientes:'pacientes',internados:'internacion',stock:'stock'};const v=map[t];if(allowed(v))go(v);else toast('Tu usuario no tiene acceso a esa sección')}
+    break}
+  case 'vencidos':vencModal();break;
+  case 'reprog':{const ap=S.appts.find(x=>x.id===id);U.reprog=id;U.reprogType=ap.type;turnoModal(ap.col,ap.start,ap.petId,D(1));break}
+  case 'abrircaja':abrirCaja();break;
+  case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts()}</select></label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${(S.ticket[BR()]||0)+1}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'llamar':{const q=S.queue.find(x=>x.id===id);q.status='llamado';log(`Llamó a ${pet(q.petId).name} (Nº ${q.n})`);save();render();toast(`Número ${q.n}: ${pet(q.petId).name} al consultorio`);break}
+  case 'qatender':{const q=S.queue.find(x=>x.id===id);U.fromQueue=id;U.fromAppt=q.apptId||null;openFicha(q.petId);consultaModal();break}
+  case 'qquitar':{const q=S.queue.find(x=>x.id===id);S.queue=S.queue.filter(x=>x.id!==id);if(q.apptId){const ap=S.appts.find(x=>x.id===q.apptId);if(ap&&ap.status==='sala')ap.status='confirmado'}save();render();toast('Quitado de la sala de espera');break}
+  case 'ficha':hideSearch();openFicha(id);break;
+  case 'st':{const ap=S.appts.find(x=>x.id===id);ap.status=b.dataset.s;if(ap.status==='sala')toQueue(ap);log(`Marcó el turno de ${pet(ap.petId).name} como ${ST[ap.status][0].toLowerCase()}`);save();closeModal();render();toast(`${pet(ap.petId).name}: ${ST[ap.status][0].toLowerCase()}`);break}
+  case 'atender':{const ap=S.appts.find(x=>x.id===id);if(!canClin()){toast('Solo veterinarios pueden cargar consultas');break}U.fromAppt=id;const q=S.queue.find(x=>x.apptId===id&&x.status!=='atendido');U.fromQueue=q?q.id:null;openFicha(ap.petId);consultaModal();break}
+  case 'newappt':U.reprog=null;U.reprogType='';turnoModal(b.dataset.col||'rios',b.dataset.time||'09:00',b.dataset.pet||U.petId,b.dataset.date);break;
+  case 'appt':{const ap=S.appts.find(x=>x.id===id),p=pet(ap.petId),c=client(p.clientId);
+    modal(`${mh(ap.start+' · '+p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online?' '+pill(['Pedido desde la app','info']):''}${p.alerts.map(x=>` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type)?`<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>`:''}<div class="mf" style="justify-content:flex-start">${['confirmado','sala','ausente'].filter(s=>s!==ap.status).map(s=>`<button class="btn sm" data-act="st" data-id="${ap.id}" data-s="${s}">${s==='sala'?'Llegó':ST[s][0]}</button>`).join('')}${canClin()&&ap.status!=='atendido'?`<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>`:''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Abrir ficha</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`);break}
+  case 'delappt':S.appts=S.appts.filter(x=>x.id!==id);S.queue=S.queue.filter(q=>q.apptId!==id);save();closeModal();render();toast('Turno cancelado');break;
+  case 'agday':U.agDate=b.dataset.d==='0'?TODAY:addDays(U.agDate,+b.dataset.d);render();break;
+  case 'nuevo':closeMenu();modal(`${mh('Nuevo cliente y mascota')}<form data-form="nuevo"><div class="fg">
+    <label>Nombre del dueño<input name="name" required autocomplete="off"></label><label>Teléfono<input name="tel" required inputmode="tel" placeholder="11 5555-0000"></label>
+    <label>DNI<input name="dni" inputmode="numeric"></label><label>Email<input name="email" type="email"></label>
+    <label>Nombre de la mascota<input name="pname" required></label><label>Especie<select name="sp"><option>Perro</option><option>Gato</option><option>Conejo</option><option>Ave</option><option>Reptil</option><option>Hurón</option><option>Roedor</option></select></label>
+    <label>Raza<input name="breed" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option>Macho</option><option>Hembra</option></select></label>
+    <label>Fecha de nacimiento<input type="date" name="birth" required></label><label>Peso<input name="weight" inputmode="decimal" placeholder="kg (aves en g)"></label>
+    </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar y abrir ficha</button></div></form>`);break;
+  case 'consulta':if(canClin())consultaModal();break;
+  case 'alerta':modal(`${mh('Agregar alerta')}<form data-form="alerta"><label>Alerta visible en la ficha y en la agenda<input name="text" required placeholder="Ej.: agresivo, alérgico a…, cardiópata"></label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break;
+  case 'cert':{const p=pet(U.petId),c=client(p.clientId),lib=libreta(p.id).filter(x=>prod(x.prod).kind==='vacuna');
+    U.certTxt=`CERTIFICADO DE VACUNACIÓN · ${P.clinic}\nPaciente: ${p.name} (${p.sp}, ${p.breed}, ${sexTxt(p)}, ${age(p.birth)})\nPropietario: ${c.name}, DNI ${c.dni}\n`+lib.map(x=>`- ${prod(x.prod).name}: aplicada ${fmt(x.date)}, lote ${x.lote||'s/d'}, próxima ${fmt(x.next)}`).join('\n')+`\nDra. Paula Ríos · MP 0000 (ejemplo)\n${fmt(TODAY)}`;
+    modal(`${mh('Certificado de vacunación')}<div class="cert"><b>${esc(P.clinic)}</b><div class="small">${esc(branch().addr)}${branch().tel?' · '+esc(branch().tel):''}</div><div class="small">Certificado de vacunación · ${fmt(TODAY)}</div><p>Se certifica que <b>${esc(p.name)}</b>, ${esc(p.sp.toLowerCase())} ${esc(p.breed)}, ${esc(sexTxt(p).toLowerCase())}, de ${age(p.birth)}, propiedad de ${esc(c.name)} (DNI ${esc(c.dni)}), recibió:</p>${lib.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Vacuna</th><th>Aplicada</th><th>Lote</th><th>Próxima</th></tr></thead><tbody>${lib.map(x=>`<tr><td>${esc(prod(x.prod).name)}</td><td>${fmtS(x.date)}</td><td>${esc(x.lote||'—')}</td><td>${fmtS(x.next)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No hay vacunas registradas.</p>'}<p style="margin-top:24px">Dra. Paula Ríos · MP 0000 (ejemplo)</p></div><p class="note">En el sistema real se descarga en PDF con el logo y la firma de la veterinaria.</p><div class="mf"><button class="btn" data-act="copycert">Copiar texto</button><button class="btn pri" data-act="close">Listo</button></div>`);break}
+  case 'copycert':if(navigator.clipboard)navigator.clipboard.writeText(U.certTxt||'').then(()=>toast('Texto copiado')).catch(()=>toast('No se pudo copiar'));else toast('No se pudo copiar');break;
+  case 'dose':{if(!canClin()){toast('Solo el equipo clínico marca dosis');break}const h=S.hosp.find(x=>x.id===id),k=b.dataset.k;const ln=h.plan.find(l=>k.startsWith(l.id+'|'));if(h.given[k])delete h.given[k];else{h.given[k]=`${USERS[U.role]} ${nowT()}`;log(`Dio ${ln?ln.drug:'una dosis'} a ${pet(h.petId).name} (${k.split('|')[2]})`)}save();render();break}
+  case 'indic':modal(`${mh('Agregar indicación')}<form data-form="indic" data-id="${id}"><div class="fg"><label class="full">Medicamento o control<input name="drug" required></label><label class="full">Dosis y vía<input name="dose" placeholder="Ej.: 0,2 mg/kg SC" required></label><label>Cada<select name="freq"><option value="6">6 h</option><option value="8" selected>8 h</option><option value="12">12 h</option><option value="24">24 h</option></select></label><label>Primera hora<select name="first">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===8?' selected':''}>${pad(i)}:00</option>`).join('')}</select></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'internar':modal(`${mh('Internar en jaula '+b.dataset.cage)}<form data-form="internar" data-cage="${b.dataset.cage}"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts()}</select></label><label class="full">Motivo<input name="reason" required></label><label>Veterinario a cargo<select name="vet"><option>Dra. Paula Ríos</option><option>Dr. Martín Sosa</option></select></label><span></span>
+    <div class="full"><b>Primera indicación</b><div class="fg3" style="margin-top:6px"><input name="drug" placeholder="Medicamento" aria-label="Medicamento"><input name="dose" placeholder="Dosis y vía" aria-label="Dosis"><select name="freq" aria-label="Frecuencia"><option value="6">c/6 h</option><option value="8" selected>c/8 h</option><option value="12">c/12 h</option><option value="24">c/24 h</option></select><select name="first" aria-label="Primera hora">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===(new Date().getHours()+1)%24?' selected':''}>${pad(i)}:00</option>`).join('')}</select></div></div>
+    </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Internar</button></div></form>`);break;
+  case 'alta':{const h=S.hosp.find(x=>x.id===id),days=diff(TODAY,h.since)+1,price=svc('Día de internación').price;
+    modal(`${mh('Alta de '+pet(h.petId).name)}<form data-form="alta" data-id="${id}"><p>${days} día${days>1?'s':''} de internación × ${money(price)} = <b>${money(days*price)}</b>. Se carga a la cuenta del dueño para cobrar en mostrador.</p><label>Indicaciones de alta<textarea name="ind" placeholder="Dieta blanda 3 días, control en 72 h…"></textarea></label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Dar de alta</button></div></form>`);break}
+  case 'add':addToCart(b.dataset.k);render();break;
+  case 'addch':addToCart('c:'+id);render();break;
+  case 'qty':{const l=U.cart.find(x=>x.k===b.dataset.k);l.qty+=+b.dataset.d;if(l.qty<1)U.cart=U.cart.filter(x=>x!==l);render();break}
+  case 'rm':U.cart=U.cart.filter(x=>x.k!==b.dataset.k);render();break;
+  case 'cobrarcli':U.saleClient=id;U.cart=[];pending(id).forEach(ch=>addToCart('c:'+ch.id));go('mostrador');break;
+  case 'cobrar':{
+    if(!U.cart.length)break;
+    if(U.pay==='Cuenta corriente'&&!U.saleClient){toast('Para cuenta corriente elegí un cliente');break}
+    const total=sum(U.cart.map(l=>l.price*l.qty)),t=nowT(),cl=U.saleClient?client(U.saleClient):null;
+    for(const l of U.cart){const[k,i]=l.k.split(':');if(k==='p'){const p=prod(i);p.stock=Math.max(0,p.stock-l.qty)}if(k==='c'&&U.pay!=='Cuenta corriente'){const ch=S.charges.find(x=>x.id===i);if(ch)ch.paid=true}}
+    if(U.pay==='Cuenta corriente'){for(const l of U.cart)if(!l.k.startsWith('c:'))S.charges.push({id:uid(),clientId:cl.id,petId:'',date:TODAY,concept:l.name+(l.qty>1?' ×'+l.qty:''),amount:l.price*l.qty,paid:false})}
+    else S.cash.push({br:BR(),id:uid(),date:TODAY,time:t,type:'in',amount:total,pay:U.pay,concept:'Venta: '+U.cart.map(l=>l.name).join(', ')});
+    S.seq++;const num=U.doc==='Sin comprobante'?'':`${U.doc} 0003-${String(S.seq).padStart(8,'0')}`;
+    S.sales.push({br:BR(),id:uid(),date:TODAY,time:t,clientId:U.saleClient,items:U.cart.map(l=>({name:l.name,qty:l.qty,price:l.price})),total,pay:U.pay,doc:num});
+    const lines=U.cart.map(l=>`<div class="row"><span>${esc(l.name)}${l.qty>1?' ×'+l.qty:''}</span><b style="white-space:nowrap">${money(l.price*l.qty)}</b></div>`).join('');
+    log(`Registró una venta de ${money(total)} (${U.pay})`);U.cart=[];U.saleClient='';save();render();
+    modal(`${mh('Venta registrada')}<p>${num?esc(num)+' · ':''}${esc(cl?cl.name:'Consumidor final')} · ${esc(U.pay)}</p>${lines}<div class="total"><span>Total</span><b>${money(total)}</b></div><p class="note">${num?'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ':''}${U.pay==='Cuenta corriente'?'Quedó cargado en la cuenta corriente.':'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close">Listo</button></div>`);break}
+  case 'cfgusr':U.cfgTab='usr';go('config');break;
+  case 'cfglog':U.cfgTab='log';go('config');break;
+  case 'cliente':openCliente(id);break;
+  case 'gosearch':{const v=$('#gq').value;U.q=v;U.cliTab='mascotas';$('#gq').value='';hideSearch();go('pacientes');break}
+  case 'clitab':U.cliTab=b.dataset.k;render();break;
+  case 'inttab':U.intTab=b.dataset.k;render();break;
+  case 'prodtab':U.prodTab=b.dataset.k;render();break;
+  case 'agmode':U.agMode=b.dataset.k;render();break;
+  case 'agopen':U.agDate=b.dataset.d;U.agMode='dia';render();break;
+  case 'period':U[b.dataset.key]=b.dataset.k;render();break;
+  case 'img':{const v=S.visits.find(x=>x.id===id),f=v&&v.files[+b.dataset.i];if(f&&f.src)modal(`${mh(f.name)}<img src="${esc(f.src)}" alt="${esc(f.name)}" style="width:100%;border-radius:12px;display:block"><p class="note">${esc(pet(v.petId).name)} · ${fmt(v.date)} · ${esc(v.motivo)}</p>`);break}
+  case 'editcli':{const c=client(id);modal(`${mh('Editar cliente')}<form data-form="editcli" data-id="${id}"><div class="fg"><label class="full">Nombre y apellido<input name="name" value="${esc(c.name)}" required></label><label>Teléfono<input name="tel" value="${esc(c.tel)}" required inputmode="tel"></label><label>DNI<input name="dni" value="${esc(c.dni||'')}" inputmode="numeric"></label><label>Email<input name="email" type="email" value="${esc(c.email||'')}"></label><label>Barrio o localidad<input name="zona" value="${esc(c.zona||'')}"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'addpet':case 'editpet':{const p=a==='editpet'?pet(id):{name:'',sp:'Perro',breed:'',sex:'Macho',neut:false,birth:'',weight:''},cid=a==='addpet'?id:p.clientId;
+    modal(`${mh(a==='editpet'?'Editar datos de '+p.name:'Agregar mascota')}<form data-form="pet" data-id="${a==='editpet'?id:''}" data-client="${cid}"><div class="fg"><label>Nombre<input name="name" value="${esc(p.name)}" required></label><label>Especie<select name="sp">${['Perro','Gato','Conejo','Ave','Reptil','Hurón','Roedor'].map(s=>`<option${s===p.sp?' selected':''}>${s}</option>`).join('')}</select></label><label>Raza<input name="breed" value="${esc(p.breed)}" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option${p.sex==='Macho'?' selected':''}>Macho</option><option${p.sex==='Hembra'?' selected':''}>Hembra</option></select></label><label>Fecha de nacimiento<input type="date" name="birth" value="${esc(p.birth)}" required></label><label>Peso (${p.sp==='Ave'?'g':'kg'})<input name="weight" inputmode="decimal" value="${p.weight?(p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')):''}"></label><label class="check"><input type="checkbox" name="neut" ${p.neut?'checked':''}> Castrado/a</label>${a==='editpet'?`<label class="check"><input type="checkbox" name="dead" ${p.dead?'checked':''}> Fallecido/a (no recibe recordatorios)</label>`:''}</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'gnuevo':modal(`${mh('Nuevo ingreso a guardería')}<form data-form="guarderia"><div class="fg"><label class="full">Mascota<select name="pet">${petOpts()}</select></label><label>Retiran el día<input type="date" name="until" value="${D(2)}" required></label><label>Tarifa por noche<input type="number" name="rate" min="0" value="${(svc('Guardería (por noche)')||{price:22000}).price}" required></label><label class="full">Alimentación, medicación y cuidados<textarea name="notes" placeholder="Qué come y cuándo, medicación, miedos, a quién llamar…"></textarea></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar ingreso</button></div></form>`);break;
+  case 'gsalida':{const g=S.boarding.find(x=>x.id===id),n=Math.max(1,diff(TODAY,g.since));modal(`${mh('Salida de '+pet(g.petId).name)}<form data-form="gsalida" data-id="${id}"><p>${n} noche${n>1?'s':''} × ${money(g.rate)} = <b>${money(n*g.rate)}</b>. Se carga a la cuenta del dueño para cobrar en mostrador.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar salida</button></div></form>`);break}
+  case 'editprod':prodModal(id);break;
+  case 'editsvc':{const s=id?S.services.find(x=>x.id===id):{name:'',price:''};modal(`${mh(id?'Editar servicio':'Nuevo servicio')}<form data-form="svc" data-id="${id||''}"><div class="fg"><label class="full">Nombre<input name="name" value="${esc(s.name)}" required></label><label>Precio<input name="price" type="number" min="0" value="${s.price}" required></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'verventa':{const s=S.sales.find(x=>x.id===id);modal(`${mh(s.doc||'Venta sin comprobante')}<p>${fmt(s.date)} ${esc(s.time)} · ${esc(saleWho(s))} · ${esc(s.pay)}</p>${s.items.map(i=>`<div class="row"><span>${esc(i.name)}${i.qty>1?' ×'+i.qty:''}</span><b>${money(i.price*i.qty)}</b></div>`).join('')}<div class="total"><span>Total</span><b>${money(s.total)}</b></div><p class="note">En el sistema real acá se reenvía la factura por WhatsApp o email, o se hace una nota de crédito.</p><div class="mf"><button class="btn pri" data-act="close">Cerrar</button></div>`);break}
+  case 'editprov':{const p=id?prov(id):{name:'',cuit:'',tel:''};modal(`${mh(id?'Editar proveedor':'Nuevo proveedor')}<form data-form="prov" data-id="${id||''}"><div class="fg"><label class="full">Razón social<input name="name" value="${esc(p.name)}" required></label><label>CUIT<input name="cuit" value="${esc(p.cuit||'')}"></label><label>Teléfono<input name="tel" value="${esc(p.tel||'')}"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'pagoprov':{const d=provDebt(id);modal(`${mh('Pago a '+prov(id).name)}<form data-form="pagoprov" data-id="${id}"><div class="fg"><label>Monto<input name="amount" type="number" min="1" max="${d}" value="${d}" required></label><label>Medio<select name="pay">${PAYS.slice(0,5).map(p=>`<option${p==='Transferencia'?' selected':''}>${p}</option>`).join('')}</select></label></div><p class="note">Se aplica a las compras más viejas primero y queda como egreso en la caja.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar pago</button></div></form>`);break}
+  case 'cerrarcaja':{const c=cajaHoy(),efe=c.open.amount+sum(c.ms.filter(m=>m.pay==='Efectivo').map(m=>m.type==='in'?m.amount:-m.amount));modal(`${mh('Cerrar caja')}<form data-form="cerrarcaja" data-exp="${efe}"><p>Según el sistema tendría que haber <b>${money(efe)}</b> en efectivo (fondo inicial + cobros en efectivo − pagos en efectivo).</p><label>Efectivo contado<input name="counted" type="number" min="0" value="${efe}" required></label><p class="note">Si hay diferencia queda registrada con tu nombre y la hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar caja</button></div></form>`);break}
+  case 'selall':{const ids=reminders().filter(r=>!S.notified[r.id]).map(r=>r.id),any=ids.some(i=>U.sel[i]);U.sel={};if(!any)ids.forEach(i=>U.sel[i]=true);render();break}
+  case 'bulkmail':{const ids=reminders().filter(r=>U.sel[r.id]&&!S.notified[r.id]);if(!ids.length)break;const noMail=ids.filter(r=>!client(pet(r.petId).clientId).email).length;modal(`${mh(`Avisar a ${ids.length} dueños`)}<form data-form="bulkmail"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS (${ids.length} mensajes, te quedan ${S.smsCredit})</option><option value="Email">Email (${ids.length-noMail} con email cargado)</option></select></label><span></span><label class="full">Mensaje<textarea name="tpl" style="min-height:120px">Hola {dueño}, te escribimos de ${esc(P.clinic)}. A {mascota} le toca la {producto} el {fecha}. Respondé este mensaje o llamanos al ${esc(branch().tel||'')} para sacar turno.</textarea></label></div><p class="note">{dueño}, {mascota}, {producto} y {fecha} se completan solos. Por SMS, cada 160 caracteres cuentan como un mensaje.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);break}
+  case 'adduser':modal(`${mh('Agregar usuario')}<form data-form="user"><div class="fg"><label class="full">Nombre y apellido<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Rol<select name="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><p class="note">En el sistema real le llega un email para crear su contraseña.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'toguser':{const u=S.users.find(x=>x.id===id);u.active=!u.active;log(`${u.active?'Dio':'Quitó'} acceso a ${u.name}`);save();render();break}
+  case 'branchpick':closeMenu();modal(`${mh('Elegí la sucursal')}<div style="display:grid;gap:8px">${S.branches.map(b=>`<button class="petcard" data-act="setbranch" data-id="${b.id}" style="${b.id===BR()?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':''}"><b>${esc(b.name)}</b><span class="small">${esc(b.addr||'')} · ${S.appts.filter(a=>(a.br||'b1')===b.id&&a.date===TODAY).length} turnos hoy</span></button>`).join('')}</div>${U.role==='admin'?'<div class="mf"><button class="btn" data-act="cfgvet">Administrar sucursales</button></div>':''}`);break;
+  case 'setbranch':P.branchId=id;saveP();U.agDate=TODAY;closeModal();render();toast('Estás en '+branch().name);break;
+  case 'editbranch':{const b=id?S.branches.find(x=>x.id===id):{name:'',addr:'',tel:''};modal(`${mh(id?'Editar sucursal':'Nueva sucursal')}<form data-form="branch" data-id="${id||''}"><div class="fg"><label class="full">Nombre<input name="name" value="${esc(b.name)}" required placeholder="Sucursal Sur"></label><label>Dirección<input name="addr" value="${esc(b.addr)}"></label><label>Teléfono<input name="tel" value="${esc(b.tel)}"></label></div>${id?'':'<p class="note">Se crea con una agenda "Consultorio 1"; después le agregás las que necesites.</p>'}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'addcol':modal(`${mh('Nueva agenda en '+(S.branches.find(b=>b.id===id)||{}).name)}<form data-form="col" data-id="${id}"><label>Nombre<input name="name" required placeholder="Dr. Pérez, Consultorio 2, Quirófano…"></label><label class="check" style="margin-top:10px"><input type="checkbox" name="online" checked> Acepta turnos desde la app</label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'smsbuy':S.smsCredit+=500;log('Cargó 500 SMS');save();render();toast(`Ahora tenés ${S.smsCredit} SMS`);break;
+  case 'appview':{const p=pet(id);U.appC=p.clientId;U.appPet=id;U.appTab='inicio';U.appMsg='';go('app');break}
+  case 'apppet':U.appPet=id;U.appMsg='';render();break;
+  case 'apptab':U.appTab=b.dataset.k;U.appMsg='';render();{const pb=$('.pbody');if(pb)pb.scrollTop=0}break;
+  case 'nutri':{const p=pet(U.petId),n=p.nutri||{food:'',grams:'',meals:2,notes:''};modal(`${mh('Plan de alimentación · '+p.name)}<form data-form="nutri"><div class="fg"><label class="full">Alimento<input name="food" list="foods" value="${esc(n.food)}" required><datalist id="foods">${S.products.filter(x=>x.cat==='Alimentos').map(x=>`<option>${esc(x.name)}</option>`).join('')}</datalist></label><label>Ración diaria (g)<input name="grams" type="number" min="1" value="${n.grams}" required></label><label>Comidas por día<input name="meals" type="number" min="1" max="8" value="${n.meals}" required></label><label class="full">Indicaciones<textarea name="notes" placeholder="Premios, restricciones, controles de peso…">${esc(n.notes)}</textarea></label></div><p class="note">El dueño lo ve en la app, en la pestaña Nutrición.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar plan</button></div></form>`);break}
+  case 'msg':{const c=client(id);modal(`${mh('Mensaje a '+c.name)}<form data-form="msg" data-id="${id}"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS al ${esc(c.tel)}</option>${c.email?`<option value="Email">Email a ${esc(c.email)}</option>`:''}</select></label><span></span><label class="full">Mensaje<textarea name="text" style="min-height:110px" required>Hola ${esc(c.name.split(' ')[0])}, te escribimos de ${esc(P.clinic)}. </textarea></label></div><p class="note"><span id="msgcount"></span> · Te quedan ${S.smsCredit} SMS. Para WhatsApp usá el botón de WhatsApp.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);updMsgCount();break}
+  case 'repview':U.rep=id;render();window.scrollTo(0,0);break;
+  case 'repclose':U.rep='';render();break;
+  case 'repdl':{if(b.dataset.per)U.rPer=b.dataset.per;const r=buildReport(id);saveFile(`${id}-${TODAY}.csv`,toCSV(r),[r.cols,...r.rows].map(x=>x.join('\t')).join('\n'));log(`Descargó el reporte ${repTitle(id)}`);break}
+  case 'repprint':{const r=buildReport(id);saveFile(`${id}-${TODAY}.html`,toHTML(id,r));break}
+  case 'onlinemodal':{const onl=B(S.appts).filter(a=>a.online&&a.status==='pedido'&&a.date>=TODAY).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));modal(`${mh('Turnos pedidos desde la app')}${onl.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${fmtS(a.date)} ${a.start} · ${esc(colName(a.col))} · ${esc(c.name)}</div></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm pri" data-act="st" data-id="${a.id}" data-s="confirmado">Confirmar</button><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te confirmamos el turno de ${p.name} para el ${fmtS(a.date)} a las ${a.start} en ${P.clinic}.`)}" target="_blank" rel="noopener">Avisar</a></span></div>`}).join('')||'<p class="small">No hay pedidos pendientes.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`);break}
+  case 'cat':U.cat=b.dataset.c;render();break;
+  case 'compra':compraModal(id);break;
+  case 'egreso':modal(`${mh('Registrar egreso')}<form data-form="egreso"><div class="fg"><label class="full">Concepto<input name="concept" required placeholder="Ej.: pago a proveedor, limpieza"></label><label>Monto<input name="amount" type="number" min="1" required></label><label>Medio<select name="pay">${PAYS.slice(0,5).map(p=>`<option>${p}</option>`).join('')}</select></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break;
+  case 'avisado':{const r=reminders().find(x=>x.id===id);S.notified[id]={date:TODAY,ch:'WhatsApp'};if(r)log(`Avisó a ${client(pet(r.petId).clientId).name} por la ${prod(r.prod).name.toLowerCase()} de ${pet(r.petId).name}`);save();render();toast('Marcado como avisado');break}
+  case 'ap':{const k=b.dataset.k;P[k]=b.dataset.v;saveP();render();break}
+  case 'tmove':{const i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=P.tiles.length)break;const t=P.tiles[i];P.tiles[i]=P.tiles[j];P.tiles[j]=t;saveP();render();const nb=document.querySelector(`[data-act=tmove][data-i="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-act=tmove][data-i="${j}"]`);if(nb)nb.focus();break}
+  case 'apreset':{const keep={product:P.product,clinic:P.clinic,branchId:P.branchId};P=Object.assign(DEFAULT_P(),keep);saveP();render();toast('Apariencia restablecida');break}
+  case 'reset':closeMenu();modal(`${mh('Reiniciar datos de ejemplo')}<p>Elegí cómo arrancar. Se borra todo lo que cargaste en este navegador; tu apariencia se mantiene.</p><div style="display:grid;gap:8px;margin-top:10px"><button class="petcard" data-act="doreset"><b>Con datos de ejemplo</b><span class="small">Clientes, turnos, internados y 90 días de ventas inventados, para recorrer todo.</span></button><button class="petcard" data-act="doempty"><b>Vacío, para cargar mis datos</b><span class="small">Sin clientes ni movimientos. Quedan productos, servicios, proveedores y agendas de ejemplo para editar.</span></button></div><div class="mf"><button class="btn" data-act="close">Cancelar</button></div>`);break;
+  case 'doempty':{S=seed();for(const k of ['clients','pets','visits','apps','appts','queue','hosp','boarding','charges','cash','sales','purchases','messages','log'])S[k]=[];S.hist={b1:{},b2:{}};S.notified={};S.cajaOpen={};S.ticket={b1:0,b2:0};S.branches=S.branches.slice(0,1);S.cols=S.cols.filter(c=>(c.br||'b1')==='b1');S.settings.onlineCols=S.settings.onlineCols.filter(id=>S.cols.some(c=>c.id===id));P.branchId='';saveP();U.cart=[];U.saleClient='';U.appC='';U.petId=null;U.clientId=null;save();closeModal();go('inicio');toast('Listo: sistema vacío para cargar tus datos');break}
+  case 'doreset':S=seed();U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
+  }
+});
+function vencModal(){const ven=vencidos();modal(`${mh(`Turnos vencidos (${ven.length})`)}<p class="small">Tenían turno y no vinieron. Reprogramá o avisale al dueño.</p>${ven.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${fmtS(a.date)} ${a.start} · ${esc(c.name)} · ${esc(c.tel)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: ${p.name} tenía turno el ${fmtS(a.date)} para ${a.type.toLowerCase()}. ¿Te damos uno nuevo?`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm pri" data-act="reprog" data-id="${a.id}">Reprogramar</button></div></div>`}).join('')||'<p class="small">No hay turnos vencidos.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
+function abrirCaja(){modal(`${mh('Abrir caja chica')}<form data-form="abrircaja"><label>Fondo inicial en efectivo<input name="amount" type="number" min="0" value="20000" required></label><p class="note">Queda registrado quién la abrió y a qué hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Abrir caja</button></div></form>`)}
+
+document.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const f=e.target,fd=Object.fromEntries(new FormData(f)),who=USERS[U.role];
+  const num=s=>parseFloat(String(s||'').replace(',','.'));
+  switch(f.dataset.form){
+  case 'consulta':{
+    const p=pet(U.petId),c=client(p.clientId);let w=num(fd.peso);if(!isNaN(w)){if(p.sp==='Ave')w=w/1000;p.weight=w}
+    const files=await Promise.all([...(f.querySelector('[name=files]').files||[])].map(toThumb));
+    S.visits.push({br:BR(),id:uid(),petId:p.id,date:TODAY,prof:fd.prof,motivo:fd.motivo,anam:fd.anam,exam:fd.exam,dx:fd.dx,tx:fd.tx,files,peso:isNaN(w)?null:w,temp:isNaN(num(fd.temp))?null:num(fd.temp),fc:fd.fc||null});
+    const applied=[];
+    for(const k of [fd.ap1,fd.ap2])if(k){const pr=prod(k);S.apps.push({br:BR(),id:uid(),petId:p.id,prod:k,date:TODAY,lote:pr.lote,next:addDays(TODAY,pr.every)});pr.stock=Math.max(0,pr.stock-1);applied.push(pr)}
+    if(fd.cargo){const s=svc(fd.motivo==='Urgencia'?'Consulta de urgencia':'Consulta');S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${s.name} · ${p.name}`,amount:s.price,paid:false});for(const pr of applied)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${pr.name} · ${p.name}`,amount:pr.price,paid:false})}
+    if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido';U.fromAppt=null}
+    if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido';U.fromQueue=null}
+    log(`Cargó una consulta de ${p.name} (${fd.motivo})`);save();closeModal();render();toast(applied.length?`Consulta guardada. Próxima dosis: ${fmt(addDays(TODAY,applied[0].every))}`:'Consulta guardada');break}
+  case 'turno':{S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur,status:'confirmado'});
+    if(U.reprog){const old=S.appts.find(x=>x.id===U.reprog);if(old)old.status='reprogramado';U.reprog=null;U.reprogType=''}
+    log(`Dio turno a ${pet(fd.pet).name} el ${fmtS(fd.date)} ${fd.start}`);
+    save();closeModal();if(U.view==='agenda')U.agDate=fd.date;render();toast(`Turno dado: ${pet(fd.pet).name}, ${fmtS(fd.date)} ${fd.start}`);break}
+  case 'sala':{log(`Agregó a ${pet(fd.pet).name} a la sala de espera`);S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:fd.pet,reason:fd.reason,col:fd.col,arrived:nowT(),status:'espera',apptId:''});save();closeModal();render();toast(`Número ${S.ticket[BR()]}: ${pet(fd.pet).name} en sala`);break}
+  case 'abrircaja':S.cajaOpen[BR()]={date:TODAY,amount:+fd.amount||0,time:nowT(),who};log(`Abrió la caja con ${money(+fd.amount||0)}`);save();closeModal();render();toast('Caja abierta');break;
+  case 'nuevo':{const cid=uid(),pid=uid();let w=num(fd.weight);if(fd.sp==='Ave'&&!isNaN(w))w=w/1000;
+    S.clients.push({id:cid,name:fd.name.trim(),tel:fd.tel.trim(),dni:fd.dni,email:fd.email,zona:''});
+    S.pets.push({id:pid,clientId:cid,name:fd.pname.trim(),sp:fd.sp,breed:fd.breed||'Mestizo',sex:fd.sex,neut:false,birth:fd.birth,weight:isNaN(w)?0:w,alerts:[]});
+    log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);toast('Paciente creado');break}
+  case 'alerta':pet(U.petId).alerts.push(fd.text.trim());save();closeModal();render();break;
+  case 'nota':{const h=S.hosp.find(x=>x.id===f.dataset.id);h.notes.push({date:TODAY,time:nowT(),who,text:fd.text.trim()});log(`Cargó evolución de ${pet(h.petId).name}`);save();render();toast('Evolución guardada');break}
+  case 'indic':{const h=S.hosp.find(x=>x.id===f.dataset.id),fr=+fd.freq,fi=+fd.first;h.plan.push({id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()});save();closeModal();render();break}
+  case 'internar':{const fr=+fd.freq,fi=+fd.first,plan=fd.drug?[{id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()}]:[];
+    if(S.hosp.some(h=>h.active&&h.petId===fd.pet)){toast('Ese paciente ya está internado');break}
+    S.hosp.push({br:BR(),id:uid(),petId:fd.pet,cage:+f.dataset.cage,since:TODAY,at:nowT(),reason:fd.reason,vet:fd.vet,active:true,plan,given:{},notes:[{date:TODAY,time:nowT(),who,text:'Ingreso: '+fd.reason}]});log(`Internó a ${pet(fd.pet).name} en la jaula ${f.dataset.cage}`);save();closeModal();render();toast('Paciente internado');break}
+  case 'alta':{const h=S.hosp.find(x=>x.id===f.dataset.id),p=pet(h.petId),days=diff(TODAY,h.since)+1,price=svc('Día de internación').price;
+    h.active=false;h.notes.push({date:TODAY,time:nowT(),who,text:'Alta. '+(fd.ind||'')});
+    S.charges.push({id:uid(),clientId:p.clientId,petId:p.id,date:TODAY,concept:`Internación ${days} día${days>1?'s':''} · ${p.name}`,amount:days*price,paid:false});
+    S.visits.push({br:BR(),id:uid(),petId:p.id,date:TODAY,prof:h.vet,motivo:'Alta de internación',anam:'',exam:'',dx:h.reason,tx:fd.ind||'',files:[]});
+    log(`Dio el alta a ${p.name}`);save();closeModal();render();toast(`Alta de ${p.name}. Cargo de ${money(days*price)} a la cuenta`);break}
+  case 'compra':{const items=[0,1,2,3].map(i=>({prodId:fd['p'+i],qty:+fd['q'+i]||0,cost:+fd['c'+i]||0})).filter(x=>x.prodId&&x.qty>0);
+    if(!items.length){toast('Agregá al menos un producto con cantidad');break}
+    for(const it of items){const p=prod(it.prodId);it.name=p.name;if(!it.cost)it.cost=p.cost;p.stock+=it.qty;p.cost=it.cost}
+    const total=sum(items.map(x=>x.qty*x.cost)),pv=prov(fd.prov);
+    S.purchases.push({id:uid(),date:TODAY,provId:fd.prov,items,total,paidAmount:fd.pagada?total:0,doc:fd.doc||''});
+    if(fd.pagada)S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:total,pay:fd.pay,concept:`Compra a ${pv.name}`});
+    log(`Registró una compra a ${pv.name} por ${money(total)}${fd.pagada?'':' (a pagar)'}`);save();closeModal();render();toast(`Compra registrada: ${items.length} producto${items.length>1?'s':''} sumados al stock`);break}
+  case 'editcli':{const c=client(f.dataset.id);Object.assign(c,{name:fd.name.trim(),tel:fd.tel.trim(),dni:fd.dni,email:fd.email,zona:fd.zona.trim()});log(`Editó los datos de ${c.name}`);save();closeModal();render();toast('Datos guardados');break}
+  case 'pet':{const editing=f.dataset.id,sp=fd.sp;let w=num(fd.weight);if(sp==='Ave'&&!isNaN(w))w=w/1000;
+    const data={name:fd.name.trim(),sp,breed:fd.breed||'Mestizo',sex:fd.sex,neut:!!fd.neut,birth:fd.birth};if(!isNaN(w))data.weight=w;
+    if(editing){const p=pet(editing);Object.assign(p,data,{dead:!!fd.dead});log(`Editó los datos de ${p.name}`);save();closeModal();render();toast('Datos guardados')}
+    else{const id=uid();S.pets.push(Object.assign({id,clientId:f.dataset.client,weight:0,alerts:[]},data));log(`Agregó a ${data.name} a ${client(f.dataset.client).name}`);save();openFicha(id);toast('Mascota agregada')}
+    break}
+  case 'guarderia':{if(S.boarding.some(g=>g.active&&g.petId===fd.pet)){toast('Esa mascota ya está en guardería');break}S.boarding.push({br:BR(),id:uid(),petId:fd.pet,since:TODAY,until:fd.until,rate:+fd.rate||0,notes:fd.notes,active:true});log(`Ingresó a ${pet(fd.pet).name} a guardería`);save();closeModal();render();toast('Ingreso registrado');break}
+  case 'gsalida':{const g=S.boarding.find(x=>x.id===f.dataset.id),p=pet(g.petId),n=Math.max(1,diff(TODAY,g.since));g.active=false;S.charges.push({id:uid(),clientId:p.clientId,petId:p.id,date:TODAY,concept:`Guardería ${n} noche${n>1?'s':''} · ${p.name}`,amount:n*g.rate,paid:false});log(`Registró la salida de ${p.name} de guardería`);save();closeModal();render();toast(`Cargo de ${money(n*g.rate)} a la cuenta de ${client(p.clientId).name}`);break}
+  case 'prod':{const id=f.dataset.id,data={name:fd.name.trim(),cat:fd.cat.trim(),code:fd.code,cost:+fd.cost||0,price:+fd.price||0,min:+fd.min||0,lote:fd.lote,venc:fd.venc,kind:fd.kind,every:fd.kind?(+fd.every||(fd.kind==='vacuna'?365:90)):0};
+    if(id){Object.assign(prod(id),data);log(`Editó el producto ${data.name}`)}else{S.products.push(Object.assign({id:uid(),stock:+fd.stock||0},data));log(`Creó el producto ${data.name}`)}save();closeModal();render();toast('Producto guardado');break}
+  case 'svc':{const id=f.dataset.id;if(id){Object.assign(S.services.find(x=>x.id===id),{name:fd.name.trim(),price:+fd.price||0})}else S.services.push({id:uid(),name:fd.name.trim(),price:+fd.price||0});log(`Guardó el servicio ${fd.name.trim()}`);save();closeModal();render();toast('Servicio guardado');break}
+  case 'prov':{const id=f.dataset.id,data={name:fd.name.trim(),cuit:fd.cuit,tel:fd.tel};if(id)Object.assign(prov(id),data);else S.providers.push(Object.assign({id:uid()},data));log(`Guardó el proveedor ${data.name}`);save();closeModal();render();toast('Proveedor guardado');break}
+  case 'pagoprov':{const id=f.dataset.id;let amt=Math.min(+fd.amount||0,provDebt(id)),left=amt;for(const pu of S.purchases.filter(x=>x.provId===id&&x.total>x.paidAmount).sort((a,b)=>a.date.localeCompare(b.date))){const k=Math.min(left,pu.total-pu.paidAmount);pu.paidAmount+=k;left-=k;if(left<=0)break}
+    S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:amt,pay:fd.pay,concept:`Pago a ${prov(id).name}`});log(`Pagó ${money(amt)} a ${prov(id).name}`);save();closeModal();render();toast('Pago registrado');break}
+  case 'cerrarcaja':{const exp=+f.dataset.exp,cnt=+fd.counted||0;S.cajaOpen[BR()].closed={time:nowT(),counted:cnt,diff:cnt-exp,who};log(`Cerró la caja: contó ${money(cnt)}, diferencia ${money(cnt-exp)}`);save();closeModal();render();toast(cnt===exp?'Caja cerrada sin diferencias':`Caja cerrada con diferencia de ${money(cnt-exp)}`);break}
+  case 'bulkmail':{const rs=reminders().filter(r=>U.sel[r.id]&&!S.notified[r.id]);let n=0,skip=0;
+    for(const r of rs){const p=pet(r.petId),c=client(p.clientId),text=fd.tpl.replace(/\{dueño\}/g,c.name.split(' ')[0]).replace(/\{mascota\}/g,p.name).replace(/\{producto\}/g,prod(r.prod).name.toLowerCase()).replace(/\{fecha\}/g,fmt(r.next));
+      if(fd.ch==='Email'&&!c.email){skip++;continue}
+      if(fd.ch==='SMS'){const parts=Math.max(1,Math.ceil(text.length/160));if(S.smsCredit<parts){skip++;continue}S.smsCredit-=parts}
+      S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:USERS[U.role]});S.notified[r.id]={date:TODAY,ch:fd.ch};n++}
+    U.sel={};log(`Mandó ${n} recordatorios por ${fd.ch}`);save();closeModal();render();toast(`${n} ${fd.ch==='SMS'?'SMS':'emails'} enviados (simulado)${skip?` · ${skip} sin ${fd.ch==='SMS'?'crédito':'email'}`:''}`);break}
+  case 'user':S.users.push({id:uid(),name:fd.name.trim(),email:fd.email.trim(),role:fd.role,active:true});log(`Agregó a ${fd.name.trim()} como ${ROLES[fd.role]}`);save();closeModal();render();toast('Usuario agregado');break;
+  case 'branch':{const id=f.dataset.id,data={name:fd.name.trim(),addr:fd.addr.trim(),tel:fd.tel.trim()};if(id)Object.assign(S.branches.find(b=>b.id===id),data);else{const nid=uid();S.branches.push(Object.assign({id:nid},data));const cid=uid();S.cols.push({id:cid,name:'Consultorio 1',br:nid});S.settings.onlineCols.push(cid);S.ticket[nid]=0}log(`Guardó la sucursal ${data.name}`);save();closeModal();render();toast('Sucursal guardada');break}
+  case 'col':{const cid=uid();S.cols.push({id:cid,name:fd.name.trim(),br:f.dataset.id});if(fd.online)S.settings.onlineCols.push(cid);log(`Agregó la agenda ${fd.name.trim()}`);save();closeModal();render();toast('Agenda agregada');break}
+  case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:USERS[U.role],date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
+  case 'msg':{const c=client(f.dataset.id),text=fd.text.trim(),parts=Math.max(1,Math.ceil(text.length/160));
+    if(fd.ch==='SMS'){if(S.smsCredit<parts){toast('No te alcanzan los SMS: cargá más en Configuración');break}S.smsCredit-=parts}
+    S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:USERS[U.role]});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(`${fd.ch} enviado (simulado)`);break}
+  case 'apptonline':{const p=pet(U.appPet),br=U.appBr,date=U.appDate,start=fd.start;if(!start)break;
+    const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!S.appts.some(a=>a.col===c.id&&a.date===date&&a.start===start&&!['reprogramado','ausente'].includes(a.status)));if(!col){toast('Ese horario se acaba de ocupar');render();break}
+    S.appts.push({id:uid(),br,date,start,col:col.id,petId:p.id,type:fd.type+(fd.note?' · '+fd.note.trim():''),dur:30,status:'pedido',online:true});
+    log(`Pedido de turno desde la app: ${p.name} (${client(p.clientId).name}), ${fmtS(date)} ${start}`);U.appMsg=`¡Listo! Pediste turno para ${p.name} el ${fmtS(date)} a las ${start}. Te van a confirmar por WhatsApp.`;save();render();toast('Turno pedido desde la app');break}
+  case 'egreso':S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:+fd.amount,pay:fd.pay,concept:fd.concept});log(`Registró un egreso de ${money(+fd.amount)}: ${fd.concept}`);save();closeModal();render();toast('Egreso registrado');break;
+  case 'clinica':P.clinic=fd.clinic.trim()||P.clinic;P.product=fd.product.trim()||P.product;saveP();log('Actualizó los datos de la veterinaria');save();render();toast('Datos guardados');break;
+  }
+});
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){U.q=t.value;$('#plist').innerHTML=U.cliTab==='mascotas'?listPets():listClients()}
+  if(t.id==='gq')showSearch(t.value);
+  if(t.id==='vq'){U.vq=t.value;$('#vlist').innerHTML=ventasList()}
+  if(t.id==='ps'){U.ps=t.value;$('#catalog').innerHTML=catalog()}
+  if(t.name==='exam')t.dataset.dirty='1';
+  if(t.name==='text'&&t.form&&t.form.dataset.form==='msg')updMsgCount();
+  if(t.id==='apcolor'){P.accent=t.value;applyP()}
+  if(t.dataset.tcolor){const tl=P.tiles.find(x=>x.id===t.dataset.tcolor);tl.color=t.value;document.querySelectorAll(`.tile[data-id="${tl.id}"]`).forEach(el=>{el.style.setProperty('--tc',t.value);el.style.setProperty('--ti',inkFor(t.value))})}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='sc'){U.saleClient=t.value;render()}
+  if(t.id==='pay')U.pay=t.value;
+  if(t.id==='doc')U.doc=t.value;
+  if(t.id==='role'){U.role=t.value;if(!allowed(U.view))go('inicio');else render();toast('Entrás como '+USERS[U.role])}
+  if(t.name==='motivo'){const ex=t.form.querySelector('[name=exam]');if(!ex.dataset.dirty)ex.value=TPL[t.value]||''}
+  if(t.id==='apcolor'){P.accent=t.value;saveP();render()}
+  if(t.dataset.tcolor){saveP();render()}
+  if(t.dataset.rem){if(t.checked)U.sel[t.dataset.rem]=true;else delete U.sel[t.dataset.rem];render()}
+  if(t.id==='logwho'){U.logWho=t.value;render()}
+  if(t.id==='appc'){U.appC=t.value;U.appPet='';U.appMsg='';render()}
+  if(t.id==='appbr'){U.appBr=t.value;render()}
+  if(t.id==='appdate'){U.appDate=t.value||D(1);render()}
+  if(t.id==='onlineok'){S.settings.online=t.checked;log(`${t.checked?'Habilitó':'Deshabilitó'} los turnos desde la app`);save();render()}
+  if(t.dataset.ocol){const o=S.settings.onlineCols,i=o.indexOf(t.dataset.ocol);if(t.checked&&i<0)o.push(t.dataset.ocol);if(!t.checked&&i>=0)o.splice(i,1);save();render()}
+  if(t.dataset.tile){const tl=P.tiles.find(x=>x.id===t.dataset.tile);tl.on=t.checked;saveP();render()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();closeMenu();hideSearch()}
+  if(e.key==='Enter'&&e.target.id==='gq'){U.q=e.target.value;U.cliTab='mascotas';e.target.value='';hideSearch();go('pacientes')}
+  if(e.key==='ArrowDown'&&e.target.id==='gq'){const f=$('#srch .sres');if(f){e.preventDefault();f.focus()}}
+});
+window.addEventListener('hashchange',route);
+setInterval(()=>{if(U.view==='inicio'&&!$('#ov').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest('main')))render()},60000);
+route();
+}
+</script>
+</body>
+</html>
