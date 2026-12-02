@@ -320,6 +320,75 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .fg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:600px){.fg4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.toast,.drawer,.tile,.mi .car{transition:none}.tile:hover{transform:none}}
+
+.ficw{container-type:inline-size}
+.fic{display:grid;grid-template-columns:300px minmax(0,1fr) 196px;gap:18px;align-items:start}
+@container (max-width:1150px){.fic{grid-template-columns:290px minmax(0,1fr)}.tcol{display:none}}
+@container (max-width:800px){.fic{grid-template-columns:minmax(0,1fr)}.fic>.pcol{display:contents}.pcard{order:0}.hcol{order:1}.pcol>.panel:not(.pcard){order:2}}
+.pcol,.hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pcol .panel h2{margin-bottom:8px}
+.pcard{text-align:center;padding-top:22px}
+.pcard h1{font-size:32px;margin:10px 0 4px;line-height:1.05;overflow-wrap:anywhere}
+.pmeta{color:var(--muted);font-size:15px}
+.pdl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0;text-align:left}
+.pdl div{background:var(--soft);border-radius:10px;padding:7px 10px}
+.pdl dt{font-size:12px;color:var(--muted)}.pdl dd{margin:0;font-weight:600;font-size:14.5px}
+.palerts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.palerts .alert{margin:0;display:inline-flex;gap:4px;align-items:center}
+.ibs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.ib{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:600 12px/1.15 Inter,sans-serif;cursor:pointer;text-align:center}
+.ib:hover{border-color:var(--accent);color:var(--accent)}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.btn .ic{margin-right:2px}
+.lnk{background:none;border:0;padding:0;font:600 16px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.ph h2{margin:0!important}
+.prow2{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.pname{display:grid;gap:1px;background:none;border:0;padding:0;text-align:left;font:600 15px Inter,sans-serif;color:var(--ink);cursor:pointer;min-width:0}
+.pname:disabled{cursor:default}.prow2.done .pname{font-weight:500;color:var(--muted)}
+.tag.chron{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);margin:0 0 0 4px;font-size:11px}
+.tag.sm{font-size:11px;padding:1px 7px;margin:0}
+.resd summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 0 2px;font-weight:600}
+.padd{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.padd input[name=name]{flex:1;min-width:140px}
+.hchead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.hchead h2{margin:0}
+.hcbtns{display:flex;gap:8px;flex-wrap:wrap}
+.hcbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
+.chip .cnt{opacity:.6;font-weight:500;margin-left:2px}
+.chip.sm{min-height:0;padding:4px 10px;font-size:13px}
+.composer{border:2px solid var(--accent);border-radius:16px;padding:14px;margin:0 0 14px;background:var(--panel);box-shadow:0 6px 24px color-mix(in srgb,var(--accent) 12%,transparent)}
+.composer.est{border-color:#0B7285;box-shadow:0 6px 24px rgba(11,114,133,.12)}
+.cmph{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.cmph>b{font:700 17px 'Space Grotesk',sans-serif;display:inline-flex;gap:6px;align-items:center}
+.cmpmeta{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cmpmot{margin-bottom:8px}
+.composer textarea{min-height:140px;width:100%}
+.cmptpl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.cmpopt{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 4px}
+.cmpopt details{min-width:0}.cmpopt details[open]{flex-basis:100%;padding:4px 0 6px}
+.cmpopt summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none;padding:4px 0}
+.cmpopt summary::-webkit-details-marker{display:none}
+.cmpopt summary::before{content:'+ '}.cmpopt details[open] summary::before{content:'− '}
+.fdrop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer;position:relative;text-align:left}
+.fdrop:hover{border-color:var(--accent)}.fdrop>span{display:grid;gap:2px;min-width:0}.fdrop .fsel{overflow-wrap:anywhere}
+.fdrop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.composer .check{margin-top:8px}
+.evo{scroll-margin-top:90px;border-radius:10px;transition:box-shadow .3s}
+.evo.flash{box-shadow:0 0 0 3px var(--accent)}
+.evo.est>summary{box-shadow:inset 3px 0 0 #0B7285}
+.kind{display:inline-flex;gap:3px;align-items:center;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#0B7285}
+[data-theme=dark] .kind{color:#3BC9DB}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .kind{color:#3BC9DB}}
+.fico{color:var(--muted);display:inline-flex}
+.fview{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
+.fbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:var(--soft)}
+.fname{display:inline-flex;gap:6px;align-items:center;font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.fbtns{display:flex;gap:6px;flex-wrap:wrap}
+.pdfbox iframe{width:100%;height:620px;border:0;display:block;background:#fff}
+.tcol{position:sticky;top:84px}
+.tl{max-height:calc(100vh - 110px);overflow:auto;padding:16px 12px}.tl h2{font-size:16px;margin:0 4px 6px}
+.tly{font:700 12px Inter,sans-serif;color:var(--muted);margin:12px 4px 4px;letter-spacing:.04em}
+.tli{display:grid;grid-template-columns:10px 46px minmax(0,1fr);gap:6px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:6px 4px;border-radius:8px;color:var(--ink);font:13px Inter,sans-serif;cursor:pointer}
+.tli:hover{background:var(--soft)}
+.tli i{width:8px;height:8px;border-radius:50%;background:var(--accent)}.tli.est i{background:#0B7285;border-radius:2px}
+.tld{color:var(--muted);font-size:12px;white-space:nowrap}
+.tlt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:640px){.evob{padding-left:4px}.pdfbox iframe{height:420px}}
 </style>
 </head>
 <body>
@@ -471,6 +540,10 @@ function seed(){
     a2('a7',TODAY,'16:00','sosa','p5','Corte de uñas y pico',30,'pedido'),
     a2('a8',TODAY,'17:30','rios','p9','Control',30,'confirmado'),
     a2('a9',TODAY,'18:00','rios','p10','Prequirúrgico rodilla',30,'pedido'),
+    a2('e1',TODAY,'09:00','lab','p7','Extracción de sangre: perfil renal',30,'atendido'),
+    a2('e2',TODAY,'11:30','img','p10','Radiografía de rodilla',30,'confirmado'),
+    a2('e3',TODAY,'15:00','img','p8','Ecografía abdominal',30,'confirmado'),
+    a2('e4',D(1),'10:30','img','p1','Ecocardiograma de control',30,'confirmado'),
     a2('a10',D(1),'09:30','rios','p8','Vacunación',30,'confirmado'),
     a2('a11',D(1),'15:00','pelu','p1','Baño y corte',60,'pedido'),
     a2('a12',D(2),'10:00','sosa','p3','Control post internación',30,'pedido'),
@@ -510,16 +583,18 @@ function seed(){
   episodes.push(tE1,tE2);
   visits.push(
     {id:uid(),br:'b1',petId:'p1',episodeId:tE1.id,date:D(-210),time:'18:40',prof:'Dr. Martín Sosa',motivo:'Urgencia',anam:'Cuatro vómitos desde la mañana, decaído, no quiere comer. Comió restos de un asado ayer.',exam:'Deshidratación leve (5%). Dolor a la palpación abdominal craneal. T° 39,1 °C. Mucosas rosadas.',dx:'Gastritis aguda por transgresión alimentaria.',tx:'Fluidoterapia subcutánea, antiemético y protector gástrico. Dieta blanda 5 días. Se piden análisis y ecografía.',peso:4.1,temp:39.1,fc:132,files:[],procs:['Estudio: Hemograma y bioquímica','Estudio: Ecografía abdominal']},
-    {id:uid(),br:'b1',petId:'p1',episodeId:tE1.id,date:D(-209),time:'11:15',prof:'Dr. Martín Sosa',motivo:'Evolución',note:'Sin vómitos desde anoche. Toleró dieta blanda en pocas cantidades. Ecografía compatible con gastritis, sin cuerpo extraño. Continúa tratamiento.',files:['eco-abdominal-informe.pdf']},
+    {id:uid(),br:'b1',petId:'p1',episodeId:tE1.id,date:D(-209),time:'11:15',prof:'Dr. Martín Sosa',motivo:'Evolución',note:'Sin vómitos desde anoche. Toleró dieta blanda en pocas cantidades. Ecografía compatible con gastritis, sin cuerpo extraño. Continúa tratamiento.',files:[]},
     {id:uid(),br:'b1',petId:'p1',episodeId:tE1.id,date:D(-203),time:'10:30',prof:'Dr. Martín Sosa',motivo:'Cierre',note:'Recuperado. Come bien, heces normales. Vuelve de a poco al alimento habitual. Alta.',files:[],peso:4.2},
     {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,date:D(-120),time:'09:20',prof:'Dra. Paula Ríos',motivo:'Control',anam:'Control de rutina. La dueña nota que se cansa un poco antes en los paseos largos. Sin tos.',exam:'Soplo sistólico grado II/VI en foco mitral. Pulso femoral normal. FC 118 lpm, FR 24 rpm.',dx:'Soplo mitral a estudiar.',tx:'Radiografía de tórax y ecocardiograma.',peso:4.3,fc:118,fr:24,files:[]},
-    {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,date:D(-115),time:'16:00',prof:'Dra. Paula Ríos',motivo:'Evolución',note:'Radiografía de tórax: silueta cardíaca levemente aumentada (VHS 10,8). Campos pulmonares sin infiltrados.',files:['rx-torax-LL.jpg','rx-torax-VD.jpg']},
-    {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,date:D(-112),time:'12:10',prof:'Dra. Paula Ríos',motivo:'Evolución',note:'Ecocardiograma: enfermedad valvular mitral degenerativa estadio B1 (sin agrandamiento significativo de cavidades). Por ahora no requiere tratamiento. Control clínico y ecocardiográfico en 6 meses.',files:['ecocardiograma-informe.pdf']}
+    {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,kind:'estudio',date:D(-115),time:'16:00',prof:'Dra. Paula Ríos',motivo:'Radiografía de tórax',note:'Incidencias laterolateral derecha y ventrodorsal.\nSilueta cardíaca levemente aumentada (VHS 10,8). Campos pulmonares sin infiltrados. Tráquea en posición normal.',files:[]},
+    {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,kind:'estudio',date:D(-112),time:'12:10',prof:'Dra. Paula Ríos',motivo:'Ecocardiograma',note:'Enfermedad valvular mitral degenerativa, estadio B1 (ACVIM). Insuficiencia mitral leve, sin agrandamiento significativo de cavidades (LA/Ao 1,4).\nPor ahora no requiere tratamiento. Control clínico y ecocardiográfico en 6 meses.',files:[{name:'ecocardiograma-informe.pdf',type:'application/pdf',fid:'demo:eco'}]},
+    {id:uid(),br:'b1',petId:'p1',episodeId:tE2.id,date:D(-111),time:'18:30',prof:'Dra. Paula Ríos',motivo:'Evolución',note:'Se explican a la dueña los resultados de la radiografía y el ecocardiograma. Sin medicación por ahora. Control en 6 meses o antes si tose o se cansa más.',files:[],probs:['Enfermedad valvular mitral B1']}
   );
   const PR={p1:[['Enfermedad periodontal leve','cronico',D(-372)],['Enfermedad valvular mitral B1','cronico',D(-112)],['Gastritis aguda','resuelto',D(-210),D(-203)]],p2:[['Otitis externa izquierda','resuelto',D(-120),D(-100)]],p3:[['Gastroenteritis aguda','activo',D(-1)],['Deshidratación 7%','activo',D(-1)]],p7:[['Pérdida de peso','activo',D(-30)],['Sospecha de enfermedad renal crónica','activo',D(-30)]],p8:[['Dermatitis alérgica','cronico',D(-60)]],p10:[['Ruptura de ligamento cruzado craneal derecho','activo',D(-20)]],p14:[['Cardiopatía','cronico',D(-400)]]};
   for(const[pid,list]of Object.entries(PR)){const pp=pets.find(x=>x.id===pid);pp.problems=list.map(([name,status,since,resolved])=>({id:uid(),name,status,since,resolved:resolved||''}));const ep=epOf(pid);if(ep)ep.problems=pp.problems.filter(x=>x.status!=='resuelto').map(x=>x.id)}
   const tp=pets.find(x=>x.id==='p1').problems;tE2.problems=tp.filter(x=>x.name.startsWith('Enfermedad valvular')).map(x=>x.id);tE1.problems=tp.filter(x=>x.name==='Gastritis aguda').map(x=>x.id);
   const procs=[{id:uid(),petId:'p1',episodeId:tE1.id,date:D(-210),type:'Estudio',name:'Hemograma y bioquímica',detail:'Hto 52%, leucocitos 16.800/µl (neutrofilia leve), urea 48 mg/dl, creatinina 1,1 mg/dl, ALT 65 U/l.'},{id:uid(),petId:'p1',episodeId:tE1.id,date:D(-209),type:'Estudio',name:'Ecografía abdominal',detail:'Pared gástrica engrosada (6 mm), compatible con gastritis. Sin cuerpo extraño. Páncreas sin alteraciones.'},{id:uid(),petId:'p1',episodeId:tE2.id,date:D(-115),type:'Estudio',name:'Radiografía de tórax (2 incidencias)',detail:'Silueta cardíaca levemente aumentada, VHS 10,8. Campos pulmonares sin infiltrados.'},{id:uid(),petId:'p1',episodeId:tE2.id,date:D(-112),type:'Estudio',name:'Ecocardiograma',detail:'Enfermedad valvular mitral degenerativa, estadio B1 (ACVIM). Control en 6 meses.'},{id:uid(),petId:'p10',episodeId:epOf('p10').id,date:D(-20),type:'Estudio',name:'Radiografía de rodilla derecha',detail:'2 incidencias. Desplazamiento craneal de la tibia compatible con ruptura de LCC.'},{id:uid(),petId:'p6',episodeId:epOf('p6').id,date:D(-14),type:'Estudio',name:'Hemograma y bioquímica prequirúrgicos',detail:'Dentro de valores normales.'},{id:uid(),petId:'p1',episodeId:'',date:D(-372),type:'Procedimiento',name:'Destartraje (limpieza dental)',detail:'Sin extracciones.'}];
+  procs.splice(2);procs[0].file={name:'laboratorio-hemograma-bioquimica.pdf',type:'application/pdf',fid:'demo:lab'};procs[1].file={name:'ecografia-abdominal-informe.pdf',type:'application/pdf',fid:'demo:abd'};
   /* historial de ejemplo: 90 días de ventas, compras y gastos */
   let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,pick=a=>a[Math.floor(rnd()*a.length)];
   for(const c of clients)c.since=D(-(100+Math.floor(rnd()*480)));
@@ -545,18 +620,31 @@ function seed(){
   nut('p1','Alimento perro adulto (raza pequeña)',90,2,'Sin comida de la mesa. Premios dentales 1 por día.');nut('p4','Heno a voluntad + verduras de hoja',150,2,'Verduras de hoja frescas, nada de frutas con azúcar. Agua fresca siempre.');nut('p11','Alimento perro adulto 15 kg',380,2,'Controlar peso cada mes: tendencia a engordar.');
   const messages=[{date:D(-3),time:'11:20',clientId:'c7',ch:'SMS',text:'Hola Valeria, a Kira le toca la vacuna séxtuple. Pedí turno respondiendo este mensaje.',who:'Sole Vega'},{date:D(-1),time:'17:05',clientId:'c2',ch:'Email',text:'Hola Diego, Rocco quedó internado y estable. Te mantenemos al tanto.',who:'Dra. Paula Ríos'}];
   visits.forEach(oneBox);
-  return{v:6,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,episodes,procs,notified:{},cajaOpen:{}};
+  return{v:6,seq:41,ticket:{b1:27,b2:5},branches:[{id:'b1',name:'Sucursal Centro',addr:'Av. Siempreviva 742',tel:'11 5555-0100'},{id:'b2',name:'Sucursal Norte',addr:'Av. Cabildo 3200',tel:'11 5555-0150'}],cols:[{id:'rios',name:'Dra. Ríos',br:'b1'},{id:'sosa',name:'Dr. Sosa',br:'b1'},{id:'img',name:'Imágenes',br:'b1',kind:'est'},{id:'lab',name:'Laboratorio',br:'b1',kind:'est'},{id:'qx',name:'Quirófano',br:'b1'},{id:'pelu',name:'Peluquería',br:'b1'},{id:'ben',name:'Dra. Benítez',br:'b2'},{id:'pelu2',name:'Peluquería Norte',br:'b2'}],settings:{online:true,onlineCols:['rios','sosa','ben']},smsCredit:480,messages,clients,pets,products,services,apps,visits,appts,queue,hosp,boarding,charges,cash:hcash.concat(cash),sales:hsales.concat(sales),providers,purchases,users,log,hist,episodes,procs,notified:{},cajaOpen:{}};
 }
 
 function oneBox(v){if(v.anam||v.exam||v.dx||v.tx){v.note=[v.note,v.anam,v.exam,v.dx?'Dx: '+v.dx:'',v.tx?'Indicaciones: '+v.tx:''].filter(x=>(x||'').trim()).join('\n');delete v.anam;delete v.exam;delete v.dx;delete v.tx}return v}
+function migrate7(S){
+  const vOf=pr=>S.visits.find(v=>v.petId===pr.petId&&v.date===pr.date&&v.prof);
+  for(const pr of (S.procs||[])){const base={id:uid(),br:'b1',petId:pr.petId,date:pr.date,time:'',prof:(vOf(pr)||{}).prof||'',probs:[]};
+    if(pr.type==='Estudio')S.visits.push(Object.assign(base,{kind:'estudio',motivo:pr.name,note:pr.detail||'',files:pr.file?[pr.file]:[]}));
+    else S.visits.push(Object.assign(base,{motivo:pr.type,note:pr.name+(pr.detail?'\n'+pr.detail:''),files:[]}))}
+  S.procs=[];
+  if(!S.cols.some(c=>c.kind==='est')){const i=Math.max(0,S.cols.findIndex(c=>c.id==='qx'));S.cols.splice(i,0,{id:'img',name:'Imágenes',br:'b1',kind:'est'},{id:'lab',name:'Laboratorio',br:'b1',kind:'est'})}
+  for(const u of S.users)if(u.active&&!/^u[1-6]$/.test(u.id)&&u.role==='vet'&&!S.cols.some(c=>c.user===u.id||c.name.includes(u.name.split(' ').pop())))S.cols.push({id:uid(),name:agName(u.name),br:'b1',user:u.id});
+  S.v=7;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+const agName=n=>{const w=n.trim().split(/\s+/);return /^(dr|dra|enf|med|vet)\.?$/i.test(w[0])&&w.length>2?w[0]+' '+w[w.length-1]:n.trim()};
+
 const KEY='vete-prototipo-v5';
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(S&&S.v===5){(S.visits||[]).forEach(oneBox);const r=(S.users||[]).find(u=>u.id==='u2');if(r&&!r.perms)r.perms=['clin','venta','stock','stats','avisos'];S.v=6;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-if(!S||S.v!==6)S=seed();
+if(!S||!(S.v===6||S.v===7))S=seed();
+if(S.v===6)migrate7(S);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('El navegador se quedó sin espacio para guardar. Probá reiniciar los datos de ejemplo.');return false}}
 
-const U={view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},uid:'u1',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
+const U={draft:(()=>{try{return JSON.parse(localStorage.getItem('vete-borrador-v1'))}catch(e){return null}})(),view:'inicio',petId:null,clientId:null,q:'',cliTab:'mascotas',agDate:TODAY,agTab:'hoy',agMode:'dia',cart:[],saleClient:'',pay:'Efectivo',doc:'Factura B',ps:'',cat:'Todos',prodTab:'productos',intTab:'internacion',vPer:'semana',vq:'',sPer:'mes',statBr:'all',rPer:'mes',rBr:'cur',rep:'',appC:'c1',appPet:'',appTab:'inicio',cPer:'hoy',sel:{},uid:'u1',fromAppt:null,fromQueue:null,reprog:null,cfgTab:'ap',logWho:'',open:{}};
 const ROLES={admin:'Administración',vet:'Veterinario/a',rec:'Recepción',pelu:'Peluquería'};
 const VIEWS=['inicio','agenda','pacientes','internacion','mostrador','ventas','caja','compras','proveedores','stock','estadisticas','reportes','app','avisos','config'];
 const VLABEL={inicio:'Inicio',agenda:'Agenda',pacientes:'Clientes y mascotas',internacion:'Internación y guardería',mostrador:'Mostrador',ventas:'Historial de ventas',caja:'Caja',compras:'Compras',proveedores:'Proveedores',stock:'Productos y stock',estadisticas:'Estadísticas',reportes:'Reportes',app:'App para dueños',avisos:'Recordatorios',config:'Configuración'};
@@ -684,7 +772,7 @@ V.agenda=()=>{
   const label=new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   return `<div class="head"><div><h1>Agenda</h1><p class="sub">${esc(label)} · ${ap.length} turnos · tocá un hueco para dar turno</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${agModes()}<button class="btn" data-act="agday" data-d="-1" aria-label="Día anterior">‹</button><button class="btn" data-act="agday" data-d="0">Hoy</button><button class="btn" data-act="agday" data-d="1" aria-label="Día siguiente">›</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
   <div class="chips" role="tablist" aria-label="Agendas">${[['','Todas las agendas'],...cols().map(c=>[c.id,c.name])].map(([k,t])=>`<button class="chip${(U.agCol||'')===k?' on':''}" role="tab" aria-selected="${(U.agCol||'')===k}" data-act="agcol" data-k="${k}">${esc(t)}</button>`).join('')}</div><div class="panel scroll" style="padding:8px 8px 12px"><div class="ag" style="grid-template-columns:56px repeat(${shown.length},minmax(150px,1fr));min-width:${56+shown.length*165}px">${shown.map((c,ci)=>`<div class="colh" style="grid-row:1;grid-column:${ci+2}">${esc(c.name)}</div>`).join('')}${cells}${items}</div></div>
-  <p class="note">Columnas por profesional, quirófano y peluquería. Estados: ${['pedido','confirmado','sala','atendido','ausente'].map(k=>pill(ST[k])).join(' ')}</p>`;
+  <p class="note">Columnas por profesional, estudios (imágenes y laboratorio), quirófano y peluquería.${can('admin')?` <button class="btn sm" data-act="addcol" data-id="${BR()}">+ Agregar agenda</button>`:''} Estados: ${['pedido','confirmado','sala','atendido','ausente'].map(k=>pill(ST[k])).join(' ')}</p>`;
 };
 
 function listPets(){
@@ -721,45 +809,42 @@ V.cliente=()=>{
 
 V.ficha=()=>{
   const p=pet(U.petId);if(!p)return V.pacientes();
-  const c=client(p.clientId),lib=libreta(p.id),eps=epsOf(p.id),probs=probsOf(p);
-  if(!U.epSel||(U.epSel!=='all'&&!eps.some(e=>e.id===U.epSel)))U.epSel=(eps.find(e=>e.status==='abierto')||{}).id||'all';
+  const c=client(p.clientId),lib=libreta(p.id),probs=probsOf(p),sal=saldo(c.id);
   const others=S.pets.filter(x=>x.clientId===c.id&&x.id!==p.id),next=B(S.appts).filter(a=>a.petId===p.id&&a.date>=TODAY&&!['atendido','reprogramado'].includes(a.status)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  const sal=saldo(c.id),actP=probs.filter(x=>x.status!=='resuelto');
-  const allEv=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
-  const epBtn=e=>`<button class="epi${U.epSel===e.id?' on':''}" data-act="epsel" data-id="${e.id}" style="--c:${EPCOL[e.type]||'var(--muted)'}"><span class="eptype">${esc(e.type)}</span><b>${esc(e.title)}</b><span class="small">${fmtS(e.start)}${e.status==='abierto'?' · en curso':(e.end&&e.end!==e.start?' al '+fmtS(e.end):'')} · ${S.visits.filter(v=>v.episodeId===e.id).length} evol.</span></button>`;
-  let detail;
-  if(U.epSel==='all')detail=`<div class="ephead"><div><h3>Todas las evoluciones</h3><div class="small">${allEv.length} en ${eps.length} episodio${eps.length===1?'':'s'}, de la más nueva a la más vieja</div></div></div>${allEv.map((v,i)=>evoCard(v,p,true,U.evoAll||i===0)).join('')||'<p class="small">Todavía no hay evoluciones. Empezá con "Nueva consulta".</p>'}`;
-  else{const e=S.episodes.find(x=>x.id===U.epSel),evs=evosOf(e.id),ps=S.procs.filter(x=>x.episodeId===e.id),eprobs=probs.filter(x=>e.problems.includes(x.id)),open=e.status==='abierto';
-    detail=`<div class="ephead"><div><span class="eptype" style="--c:${EPCOL[e.type]||'var(--muted)'}">${esc(e.type)}</span><h3 style="margin-top:4px">${esc(e.title)}</h3><div class="small">${fmt(e.start)}${open?' · en curso':' al '+fmt(e.end||e.start)}${e.br&&S.branches.length>1?' · '+esc(brName(e.br)):''}</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${canClin()&&open?`<button class="btn sm pri" data-act="evo" data-id="${e.id}">Evolución con más datos</button><button class="btn sm" data-act="procadd" data-id="${e.id}">Procedimiento</button><button class="btn sm" data-act="epclose" data-id="${e.id}">Cerrar episodio</button>`:''}${canClin()&&!open?`<button class="btn sm" data-act="epreopen" data-id="${e.id}">Reabrir</button>`:''}</div></div>
-    ${eprobs.length?`<div style="margin:8px 0">${eprobs.map(x=>`<span class="tag prob">${esc(x.name)} · ${esc(PSTAT[x.status][0].toLowerCase())}</span>`).join('')}</div>`:''}
-    ${ps.length?`<div class="procs">${ps.map(x=>`<div class="row"><div><b>${esc(x.type)}:</b> ${esc(x.name)}${x.detail?`<div class="small">${esc(x.detail)}</div>`:''}</div><span class="small" style="white-space:nowrap">${fmtS(x.date)}</span></div>`).join('')}</div>`:''}
-    ${canClin()&&open?`<form class="quick" data-form="evoquick" data-id="${e.id}"><textarea name="note" required placeholder="Evolución rápida: cómo sigue ${esc(p.name)}, qué se hizo, qué se indicó…" aria-label="Evolución rápida"></textarea><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span class="small">Se guarda con tu nombre, fecha y hora.</span><button class="btn sm pri">Guardar evolución</button></div></form>`:''}
-    ${evs.map((v,i)=>evoCard(v,p,false,U.evoAll||i===0)).join('')||'<p class="small">Sin evoluciones en este episodio.</p>'}`}
-  const att=U.attend&&U.attend.petId===p.id?U.attend:null,openEps=eps.filter(e=>e.status==='abierto');
+  const all=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))||S.visits.indexOf(b)-S.visits.indexOf(a));
+  const nS=all.filter(isEst).length,nE=all.length-nS,hf=U.hcf||'todo',list=all.filter(v=>hf==='todo'||(hf==='est')===isEst(v));
+  const act=probs.filter(x=>x.status!=='resuelto'),res=probs.filter(x=>x.status==='resuelto');
+  const att=U.attend&&U.attend.petId===p.id?U.attend:null;
+  const ib=(a,i,l,x)=>`<button class="ib" data-act="${a}" ${x||''}>${ic(i,22)}<span>${l}</span></button>`;
   return `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>
-  ${att?`<section class="attend"><div><span class="small" style="color:inherit;opacity:.85">Atendiendo ahora · ${esc(att.label)}</span><b>${esc(p.name)} · ${esc(att.reason)}</b><span class="small" style="color:inherit;opacity:.85">Revisá la historia y después elegí cómo registrar la atención.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="attnew" style="background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)">Empezar consulta nueva</button>${openEps.map(e=>`<button class="btn attb" data-act="evo" data-id="${e.id}">Evolucionar en «${esc(e.title)}»</button>`).join('')}<button class="btn attb" data-act="attcancel">Terminar sin registrar</button></div></section>`:''}
-  <div class="fhead"><div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><label class="photo" title="Cambiar foto">${avatar(p,96)}<span class="photobtn">${p.photo?'Cambiar foto':'Agregar foto'}</span><input type="file" accept="image/*" id="petphoto" hidden></label>
-    <div style="min-width:0"><span class="sp">${esc(p.sp)}${p.dead?' · fallecido':''}</span><h1 style="margin-top:6px">${esc(p.name)}</h1><p class="sub">${esc(p.breed)} · ${esc(sexTxt(p))} · ${age(p.birth)} · ${wfmt(p)}</p>
-    <div>${p.alerts.map(a=>`<span class="alert">${esc(a)}</span>`).join('')}${actP.map(x=>`<span class="tag prob big">${esc(x.name)}${x.status==='cronico'?' · crónico':''}</span>`).join('')}</div></div></div>
-  <div class="acts"><button class="btn pri" data-act="consulta" ${canClin()?'':'disabled title="Solo veterinarios"'}>Nueva consulta</button><button class="btn" data-act="newappt" data-pet="${p.id}">Dar turno</button><button class="btn" data-act="cert">Certificado</button><button class="btn" data-act="hcprint">Imprimir historia</button><button class="btn" data-act="editpet" data-id="${p.id}">Editar datos</button><button class="btn" data-act="appview" data-id="${p.id}">App del dueño</button>${canClin()?`<button class="btn" data-act="alerta">Agregar alerta</button>`:''}</div></div>
-  <div class="cols2">
-    <section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">Historia clínica</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-act="evoall">${U.evoAll?'Plegar evoluciones':'Desplegar todas'}</button>${canClin()?'<button class="btn sm" data-act="consulta">+ Nuevo episodio</button>':''}</span></div>
-      <div class="epwrap"><div class="eplist"><button class="epi${U.epSel==='all'?' on':''}" data-act="epsel" data-id="all" style="--c:var(--ink)"><span class="eptype">Línea de tiempo</span><b>Todas las evoluciones</b><span class="small">${allEv.length} registros</span></button>${eps.map(epBtn).join('')}</div><div class="epdetail">${detail}</div></div></section>
-    <div class="stackv">
-      <section class="panel"><h2>Problemas</h2>${probs.slice().sort((a,b)=>({activo:0,cronico:1,resuelto:2}[a.status]-{activo:0,cronico:1,resuelto:2}[b.status])).map(x=>`<div class="row"><div><b style="${x.status==='resuelto'?'font-weight:500;color:var(--muted)':''}">${esc(x.name)}</b><div class="small">desde ${fmtS(x.since)}${x.resolved?' · resuelto '+fmtS(x.resolved):''}</div></div><span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${pill(PSTAT[x.status])}${canClin()?(x.status==='resuelto'?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="activo">Reactivar</button>`:`${x.status==='activo'?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="cronico">Crónico</button>`:''}<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto">Resolver</button>`):''}</span></div>`).join('')||'<p class="small">Sin problemas registrados.</p>'}
-        ${canClin()?`<form data-form="probadd" style="display:flex;gap:8px;margin-top:10px"><input name="name" required placeholder="Nuevo problema" aria-label="Nuevo problema"><button class="btn">Agregar</button></form>`:''}</section>
-      <section class="panel"><h2>Dueño</h2><button class="back" style="font:600 16px Inter,sans-serif;color:var(--ink);margin:0;padding:0;text-decoration:underline" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni)}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:8px 0">${esc(c.tel)}${c.email?' · '+esc(c.email):''}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">WhatsApp</a>${sal&&can('venta')?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)}</button>`:''}</div>
-        <div class="row" style="margin-top:10px"><span>Cuenta corriente</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
-        ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
-        ${next.map(a=>`<div class="row"><span>Turno ${fmtS(a.date)} ${a.start}</span><span class="small">${esc(a.type)}</span></div>`).join('')}
-      </section>
-      <section class="panel"><h2>Libreta sanitaria</h2>${lib.map(a=>`<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmt(a.date)}${a.lote?' · lote '+esc(a.lote):''}<br>Próxima ${fmt(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('')||'<p class="small">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
-      <section class="panel"><h2>Procedimientos y estudios</h2>${S.procs.filter(x=>x.petId===p.id).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="row"><div><b>${esc(x.name)}</b><div class="small">${esc(x.type)}${x.detail?' · '+esc(x.detail):''}</div></div><span class="small" style="white-space:nowrap">${fmtS(x.date)}</span></div>`).join('')||'<p class="small">Sin procedimientos registrados.</p>'}</section>
-      <section class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px"><h2 style="margin:0">Plan de alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="row"><span>Alimento</span><b style="text-align:right">${esc(p.nutri.food)}</b></div><div class="row"><span>Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}<p class="note">${esc(p.nutri.by)} · ${fmt(p.nutri.date)} · el dueño lo ve en la app</p>`:'<p class="small">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
-    </div>
-  </div>`;
+  ${att?`<section class="attend"><div><span class="small" style="color:inherit;opacity:.85">Atendiendo ahora · ${esc(att.label)}</span><b>${esc(p.name)} · ${esc(att.reason)}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap">${canClin()?`<button class="btn" data-act="compose" data-k="evo" style="background:var(--accent-ink);color:var(--accent);border-color:var(--accent-ink)">${ic('plus',18)} Nueva evolución</button><button class="btn attb" data-act="compose" data-k="est">${ic('flask',18)} Estudio complementario</button>`:''}<button class="btn attb" data-act="attcancel">Terminar sin registrar</button></div></section>`:''}
+  <div class="ficw"><div class="fic">
+  <aside class="pcol">
+    <section class="panel pcard"><label class="photo" title="Cambiar foto">${avatar(p,112)}<span class="photobtn">${p.photo?'Cambiar foto':'Agregar foto'}</span><input type="file" accept="image/*" id="petphoto" hidden></label>
+      <h1>${esc(p.name)}</h1><div class="pmeta"><span class="sp">${esc(p.sp)}${p.dead?' · fallecido':''}</span> ${esc(p.breed)}</div>
+      <dl class="pdl"><div><dt>Sexo</dt><dd>${esc(sexTxt(p))}</dd></div><div><dt>Edad</dt><dd>${age(p.birth)}</dd></div><div><dt>Peso</dt><dd>${wfmt(p)}</dd></div><div><dt>Nacimiento</dt><dd>${p.birth?fmtS(p.birth):'—'}</dd></div></dl>
+      ${p.alerts.length?`<div class="palerts">${p.alerts.map(a=>`<span class="alert">${ic('alert',14)} ${esc(a)}</span>`).join('')}</div>`:''}
+      <div class="ibs">${ib('newappt','cal','Dar turno',`data-pet="${p.id}"`)}${ib('editpet','edit','Editar datos',`data-id="${p.id}"`)}${ib('cert','cert','Certificado')}${ib('hcprint','print','Imprimir HC')}${ib('appview','phone','App del dueño',`data-id="${p.id}"`)}${canClin()?ib('alerta','alert','Alerta'):ib('msg','chat','Mensaje',`data-id="${c.id}"`)}</div></section>
+    <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni||'—')}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email?`<div class="small">${esc(c.email)}</div>`:''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat',16)} WhatsApp</a>${sal&&can('venta')?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar ${money(sal)}</button>`:''}</div>
+      <div class="row" style="margin-top:10px"><span>Cuenta</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
+      ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
+      ${next.map(a=>`<div class="row"><span>Turno ${fmtS(a.date)} ${a.start}</span><span class="small" style="text-align:right">${esc(a.type)}<br>${esc(colName(a.col))}</span></div>`).join('')}</section>
+    <section class="panel"><h2>Problemas</h2>
+      ${act.map(x=>`<div class="prow2"><button class="pname" data-act="probedit" data-id="${x.id}" title="Editar problema" ${canClin()?'':'disabled'}><span>${esc(x.name)}${x.status==='cronico'?' <span class="tag chron">crónico</span>':''}</span><span class="small">desde ${fmtS(x.since)}</span></button>${canClin()?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto" title="Marcar como resuelto">${ic('check',16)} Resolver</button>`:''}</div>`).join('')||'<p class="small" style="margin:0">Sin problemas activos.</p>'}
+      ${res.length?`<details class="resd"><summary>Resueltos (${res.length})</summary>${res.map(x=>`<div class="prow2 done"><span class="pname"><span>${esc(x.name)}</span><span class="small">${fmtS(x.since)} al ${fmtS(x.resolved||x.since)}</span></span>${canClin()?`<button class="btn sm" data-act="probst" data-id="${x.id}" data-s="activo">Reactivar</button>`:''}</div>`).join('')}</details>`:''}
+      ${canClin()?`<form data-form="probadd" class="padd"><input name="name" required placeholder="Agregar problema" aria-label="Agregar problema"><label class="check" style="min-height:0"><input type="checkbox" name="chron" style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm">Agregar</button></form>`:''}</section>
+    <section class="panel"><div class="ph"><h2>Libreta sanitaria</h2>${canClin()?`<button class="btn sm" data-act="aplicar">${ic('syringe',16)} Aplicar</button>`:''}</div>${lib.map(a=>`<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmtS(a.date)}${a.lote?' · lote '+esc(a.lote):''}<br>Próxima ${fmtS(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('')||'<p class="small" style="margin:0">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
+    <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="row"><span>Alimento</span><b style="text-align:right">${esc(p.nutri.food)}</b></div><div class="row"><span>Ración</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}`:'<p class="small" style="margin:0">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
+  </aside>
+  <div class="hcol"><section class="panel hc">
+    <div class="hchead"><h2>Historia clínica</h2>${canClin()?`<div class="hcbtns"><button class="btn pri" data-act="compose" data-k="evo">${ic('plus',18)} Nueva evolución</button><button class="btn" data-act="compose" data-k="est">${ic('flask',18)} Estudio complementario</button></div>`:''}</div>
+    ${U.compose&&canClin()?composer(p,U.compose):''}
+    <div class="hcbar"><div class="chips" role="tablist" style="margin:0">${[['todo','Todo',all.length],['evo','Evoluciones',nE],['est','Estudios',nS]].map(([k,t,n])=>`<button class="chip${hf===k?' on':''}" role="tab" aria-selected="${hf===k}" data-act="hcf" data-k="${k}">${t} <span class="cnt">${n}</span></button>`).join('')}</div><button class="btn sm" data-act="evoall">${U.evoAll?'Plegar todas':'Desplegar todas'}</button></div>
+    <div class="evlist">${list.map((v,i)=>evoCard(v,p,U.evoAll||i===0||U.openEv===v.id)).join('')||`<p class="small">${all.length?'No hay registros de este tipo.':'Todavía no hay registros. Empezá con "Nueva evolución".'}</p>`}</div>
+  </section></div>
+  <aside class="tcol"><section class="panel tl"><h2>Línea de tiempo</h2><div class="tlw">${tlHTML(all)}</div></section></aside>
+  </div></div>`;
 };
 
 
@@ -1068,40 +1153,91 @@ const PSTAT={activo:['Activo','bad'],cronico:['Crónico','warn'],resuelto:['Resu
 function avatar(p,size){size=size||40;const col={Perro:'#D9480F',Gato:'#6B2FA3',Conejo:'#2B8A3E',Ave:'#1864AB',Reptil:'#0B7285'}[p.sp]||'#5E5470';
   return p.photo?`<span class="pav" style="width:${size}px;height:${size}px"><img src="${esc(p.photo)}" alt=""></span>`:`<span class="pav" style="width:${size}px;height:${size}px;background:${col};font-size:${Math.round(size*.42)}px" aria-hidden="true">${esc(p.name.charAt(0).toUpperCase())}</span>`}
 const toSquare=file=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);let src='';try{src=c.toDataURL('image/jpeg',.8)}catch(e){}res(src)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(file)});
-function evoCard(v,p,showEp,open){const ep=S.episodes.find(e=>e.id===v.episodeId);const vt=[v.peso?wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
-  const prev=(v.note||v.dx||v.anam||v.tx||(v.procs||[]).join(', ')||'').replace(/\s+/g,' ').slice(0,120);
-  const d=new Date(v.date+'T12:00:00');
-  return `<details class="evo"${open?' open':''}><summary><span class="evod"><b>${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</b><small>${d.getFullYear()}${v.time?' · '+esc(v.time):''}</small></span><span class="evom"><span class="evoh"><b>${esc(v.motivo&&v.motivo!=='Evolución'?v.motivo:'Evolución')}</b><span class="small">${esc(v.prof||'')}</span>${showEp&&ep?`<span class="eptag" style="--c:${EPCOL[ep.type]||'var(--muted)'}">${esc(ep.title)}</span>`:''}</span><span class="evop">${esc(prev)}</span></span><span class="evoc" aria-hidden="true">›</span></summary>
-  <div class="evob">${v.note?`<p class="evotxt">${esc(v.note)}</p>`:''}${(v.anam||v.exam||v.dx||v.tx)?`<dl>${v.anam?`<dt>Anamnesis</dt><dd>${esc(v.anam)}</dd>`:''}${v.exam?`<dt>Examen físico</dt><dd>${esc(v.exam)}</dd>`:''}${v.dx?`<dt>Diagnóstico</dt><dd>${esc(v.dx)}</dd>`:''}${v.tx?`<dt>Plan</dt><dd>${esc(v.tx)}</dd>`:''}</dl>`:''}
-  ${vt?`<div class="small" style="margin-top:6px">${vt}</div>`:''}${(v.probs||[]).length||(v.procs||[]).length?`<div style="margin-top:6px">${(v.probs||[]).map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}${(v.procs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${fileList(v)}</div></details>`}
-function evoModal(epId,reason){
-  const p=pet(U.petId),open=S.episodes.filter(e=>e.petId===p.id&&e.status==='abierto'),isNew=!epId,ep=epId?S.episodes.find(e=>e.id===epId):null;
-  const opts=S.products.filter(x=>x.kind).map(x=>`<option value="${x.id}">${esc(x.name)} (${x.stock} u.)</option>`).join('');
-  const probs=probsOf(p).filter(x=>x.status!=='resuelto'),vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin'));
-  modal(`${mh((isNew?'Nueva consulta':'Nueva evolución')+' · '+p.name)}<form data-form="evo"><div class="fg">
-    <label class="full">Episodio<select name="ep" id="evoep"><option value="new"${isNew?' selected':''}>+ Nuevo episodio</option>${open.map(e=>`<option value="${e.id}"${e.id===epId?' selected':''}>${esc(e.type)}: ${esc(e.title)} (desde ${fmtS(e.start)})</option>`).join('')}</select></label>
-    <div class="full fg" id="newep" style="${isNew?'':'display:none'}"><label>Tipo<select name="etype">${EPTYPES.map(t=>`<option>${t}</option>`).join('')}</select></label><label>Motivo<input name="etitle" value="${esc(reason||'')}" placeholder="Ej.: vómitos, control anual, cojera"></label></div>
-    <label class="full">Profesional<select name="prof">${vets.map(u=>`<option${u.name===ME().name?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>
-    <div class="full"><label>Evolución<textarea name="note" style="min-height:170px" placeholder="Escribí como te quede cómodo: motivo, examen, diagnóstico, indicaciones…"></textarea></label></div>
-    <div class="full"><span class="small">Plantillas: </span>${Object.keys(TPL).filter(k=>TPL[k]).map(k=>`<button type="button" class="chip" data-act="tpl" data-k="${esc(k)}">${esc(k)}</button>`).join(' ')}</div>
-    <div class="full"><b style="font-size:14px">Signos vitales</b> <span class="small">opcionales</span></div>
-    <div class="full fg4"><label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label><label>T° (°C)<input name="temp" inputmode="decimal" placeholder="38,5"></label><label>FC<input name="fc" inputmode="numeric" placeholder="lpm"></label><label>FR<input name="fr" inputmode="numeric" placeholder="rpm"></label></div>
-    <div class="full"><b style="font-size:14px">Problemas</b>${probs.length?`<div class="chips" style="margin:6px 0 0">${probs.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" ${ep&&ep.problems.includes(x.id)?'checked':''} style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<input name="newprob" placeholder="Agregar un problema nuevo (opcional)" style="margin-top:8px"></div>
-    <div class="full fg" style="grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)"><label>Procedimiento o estudio<select name="ptype"><option value="">Ninguno</option><option>Estudio</option><option>Procedimiento</option><option>Cirugía</option><option>Curación</option></select></label><label>Detalle<input name="pname" placeholder="Ej.: ecografía abdominal, sutura, toma de muestra"></label></div>
-    <label>Vacuna o antiparasitario<select name="ap1"><option value="">Ninguno</option>${opts}</select></label>
-    <label>Adjuntos (fotos, estudios)<input name="files" type="file" multiple accept="image/*,.pdf"></label>
-    <label class="check full"><input type="checkbox" name="cargo" ${isNew?'checked':''}> Cargar la consulta y lo aplicado a la cuenta del dueño</label>
-    <label class="check full"><input type="checkbox" name="close"> Cerrar el episodio con esta evolución</label>
-  </div>${p.alerts.length?`<p>${p.alerts.map(a=>`<span class="alert">${esc(a)}</span>`).join('')}</p>`:''}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);
-}
-function hcHTML(p){const c=client(p.clientId),eps=epsOf(p.id).slice().sort((a,b)=>a.start.localeCompare(b.start));
-  const ev=v=>`<div class="e"><b>${esc(fmt(v.date))} ${esc(v.time||'')}</b> · ${esc(v.prof||'')}${v.motivo&&v.motivo!=='Evolución'?' · '+esc(v.motivo):''}${v.note?`<p>${esc(v.note)}</p>`:''}${v.anam?`<p><i>Anamnesis:</i> ${esc(v.anam)}</p>`:''}${v.exam?`<p><i>Examen físico:</i> ${esc(v.exam)}</p>`:''}${v.dx?`<p><i>Diagnóstico:</i> ${esc(v.dx)}</p>`:''}${v.tx?`<p><i>Plan:</i> ${esc(v.tx)}</p>`:''}${(v.procs||[]).length?`<p><i>Procedimientos:</i> ${esc(v.procs.join('; '))}</p>`:''}</div>`;
+/* ---------- íconos ---------- */
+const HICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',cert:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',syringe:'<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>'};
+const ic=(k,sz)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz||20}" height="${sz||20}" aria-hidden="true">${HICON[k]||''}</svg>`;
+const isEst=v=>v.kind==='estudio';
+const STUDIES=['Hemograma y bioquímica','Hemograma','Bioquímica sanguínea','Perfil renal','Análisis de orina','Coproparasitológico','Radiografía de tórax','Radiografía','Ecografía abdominal','Ecocardiograma','Electrocardiograma','Citología','Histopatología','Test rápido'];
+const estCat=n=>/hemo|bioq|orina|copro|labor|anál|anal|test|perfil|t4|cultivo|sangre/i.test(n||'')?'Laboratorio':/eco|radio|rx|tomog|resonan|imagen/i.test(n||'')?'Imágenes':/electro|ecg|holter|presión/i.test(n||'')?'Cardiología':/cito|histo|biops/i.test(n||'')?'Patología':'Estudio';
+const evTitle=v=>isEst(v)?v.motivo:(v.motivo&&v.motivo!=='Evolución'?v.motivo:'Evolución');
+/* ---------- archivos (IndexedDB, con respaldo en memoria) ---------- */
+const FDB={mem:new Map(),urls:new Map(),p:null,
+  open(){if(this.p)return this.p;this.p=new Promise(res=>{try{const r=indexedDB.open('vete-archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return this.p},
+  async put(id,blob){this.mem.set(id,blob);const db=await this.open();if(!db)return;await new Promise(r=>{try{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id);tx.oncomplete=tx.onerror=tx.onabort=()=>r()}catch(e){r()}})},
+  async get(id){if(this.mem.has(id))return this.mem.get(id);if(id.startsWith('demo:')){const b=demoPdf(id.slice(5));this.mem.set(id,b);return b}const db=await this.open();if(!db)return null;return new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+  async url(id){if(this.urls.has(id))return this.urls.get(id);const b=await this.get(id);if(!b)return '';const u=URL.createObjectURL(b);this.urls.set(id,u);return u}};
+async function storeFiles(list){const files=[];let text='';
+  for(const file of [...(list||[])]){
+    if(/^text\/plain/.test(file.type)||/\.txt$/i.test(file.name)){try{text+=(text?'\n\n':'')+(await file.text()).trim()}catch(e){}continue}
+    if((file.type||'').startsWith('image/')){files.push(await toThumb(file));continue}
+    if(file.size>25e6){toast(`${file.name} pesa más de 25 MB`);continue}
+    const fid='f'+uid();await FDB.put(fid,file);files.push({name:file.name,type:file.type||(/\.pdf$/i.test(file.name)?'application/pdf':''),size:file.size,fid})}
+  return{files,text}}
+const isPdf=f=>/pdf/i.test(f.type||'')||/\.pdf$/i.test(f.name||'');
+function filesHTML(v){const fs=v.files||[];const imgs=fs.map((f,i)=>[f,i]).filter(([f])=>f&&f.src);
+  let h=imgs.length?`<div class="thumbs">${imgs.map(([f,i])=>`<button class="thumb" data-act="img" data-id="${v.id}" data-i="${i}" aria-label="Ver ${esc(f.name)}"><img src="${esc(f.src)}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'';
+  for(const f of fs){if(f&&f.src)continue;const name=typeof f==='string'?f:f.name;
+    if(f&&f.fid){const btns=`<span class="fbtns"><button type="button" class="btn sm" data-act="fopen" data-fid="${esc(f.fid)}">${ic('ext',16)} Abrir aparte</button><button type="button" class="btn sm" data-act="fdl" data-fid="${esc(f.fid)}" data-name="${esc(name)}">${ic('dl',16)} Descargar</button></span>`;
+      h+=isPdf(f)?`<div class="fview"><div class="fbar"><span class="fname">${ic('file',16)} ${esc(name)}</span>${btns}</div><div class="pdfbox" data-fid="${esc(f.fid)}"><p class="small" style="padding:14px">Abriendo PDF…</p></div></div>`:`<div class="fview"><div class="fbar"><span class="fname">${ic('file',16)} ${esc(name)}</span>${btns}</div></div>`}
+    else h+=`<span class="file">${esc(name)}</span>`}
+  return h}
+function hydrate(){document.querySelectorAll('details.evo[open] .pdfbox:not(.ok)').forEach(async el=>{el.classList.add('ok');const u=await FDB.url(el.dataset.fid);el.innerHTML=u?`<iframe src="${u}#view=FitH" title="Vista del PDF" loading="lazy"></iframe>`:'<p class="small" style="padding:14px">Este archivo se cargó en otra computadora o navegador y no está disponible acá.</p>'})}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.evo')){if(e.target.open)hydrate()}},true);
+/* PDF de ejemplo generados en el momento (para los estudios de muestra) */
+function makePdf(lines){const pe=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');let y=772;
+  const ops=['0.42 0.18 0.64 rg 0 806 595 36 re f','BT 1 1 1 rg /F2 13 Tf 1 0 0 1 56 819 Tm ('+pe(lines[0][2])+') Tj 0 0 0 rg'];
+  for(const[sz,b,t]of lines.slice(1)){if(t==='---'){ops.push('ET 0.8 0.8 0.8 RG 0.8 w 56 '+(y+6)+' m 539 '+(y+6)+' l S BT');y-=10;continue}if(!t){y-=sz;continue}ops.push(`/${b?'F2':'F1'} ${sz} Tf 1 0 0 1 56 ${y} Tm (${pe(t)}) Tj`);y-=Math.round(sz*1.6)}
+  ops.push('ET');const content=ops.join('\n');
+  const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>',`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+  let out='%PDF-1.4\n';const offs=[];objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+  const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++){const c=out.charCodeAt(i);bytes[i]=c<256?c:63}
+  return new Blob([bytes],{type:'application/pdf'})}
+function demoPdf(k){const pac=[11,0,'Paciente: Toto · Canino · Caniche toy · Macho · Propietaria: Laura Gómez'],H=[10,0,'Centro de Diagnóstico Veterinario de ejemplo · Informe generado para el prototipo'];
+  const D={eco:[['','','INFORME DE ECOCARDIOGRAMA'],H,[6,0,''],pac,[11,0,'Fecha: '+fmt(addDays(TODAY,-112))+' · Solicitó: Dra. Paula Ríos'],[4,0,'---'],[12,1,'Hallazgos'],[11,0,'Válvula mitral engrosada con prolapso leve de la valva septal.'],[11,0,'Insuficiencia mitral leve (jet regurgitante < 20% del área auricular).'],[11,0,'Aurícula izquierda: relación AI/Ao 1,4 (normal hasta 1,6).'],[11,0,'Ventrículo izquierdo: diámetro diastólico normalizado 1,5 (normal).'],[11,0,'Función sistólica conservada. Fracción de acortamiento 38%.'],[11,0,'Válvulas aórtica, pulmonar y tricúspide sin alteraciones.'],[4,0,'---'],[12,1,'Conclusión'],[11,0,'Enfermedad valvular mitral degenerativa, estadio B1 (ACVIM).'],[11,0,'Sin remodelado cardíaco. No requiere tratamiento por el momento.'],[11,0,'Control ecocardiográfico sugerido en 6 meses.'],[14,0,''],[10,0,'Dr. Esteban Ruiz · Cardiología veterinaria · MP 0000 (firma de ejemplo)']],
+    abd:[['','','INFORME DE ECOGRAFÍA ABDOMINAL'],H,[6,0,''],pac,[11,0,'Fecha: '+fmt(addDays(TODAY,-209))+' · Solicitó: Dr. Martín Sosa'],[4,0,'---'],[12,1,'Hallazgos'],[11,0,'Estómago con pared engrosada (6 mm) y conservación de capas. Escaso contenido.'],[11,0,'No se observan cuerpos extraños ni signos de obstrucción.'],[11,0,'Páncreas de ecogenicidad y tamaño normales.'],[11,0,'Hígado, bazo y riñones sin alteraciones. Vejiga con contenido anecoico.'],[11,0,'Sin líquido libre abdominal.'],[4,0,'---'],[12,1,'Conclusión'],[11,0,'Hallazgos compatibles con gastritis. Sin cuerpo extraño.'],[14,0,''],[10,0,'Servicio de Imágenes · informe de ejemplo']],
+    lab:[['','','LABORATORIO · HEMOGRAMA Y BIOQUÍMICA'],H,[6,0,''],pac,[11,0,'Fecha: '+fmt(addDays(TODAY,-210))+' · Muestra: sangre entera y suero'],[4,0,'---'],[12,1,'Hemograma                          Resultado        Referencia'],[11,0,'Hematocrito                           52 %                 37 - 55'],[11,0,'Leucocitos                            16.800 /µl         6.000 - 17.000'],[11,0,'Neutrófilos                           82 %                 60 - 77'],[11,0,'Plaquetas                             310.000 /µl       200.000 - 500.000'],[8,0,''],[12,1,'Bioquímica'],[11,0,'Urea                                    48 mg/dl           20 - 50'],[11,0,'Creatinina                            1,1 mg/dl           0,5 - 1,5'],[11,0,'ALT                                     65 U/l               10 - 100'],[11,0,'Glucemia                               98 mg/dl           70 - 110'],[4,0,'---'],[11,0,'Leve neutrofilia y hemoconcentración. Resto dentro de valores de referencia.'],[14,0,''],[10,0,'Laboratorio de ejemplo · Bioq. responsable (firma de ejemplo)']]};
+  return makePdf(D[k]||[['','','Archivo de ejemplo']])}
+
+function evoCard(v,p,open){const est=isEst(v),vt=[v.peso?wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
+  const prev=(v.note||(v.procs||[]).join(', ')||'').replace(/\s+/g,' ').slice(0,120),d=new Date(v.date+'T12:00:00'),hasF=(v.files||[]).length,pr=v.probs||[];
+  return `<details class="evo${est?' est':''}" id="ev-${v.id}"${open?' open':''}><summary><span class="evod"><b>${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</b><small>${d.getFullYear()}${v.time?' · '+esc(v.time):''}</small></span><span class="evom"><span class="evoh">${est?`<span class="kind">${ic('flask',14)}${esc(estCat(v.motivo))}</span>`:''}<b>${esc(evTitle(v))}</b>${hasF?`<span class="fico" title="Tiene archivos adjuntos">${ic('file',15)}</span>`:''}<span class="small">${esc(v.prof||'')}</span>${pr.slice(0,2).map(x=>`<span class="tag prob sm">${esc(x)}</span>`).join('')}</span><span class="evop">${esc(prev)}</span></span><span class="evoc" aria-hidden="true">›</span></summary>
+  <div class="evob">${v.note?`<p class="evotxt">${esc(v.note)}</p>`:''}${(v.anam||v.exam||v.dx||v.tx)?`<p class="evotxt">${esc([v.anam,v.exam,v.dx,v.tx].filter(Boolean).join('\n'))}</p>`:''}
+  ${vt?`<div class="small" style="margin-top:6px">${vt}</div>`:''}${pr.length||(v.procs||[]).length?`<div style="margin-top:6px">${pr.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}${(v.procs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${filesHTML(v)}</div></details>`}
+function tlHTML(all){if(!all.length)return '<p class="small">Sin registros todavía.</p>';let y='',h='';
+  for(const v of all){const yr=v.date.slice(0,4);if(yr!==y){y=yr;h+=`<div class="tly">${yr}</div>`}const d=new Date(v.date+'T12:00:00');
+    h+=`<button class="tli${isEst(v)?' est':''}" data-act="tlgo" data-id="${v.id}" title="${esc(evTitle(v))}"><i></i><span class="tld">${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</span><span class="tlt">${esc(evTitle(v))}</span></button>`}
+  return h}
+const estSvc=n=>S.services.find(x=>n&&norm(x.name).split(' ')[0]===norm(n).split(' ')[0]&&/radio|eco/i.test(x.name));
+function composer(p,k){const att=U.attend&&U.attend.petId===p.id?U.attend:null,d=U.draft&&U.draft.pid===p.id?U.draft:{},me=ME();
+  const vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin')),pick=me.role==='admin'||!vets.some(u=>u.id===me.id);
+  const prof=pick?`<select name="prof" aria-label="Profesional" style="width:auto;min-height:36px;padding:4px 30px 4px 10px">${vets.map(u=>`<option>${esc(u.name)}</option>`).join('')}</select>`:`<span class="small"><b>${esc(me.name)}</b></span>`;
+  const act=probsOf(p).filter(x=>x.status!=='resuelto');
+  if(k==='evo'){const sv=svc(/urgen/i.test(att?att.reason:'')?'Consulta de urgencia':'Consulta');
+    return `<form class="composer" data-form="evonew"><div class="cmph"><b>${ic('plus',18)} Nueva evolución</b><span class="cmpmeta">${prof}<span class="small">hoy · ${nowT()}</span></span></div>
+    <input name="motivo" class="cmpmot" placeholder="Motivo (opcional): control, vómitos, vacuna…" value="${esc(d.motivo!==undefined?d.motivo:(U.composeMotivo||''))}" aria-label="Motivo">
+    <textarea name="note" data-focus placeholder="Escribí la evolución…" aria-label="Evolución">${esc(d.evonew||'')}</textarea>
+    <div class="cmptpl"><span class="small">Plantillas:</span>${Object.keys(TPL).filter(x=>TPL[x]).map(x=>`<button type="button" class="chip sm" data-act="tpl" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="cmpopt"><details><summary>Signos vitales</summary><div class="fg4"><label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label><label>T° (°C)<input name="temp" inputmode="decimal" placeholder="38,5"></label><label>FC<input name="fc" inputmode="numeric" placeholder="lpm"></label><label>FR<input name="fr" inputmode="numeric" placeholder="rpm"></label></div></details>
+    <details><summary>Problemas</summary>${act.length?`<div class="chips" style="margin:6px 0 0">${act.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<input name="newprob" placeholder="Problema nuevo (opcional)" style="margin-top:8px"></details>
+    <details><summary>Adjuntar archivo</summary><label class="fdrop">${ic('file',20)}<span><b>Elegir fotos, PDF o documentos</b><span class="small fsel">Ningún archivo elegido</span></span><input type="file" name="files" multiple accept="image/*,.pdf,.doc,.docx,.txt"></label></details></div>
+    ${att?`<label class="check"><input type="checkbox" name="cargo" checked> Cargar ${esc(sv.name.toLowerCase())} a la cuenta del dueño (${money(sv.price)})</label>`:''}
+    <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar evolución</button></div></form>`}
+  const nm=d.estname!==undefined?d.estname:(att?att.reason:''),sv=att&&estSvc(nm);
+  return `<form class="composer est" data-form="estnew"><div class="cmph"><b>${ic('flask',18)} Estudio complementario</b><span class="cmpmeta">${prof}</span></div>
+    <div class="fg"><label>Estudio<input name="name" data-focus list="estlist" required placeholder="Ecografía abdominal, hemograma…" value="${esc(nm)}" autocomplete="off"><datalist id="estlist">${STUDIES.map(x=>`<option>${esc(x)}</option>`).join('')}</datalist></label><label>Fecha del estudio<input type="date" name="date" value="${TODAY}" max="${TODAY}"></label></div>
+    <textarea name="note" placeholder="Informe o resultados: escribilo o pegalo acá…" aria-label="Informe" style="margin-top:10px">${esc(d.estnew||'')}</textarea>
+    <label class="fdrop">${ic('file',22)}<span><b>Adjuntar PDF, Word, imagen o texto</b><span class="small fsel">Los PDF se ven dentro de la historia. Los .txt se pegan en el informe.</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*"></label>
+    ${sv?`<label class="check"><input type="checkbox" name="cargo" checked> Cargar ${esc(sv.name.toLowerCase())} a la cuenta del dueño (${money(sv.price)})</label>`:''}
+    <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar estudio</button></div></form>`}
+function hcHTML(p){const c=client(p.clientId),items=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const ev=v=>`<div class="e"><b>${esc(fmt(v.date))} ${esc(v.time||'')}</b> · ${isEst(v)?'<i>Estudio:</i> ':''}${esc(evTitle(v))}${v.prof?' · '+esc(v.prof):''}${v.note?`<p>${esc(v.note).replace(/\n/g,'<br>')}</p>`:''}${[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+v.temp+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ')?`<p>${esc([v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+v.temp+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · '))}</p>`:''}${(v.probs||[]).length?`<p><i>Problemas:</i> ${esc(v.probs.join(', '))}</p>`:''}${(v.files||[]).length?`<p><i>Adjuntos:</i> ${esc(v.files.map(f=>typeof f==='string'?f:f.name).join(', '))}</p>`:''}</div>`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Historia clínica · ${esc(p.name)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:32px;color:#111;max-width:820px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}.e{border-bottom:1px solid #ddd;padding:8px 0}.e p{margin:4px 0}ul{padding-left:18px}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body>
   <h1>Historia clínica de ${esc(p.name)}</h1><p>${esc(p.sp)} · ${esc(p.breed)} · ${esc(sexTxt(p))} · ${esc(age(p.birth))} · ${esc(wfmt(p))}<br>Propietario: ${esc(c.name)} · ${esc(c.tel)}<br>${esc(P.clinic)} · impresa el ${esc(fmt(TODAY))}</p><button onclick="print()">Imprimir o guardar como PDF</button>
   ${p.alerts.length?`<h2>Alertas</h2><ul>${p.alerts.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''}
   <h2>Problemas</h2><ul>${probsOf(p).map(x=>`<li>${esc(x.name)} · ${esc(PSTAT[x.status][0])} desde ${esc(fmt(x.since))}${x.resolved?' · resuelto el '+esc(fmt(x.resolved)):''}</li>`).join('')||'<li>Sin problemas registrados</li>'}</ul>
   <h2>Vacunas y desparasitaciones</h2><ul>${libreta(p.id).map(a=>`<li>${esc(prod(a.prod).name)}: ${esc(fmt(a.date))}${a.lote?' (lote '+esc(a.lote)+')':''}, próxima ${esc(fmt(a.next))}</li>`).join('')||'<li>Sin registros</li>'}</ul>
-  ${eps.map(e=>`<h2>${esc(e.type)}: ${esc(e.title)} · ${esc(fmt(e.start))}${e.end?' al '+esc(fmt(e.end)):' (en curso)'}</h2>${S.procs.filter(x=>x.episodeId===e.id).map(x=>`<p><i>${esc(x.type)}:</i> ${esc(x.name)}${x.detail?' · '+esc(x.detail):''} (${esc(fmt(x.date))})</p>`).join('')}${evosOf(e.id).slice().reverse().map(ev).join('')}`).join('')}</body></html>`}
+  <h2>Evoluciones y estudios</h2>${items.map(ev).join('')||'<p>Sin registros.</p>'}</body></html>`}
 
 /* ---------- Modales ---------- */
 const TPL={Control:'Estado general bueno. Mucosas rosadas, TLLC < 2 s. Ganglios sin particularidades. Auscultación cardiopulmonar normal. Abdomen blando, no doloroso.',Vacunación:'Estado general bueno. Mucosas rosadas. Auscultación normal. Apto para vacunar.',Consulta:'',Urgencia:'Estado de conciencia:\nDeshidratación:\nMucosas y TLLC:\nDolor:',['Control post-quirúrgico']:'Herida limpia, sin secreción ni inflamación. Puntos en su lugar.'};
@@ -1113,7 +1249,7 @@ function turnoModal(col,time,petId,date){
   <label>Hora<select name="start">${SLOTS.map(t=>`<option${t===time?' selected':''}>${t}</option>`).join('')}</select></label>
   <label>Agenda<select name="col">${cols().map(c=>`<option value="${c.id}"${c.id===col?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
   <label>Duración<select name="dur"><option value="30">30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></label>
-  <label class="full">Tipo de turno<input name="type" list="tipos" placeholder="Control, vacunación, baño y corte…" required value="${esc(U.reprogType||'')}"><datalist id="tipos"><option>Control</option><option>Vacunación</option><option>Consulta</option><option>Baño y corte</option><option>Castración</option><option>Ecografía</option><option>Radiografía</option><option>Videoconsulta</option></datalist></label>
+  <label class="full">Tipo de turno<input name="type" list="tipos" placeholder="Control, vacunación, ecografía, extracción de sangre…" required value="${esc(U.reprogType||'')}"><datalist id="tipos"><option>Control</option><option>Vacunación</option><option>Consulta</option><option>Baño y corte</option><option>Castración</option><option>Ecografía</option><option>Radiografía</option><option>Videoconsulta</option><option>Ecografía abdominal</option><option>Radiografía</option><option>Ecocardiograma</option><option>Electrocardiograma</option><option>Extracción de sangre</option><option>Análisis de orina</option><option>Citología</option></datalist></label>
   </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog?'Reprogramar':'Dar turno'}</button></div></form>`);
 }
 
@@ -1184,16 +1320,22 @@ function showSearch(q){const s=$('#srch');q=norm(q.trim());if(q.length<2){hideSe
   s.classList.add('open')}
 
 /* ---------- Render ---------- */
+function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
+const DKEY='vete-borrador-v1';
+function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
+
 function render(){
   if(!allowed(U.view))U.view='inicio';
   applyP();
   $('#main').innerHTML=V[U.view]();
   const m=menuHTML();$('#side').innerHTML=m;$('#drawer').innerHTML=m;
   $('#tbrand').textContent=P.product;
+  if(U.focusCmp&&U.view==='ficha'){U.focusCmp=false;const el=document.querySelector('.composer [data-focus]');if(el){el.scrollIntoView({block:'center'});el.focus({preventScroll:true})}}
+  hydrate();
   {const me=ME();$('#role').innerHTML=S.users.filter(u=>u.active).map(u=>`<option value="${u.id}"${u.id===me.id?' selected':''}>${esc(u.name)}${u.name!==ROLES[u.role]?' · '+esc(ROLES[u.role]):''}</option>`).join('')}
 }
 function go(v){closeMenu();if(location.hash==='#'+v){U.view=v;render()}else location.hash=v;window.scrollTo(0,0)}
-function openFicha(id){const g=$('#gq');if(g)g.value='';if(U.petId!==id)U.epSel=null;U.petId=id;U.view='ficha';closeModal();closeMenu();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
+function openFicha(id){const g=$('#gq');if(g)g.value='';if(U.petId!==id){U.epSel=null;U.compose=null;U.hcf='todo';U.openEv=null}U.petId=id;U.view='ficha';closeModal();closeMenu();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
 function route(){const h=location.hash.slice(1);U.view=VIEWS.includes(h)?h:'inicio';closeMenu();render()}
 function addToCart(k){
   const[t,id]=k.split(':');const l=U.cart.find(x=>x.k===k);
@@ -1255,11 +1397,16 @@ document.addEventListener('click',e=>{
     <label>Fecha de nacimiento<input type="date" name="birth" required></label><label>Peso<input name="weight" inputmode="decimal" placeholder="kg (aves en g)"></label>
     ${canClin()?'<label class="check full"><input type="checkbox" name="startnow" checked> Empezar la consulta ahora</label>':''}
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
-  case 'consulta':if(canClin())evoModal(null,'');break;
-  case 'evo':if(canClin())evoModal(id);break;
+  case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
+  case 'cmpcancel':U.compose=null;U.draft=null;saveDraft();render();break;
+  case 'hcf':U.hcf=b.dataset.k;render();break;
+  case 'tlgo':{const v=S.visits.find(x=>x.id===id);if(!v)break;if((U.hcf||'todo')!=='todo'&&(U.hcf==='est')!==isEst(v))U.hcf='todo';U.openEv=id;render();const el=document.getElementById('ev-'+id);if(el){el.open=true;hydrate();el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}break}
+  case 'fopen':{const w=window.open('','_blank');FDB.url(b.dataset.fid).then(u=>{if(!u){if(w)w.close();toast('No se encontró el archivo en este navegador');return}if(w)w.location.href=u;else window.open(u,'_blank')});break}
+  case 'fdl':FDB.url(b.dataset.fid).then(u=>{if(!u){toast('No se encontró el archivo en este navegador');return}const a=document.createElement('a');a.href=u;a.download=b.dataset.name||'archivo';document.body.appendChild(a);a.click();a.remove()});break;
+  case 'probedit':{const x=probsOf(pet(U.petId)).find(q=>q.id===id);if(!x||!canClin())break;modal(`${mh('Editar problema')}<form data-form="probedit" data-id="${id}"><label>Nombre<input name="name" required value="${esc(x.name)}"></label><label class="check" style="margin-top:10px"><input type="checkbox" name="chron" ${x.status==='cronico'?'checked':''}> Es crónico (queda siempre a la vista)</label><p class="note">Desde ${fmt(x.since)}. Para darlo por terminado usá "Resolver" en la ficha.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'aplicar':{const p=pet(U.petId),opts=S.products.filter(x=>x.kind);modal(`${mh('Aplicar vacuna o antiparasitario · '+p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x=>`<option value="${x.id}">${esc(x.name)}${x.lote?' · lote '+esc(x.lote):''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label></div><label class="check" style="margin-top:10px"><input type="checkbox" name="cargo" checked> Cargar a la cuenta del dueño</label><p class="note">Queda en la libreta, en la historia clínica y se programa el recordatorio de la próxima dosis.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`);break}
   case 'epsel':U.epSel=id;render();break;
   case 'evoall':U.evoAll=!U.evoAll;render();break;
-  case 'attnew':evoModal(null,U.attend?U.attend.reason:'');break;
   case 'attcancel':U.attend=null;U.fromAppt=null;U.fromQueue=null;render();break;
   case 'tpl':{const f=b.closest('form'),t=TPL[b.dataset.k]||'',n=f.querySelector('[name=note]');n.value=n.value.trim()?n.value.trim()+'\n'+t:t;n.focus();break}
   case 'epclose':{const e=S.episodes.find(x=>x.id===id),pr=probsOf(pet(e.petId)).filter(x=>e.problems.includes(x.id)&&x.status==='activo');modal(`${mh('Cerrar episodio: '+e.title)}<form data-form="epclose" data-id="${id}"><label>Resumen del episodio (epicrisis)<textarea name="sum" style="min-height:110px" placeholder="Evolución, tratamiento realizado, estado al cierre e indicaciones"></textarea></label>${pr.length?`<p style="margin:12px 0 4px"><b style="font-size:14px">Problemas activos de este episodio</b></p>${pr.map(x=>`<label class="check"><input type="checkbox" name="res_${x.id}" checked> Marcar "${esc(x.name)}" como resuelto</label>`).join('')}`:''}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar episodio</button></div></form>`);break}
@@ -1321,7 +1468,7 @@ document.addEventListener('click',e=>{
   case 'cerrarcaja':{const c=cajaHoy(),efe=c.open.amount+sum(c.ms.filter(m=>m.pay==='Efectivo').map(m=>m.type==='in'?m.amount:-m.amount));modal(`${mh('Cerrar caja')}<form data-form="cerrarcaja" data-exp="${efe}"><p>Según el sistema tendría que haber <b>${money(efe)}</b> en efectivo (fondo inicial + cobros en efectivo − pagos en efectivo).</p><label>Efectivo contado<input name="counted" type="number" min="0" value="${efe}" required></label><p class="note">Si hay diferencia queda registrada con tu nombre y la hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar caja</button></div></form>`);break}
   case 'selall':{const ids=reminders().filter(r=>!S.notified[r.id]).map(r=>r.id),any=ids.some(i=>U.sel[i]);U.sel={};if(!any)ids.forEach(i=>U.sel[i]=true);render();break}
   case 'bulkmail':{const ids=reminders().filter(r=>U.sel[r.id]&&!S.notified[r.id]);if(!ids.length)break;const noMail=ids.filter(r=>!client(pet(r.petId).clientId).email).length;modal(`${mh(`Avisar a ${ids.length} dueños`)}<form data-form="bulkmail"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS (${ids.length} mensajes, te quedan ${S.smsCredit})</option><option value="Email">Email (${ids.length-noMail} con email cargado)</option></select></label><span></span><label class="full">Mensaje<textarea name="tpl" style="min-height:120px">Hola {dueño}, te escribimos de ${esc(P.clinic)}. A {mascota} le toca la {producto} el {fecha}. Respondé este mensaje o llamanos al ${esc(branch().tel||'')} para sacar turno.</textarea></label></div><p class="note">{dueño}, {mascota}, {producto} y {fecha} se completan solos. Por SMS, cada 160 caracteres cuentan como un mensaje.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);break}
-  case 'adduser':modal(`${mh('Agregar usuario')}<form data-form="user"><div class="fg"><label class="full">Nombre y apellido<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Rol<select name="role">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><p class="note">En el sistema real le llega un email para crear su contraseña.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'adduser':modal(`${mh('Agregar usuario')}<form data-form="user"><div class="fg"><label class="full">Nombre y apellido<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Rol<select name="role" id="newrole">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k==='vet'?' selected':''}>${v}</option>`).join('')}</select></label><div class="full" id="agbox"><label class="check"><input type="checkbox" name="mkcol" checked> Crearle su agenda de turnos en</label><select name="colbr" aria-label="Sucursal de la agenda" style="margin-top:6px">${S.branches.map(b=>`<option value="${b.id}"${b.id===BR()?' selected':''}>${esc(b.name)}</option>`).join('')}</select></div></div><p class="note">En el sistema real le llega un email para crear su contraseña.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'toguser':{const u=S.users.find(x=>x.id===id);u.active=!u.active;log(`${u.active?'Dio':'Quitó'} acceso a ${u.name}`);save();render();break}
   case 'branchpick':closeMenu();modal(`${mh('Elegí la sucursal')}<div style="display:grid;gap:8px">${S.branches.map(b=>`<button class="petcard" data-act="setbranch" data-id="${b.id}" style="${b.id===BR()?'border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)':''}"><b>${esc(b.name)}</b><span class="small">${esc(b.addr||'')} · ${S.appts.filter(a=>(a.br||'b1')===b.id&&a.date===TODAY).length} turnos hoy</span></button>`).join('')}</div>${can('admin')?'<div class="mf"><button class="btn" data-act="cfgvet">Administrar sucursales</button></div>':''}`);break;
   case 'setbranch':P.branchId=id;saveP();U.agDate=TODAY;closeModal();render();toast('Estás en '+branch().name);break;
@@ -1346,8 +1493,8 @@ document.addEventListener('click',e=>{
   case 'tmove':{const i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=P.tiles.length)break;const t=P.tiles[i];P.tiles[i]=P.tiles[j];P.tiles[j]=t;saveP();render();const nb=document.querySelector(`[data-act=tmove][data-i="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-act=tmove][data-i="${j}"]`);if(nb)nb.focus();break}
   case 'apreset':{const keep={product:P.product,clinic:P.clinic,branchId:P.branchId};P=Object.assign(DEFAULT_P(),keep);saveP();render();toast('Apariencia restablecida');break}
   case 'reset':closeMenu();modal(`${mh('Reiniciar datos de ejemplo')}<p>Elegí cómo arrancar. Se borra todo lo que cargaste en este navegador; tu apariencia se mantiene.</p><div style="display:grid;gap:8px;margin-top:10px"><button class="petcard" data-act="doreset"><b>Con datos de ejemplo</b><span class="small">Clientes, turnos, internados y 90 días de ventas inventados, para recorrer todo.</span></button><button class="petcard" data-act="doempty"><b>Vacío, para cargar mis datos</b><span class="small">Sin clientes ni movimientos. Quedan productos, servicios, proveedores y agendas de ejemplo para editar.</span></button></div><div class="mf"><button class="btn" data-act="close">Cancelar</button></div>`);break;
-  case 'doempty':{S=seed();for(const k of ['clients','pets','visits','apps','appts','queue','hosp','boarding','charges','cash','sales','purchases','messages','log'])S[k]=[];S.hist={b1:{},b2:{}};S.notified={};S.cajaOpen={};S.ticket={b1:0,b2:0};S.branches=S.branches.slice(0,1);S.cols=S.cols.filter(c=>(c.br||'b1')==='b1');S.settings.onlineCols=S.settings.onlineCols.filter(id=>S.cols.some(c=>c.id===id));P.branchId='';saveP();U.cart=[];U.saleClient='';U.appC='';U.petId=null;U.clientId=null;save();closeModal();go('inicio');toast('Listo: sistema vacío para cargar tus datos');break}
-  case 'doreset':S=seed();U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
+  case 'doempty':{S=seed();migrate7(S);for(const k of ['clients','pets','visits','apps','appts','queue','hosp','boarding','charges','cash','sales','purchases','messages','log'])S[k]=[];S.hist={b1:{},b2:{}};S.notified={};S.cajaOpen={};S.ticket={b1:0,b2:0};S.branches=S.branches.slice(0,1);S.cols=S.cols.filter(c=>(c.br||'b1')==='b1');S.settings.onlineCols=S.settings.onlineCols.filter(id=>S.cols.some(c=>c.id===id));P.branchId='';saveP();U.cart=[];U.saleClient='';U.appC='';U.petId=null;U.clientId=null;save();closeModal();go('inicio');toast('Listo: sistema vacío para cargar tus datos');break}
+  case 'doreset':S=seed();migrate7(S);U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
   }
 });
 function vencModal(){const ven=vencidos();modal(`${mh(`Turnos vencidos (${ven.length})`)}<p class="small">Tenían turno y no vinieron. Reprogramá o avisale al dueño.</p>${ven.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${fmtS(a.date)} ${a.start} · ${esc(c.name)} · ${esc(c.tel)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: ${p.name} tenía turno el ${fmtS(a.date)} para ${a.type.toLowerCase()}. ¿Te damos uno nuevo?`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm pri" data-act="reprog" data-id="${a.id}">Reprogramar</button></div></div>`}).join('')||'<p class="small">No hay turnos vencidos.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
@@ -1358,6 +1505,31 @@ document.addEventListener('submit',async e=>{
   const f=e.target,fd=Object.fromEntries(new FormData(f)),who=ME().name;
   const num=s=>parseFloat(String(s||'').replace(',','.'));
   switch(f.dataset.form){
+  case 'evonew':{const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null;
+    const fl=await storeFiles(f.querySelector('[name=files]').files),text=[(fd.note||'').trim(),fl.text].filter(Boolean).join('\n\n');
+    let w=num(fd.peso);const probs=probsOf(p);let np=null;
+    const tagged=probs.filter(x=>fd['pr_'+x.id]);
+    if(!text&&isNaN(w)&&!fd.temp&&!fd.fc&&!fd.fr&&!tagged.length&&!(fd.newprob||'').trim()&&!fl.files.length){toast('Escribí la evolución');break}
+    if((fd.newprob||'').trim()){np={id:uid(),name:fd.newprob.trim(),status:'activo',since:TODAY,resolved:''};probs.push(np);tagged.push(np)}
+    if(!isNaN(w)){if(p.sp==='Ave')w=w/1000;p.weight=w}
+    const v={br:BR(),id:uid(),petId:p.id,date:TODAY,time:nowT(),prof:fd.prof||who,motivo:(fd.motivo||'').trim()||'Evolución',note:text,files:fl.files,peso:isNaN(w)?null:w,temp:isNaN(num(fd.temp))?null:num(fd.temp),fc:fd.fc||null,fr:fd.fr||null,probs:tagged.map(x=>x.name)};
+    S.visits.push(v);
+    if(att&&fd.cargo){const sv=svc(/urgen/i.test(att.reason)?'Consulta de urgencia':'Consulta');S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${sv.name} · ${p.name}`,amount:sv.price,paid:false})}
+    if(att)finishAttend();U.compose=null;U.draft=null;saveDraft();U.openEv=v.id;U.hcf=U.hcf==='est'?'todo':U.hcf;log(`Cargó una evolución de ${p.name}`);save();render();toast('Evolución guardada');break}
+  case 'estnew':{const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null,name=(fd.name||'').trim();
+    if(!name){toast('Poné qué estudio es');break}
+    const fl=await storeFiles(f.querySelector('[name=files]').files),text=[(fd.note||'').trim(),fl.text].filter(Boolean).join('\n\n');
+    if(!text&&!fl.files.length){toast('Escribí el informe o adjuntá el archivo');break}
+    const date=fd.date||TODAY,v={br:BR(),id:uid(),petId:p.id,kind:'estudio',date,time:date===TODAY?nowT():'',prof:fd.prof||who,motivo:name,note:text,files:fl.files,probs:[]};
+    S.visits.push(v);
+    const sv=att&&estSvc(name);if(sv&&fd.cargo)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${sv.name} · ${p.name}`,amount:sv.price,paid:false});
+    if(att)finishAttend();U.compose=null;U.draft=null;saveDraft();U.openEv=v.id;U.hcf=U.hcf==='evo'?'todo':U.hcf;log(`Cargó el estudio ${name} de ${p.name}`);save();render();toast('Estudio cargado');break}
+  case 'probedit':{const p=pet(U.petId),x=probsOf(p).find(q=>q.id===f.dataset.id);x.name=fd.name.trim();x.status=fd.chron?'cronico':(x.status==='cronico'?'activo':x.status);log(`Editó el problema ${x.name} de ${p.name}`);save();closeModal();render();break}
+  case 'aplicar':{const p=pet(U.petId),c=client(p.clientId),pr=prod(fd.prod),date=fd.date||TODAY,nx=addDays(date,pr.every);
+    S.apps.push({br:BR(),id:uid(),petId:p.id,prod:pr.id,date,lote:pr.lote,next:nx});pr.stock=Math.max(0,pr.stock-1);
+    S.visits.push({br:BR(),id:uid(),petId:p.id,date,time:date===TODAY?nowT():'',prof:who,motivo:pr.kind==='vacuna'?'Vacunación':'Desparasitación',note:`Aplicó ${pr.name}${pr.lote?` (lote ${pr.lote})`:''}. Próxima dosis: ${fmt(nx)}.`,files:[],probs:[]});
+    if(fd.cargo)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${pr.name} · ${p.name}`,amount:pr.price,paid:false});
+    log(`Aplicó ${pr.name} a ${p.name}`);save();closeModal();render();toast(`Aplicada. Próxima dosis: ${fmt(nx)}`);break}
   case 'evo':{const p=pet(U.petId),c=client(p.clientId);
     const hasText=(fd.note||'').trim(),nfiles=(f.querySelector('[name=files]').files||[]).length;
     if(!hasText&&!fd.ap1&&!(fd.ptype&&(fd.pname||'').trim())&&!fd.peso&&!fd.temp&&!fd.fc&&!fd.fr&&!(fd.newprob||'').trim()&&!nfiles){toast('Escribí la evolución o cargá algún dato');break}
@@ -1377,7 +1549,7 @@ document.addEventListener('submit',async e=>{
     U.attend=null;U.epSel=ep.id;log(`Cargó una evolución de ${p.name} (${ep.title})`);save();closeModal();render();toast(applied.length?`Guardado. Próxima dosis: ${fmt(addDays(TODAY,applied[0].every))}`:'Evolución guardada');break}
   case 'evoquick':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if(U.attend&&U.attend.petId===p.id){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Evolución',note:fd.note.trim(),files:[]});log(`Evolucionó a ${p.name} (${e.title})`);save();render();toast('Evolución guardada');break}
   case 'epclose':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if((fd.sum||'').trim())S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Cierre',note:fd.sum.trim(),files:[]});for(const x of probsOf(p))if(fd['res_'+x.id]){x.status='resuelto';x.resolved=TODAY}e.status='cerrado';e.end=TODAY;log(`Cerró el episodio ${e.title} de ${p.name}`);save();closeModal();render();toast('Episodio cerrado');break}
-  case 'probadd':{const p=pet(U.petId),x={id:uid(),name:fd.name.trim(),status:'activo',since:TODAY,resolved:''};probsOf(p).push(x);const e=S.episodes.find(q=>q.id===U.epSel);if(e&&e.status==='abierto')e.problems.push(x.id);log(`Agregó el problema ${x.name} a ${p.name}`);save();render();toast('Problema agregado');break}
+  case 'probadd':{const p=pet(U.petId),x={id:uid(),name:fd.name.trim(),status:fd.chron?'cronico':'activo',since:TODAY,resolved:''};probsOf(p).push(x);log(`Agregó el problema ${x.name} a ${p.name}`);save();render();toast('Problema agregado');break}
   case 'proc':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);S.procs.push({id:uid(),petId:p.id,episodeId:e.id,date:fd.date,type:fd.type,name:fd.name.trim(),detail:(fd.detail||'').trim()});log(`Registró ${fd.type.toLowerCase()} de ${p.name}: ${fd.name.trim()}`);save();closeModal();render();toast('Guardado');break}
   case 'turno':{S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur,status:'confirmado'});
     if(U.reprog){const old=S.appts.find(x=>x.id===U.reprog);if(old)old.status='reprogramado';U.reprog=null;U.reprogType=''}
@@ -1388,7 +1560,7 @@ document.addEventListener('submit',async e=>{
   case 'nuevo':{const cid=uid(),pid=uid();let w=num(fd.weight);if(fd.sp==='Ave'&&!isNaN(w))w=w/1000;
     S.clients.push({id:cid,name:fd.name.trim(),tel:fd.tel.trim(),dni:fd.dni,email:fd.email,zona:''});
     S.pets.push({id:pid,clientId:cid,name:fd.pname.trim(),sp:fd.sp,breed:fd.breed||'Mestizo',sex:fd.sex,neut:false,birth:fd.birth,weight:isNaN(w)?0:w,alerts:[]});
-    log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);toast('Paciente creado');if(fd.startnow)evoModal(null,'Primera consulta');break}
+    log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);if(fd.startnow){U.compose='evo';U.composeMotivo='Primera consulta';U.focusCmp=true;render()}toast('Paciente creado');break}
   case 'alerta':pet(U.petId).alerts.push(fd.text.trim());save();closeModal();render();break;
   case 'nota':{const h=S.hosp.find(x=>x.id===f.dataset.id);h.notes.push({date:TODAY,time:nowT(),who,text:fd.text.trim()});if(!h.episodeId||!S.episodes.some(e=>e.id===h.episodeId)){const e={id:uid(),petId:h.petId,br:h.br||BR(),type:'Internación',title:h.reason,start:h.since,end:null,status:'abierto',problems:[]};S.episodes.push(e);h.episodeId=e.id}S.visits.push({br:BR(),id:uid(),petId:h.petId,episodeId:h.episodeId,date:TODAY,time:nowT(),prof:who,motivo:'Evolución',note:fd.text.trim(),files:[]});log(`Cargó evolución de ${pet(h.petId).name}`);save();render();toast('Evolución guardada');break}
   case 'indic':{const h=S.hosp.find(x=>x.id===f.dataset.id),fr=+fd.freq,fi=+fd.first;h.plan.push({id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()});save();closeModal();render();break}
@@ -1429,7 +1601,7 @@ document.addEventListener('submit',async e=>{
       if(fd.ch==='SMS'){const parts=Math.max(1,Math.ceil(text.length/160));if(S.smsCredit<parts){skip++;continue}S.smsCredit-=parts}
       S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});S.notified[r.id]={date:TODAY,ch:fd.ch};n++}
     U.sel={};log(`Mandó ${n} recordatorios por ${fd.ch}`);save();closeModal();render();toast(`${n} ${fd.ch==='SMS'?'SMS':'emails'} enviados (simulado)${skip?` · ${skip} sin ${fd.ch==='SMS'?'crédito':'email'}`:''}`);break}
-  case 'user':S.users.push({id:uid(),name:fd.name.trim(),email:fd.email.trim(),role:fd.role,active:true});log(`Agregó a ${fd.name.trim()} como ${ROLES[fd.role]}`);save();closeModal();render();toast('Usuario agregado');break;
+  case 'user':{const u={id:uid(),name:fd.name.trim(),email:fd.email.trim(),role:fd.role,active:true};S.users.push(u);let msg='Usuario agregado';if(fd.mkcol&&fd.role==='vet'){const col={id:uid(),name:agName(u.name),br:fd.colbr||BR(),user:u.id};S.cols.push(col);msg=`Usuario y agenda «${col.name}» creados`}log(`Agregó a ${u.name} como ${ROLES[fd.role]}`);save();closeModal();render();toast(msg);break}
   case 'branch':{const id=f.dataset.id,data={name:fd.name.trim(),addr:fd.addr.trim(),tel:fd.tel.trim()};if(id)Object.assign(S.branches.find(b=>b.id===id),data);else{const nid=uid();S.branches.push(Object.assign({id:nid},data));const cid=uid();S.cols.push({id:cid,name:'Consultorio 1',br:nid});S.settings.onlineCols.push(cid);S.ticket[nid]=0}log(`Guardó la sucursal ${data.name}`);save();closeModal();render();toast('Sucursal guardada');break}
   case 'col':{const cid=uid();S.cols.push({id:cid,name:fd.name.trim(),br:f.dataset.id});if(fd.online)S.settings.onlineCols.push(cid);log(`Agregó la agenda ${fd.name.trim()}`);save();closeModal();render();toast('Agenda agregada');break}
   case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:ME().name,date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
@@ -1446,6 +1618,7 @@ document.addEventListener('submit',async e=>{
 });
 
 document.addEventListener('input',e=>{
+  {const t=e.target;if(t.form&&t.form.classList&&t.form.classList.contains('composer')&&['note','motivo','name'].includes(t.name)){if(!U.draft||U.draft.pid!==U.petId)U.draft={pid:U.petId};const k=t.form.dataset.form;if(t.name==='note')U.draft[k]=t.value;if(t.name==='motivo')U.draft.motivo=t.value;if(t.name==='name')U.draft.estname=t.value;clearTimeout(U.dT);U.dT=setTimeout(saveDraft,400)}}
   const t=e.target;
   if(t.id==='q'){U.q=t.value;$('#plist').innerHTML=U.cliTab==='mascotas'?listPets():listClients()}
   if(t.id==='gq')showSearch(t.value);
@@ -1466,6 +1639,8 @@ document.addEventListener('change',e=>{
     if(k==='admin'&&!t.checked&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.checked=true;toast('Tiene que quedar al menos una persona con Administración');return}
     u.perms=PERM.map(p=>p[0]).filter(x=>ps.has(x));log(`${t.checked?'Dio':'Quitó'} el permiso «${PERM.find(p=>p[0]===k)[1]}» a ${u.name}`);save();render()}
   if(t.dataset.urole){const u=S.users.find(x=>x.id===t.dataset.urole);if(permsOf(u).includes('admin')&&!ROLE_PERMS[t.value].includes('admin')&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.value=u.role;toast('Tiene que quedar al menos una persona con Administración');return}u.role=t.value;delete u.perms;log(`Cambió el rol de ${u.name} a ${ROLES[u.role]}`);save();render()}
+  if(t.name==='files'&&t.closest&&t.closest('.composer')){const o=t.closest('label').querySelector('.fsel');if(o)o.textContent=t.files.length?[...t.files].map(x=>x.name).join(', '):'Ningún archivo elegido'}
+  if(t.id==='newrole'){const bx=$('#agbox');if(bx)bx.style.display=t.value==='vet'?'':'none'}
   if(t.id==='evoep'){const nw=t.value==='new';$('#newep').style.display=nw?'':'none';t.form.querySelector('[name=cargo]').checked=nw}
   if(t.id==='petphoto'&&t.files&&t.files[0]){toSquare(t.files[0]).then(src=>{if(!src){toast('No se pudo leer la imagen');return}const p=pet(U.petId);p.photo=src;log(`Cambió la foto de ${p.name}`);if(save())toast('Foto guardada');render()})}
   if(t.id==='apcolor'){P.accent=t.value;saveP();render()}
