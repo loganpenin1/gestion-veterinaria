@@ -484,6 +484,16 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 @container (max-width:700px){.secbar{display:flex;overflow-x:auto;scrollbar-width:thin}.sec{flex:0 0 auto;min-width:92px}}
 .kv{display:grid;gap:2px;padding:9px 0;border-top:1px solid var(--line)}.kv b{font-size:15px;overflow-wrap:anywhere}
 .nturn{display:grid;gap:1px;padding:4px 0}.nturn b{font-size:15px}
+
+.cobros{margin-bottom:18px}
+.cobgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.cobc{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:2px;align-content:start}
+.cobh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}
+.cobi{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.cobi>div{min-width:0}
+.cobamt{background:none;border:1px solid transparent;border-radius:8px;padding:4px 6px;font:700 15px Inter,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+.cobamt:hover{border-color:var(--line);background:var(--soft)}
+.cobf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -928,7 +938,7 @@ V.ficha=()=>{
     <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin()?`<button class="btn sm" data-act="nutri">${p.nutri?'Editar':'Cargar plan'}</button>`:''}</div>${p.nutri?`<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes?`<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>`:''}`:'<p class="small" style="margin:0">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni||'—')}${c.zona?' · '+esc(c.zona):''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email?`<div class="small">${esc(c.email)}</div>`:''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat',16)} WhatsApp</a>${sal&&can('venta')?`<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar ${money(sal)}</button>`:''}</div>
-      <div class="row" style="margin-top:10px"><span>Cuenta</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>
+      ${can('venta')?`<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal?pill([money(sal)+' a cobrar','bad']):pill(['Al día','ok'])}</div>`:''}
       ${others.length?`<div class="row"><span>Otras mascotas</span><span>${others.map(o=>`<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>`:''}
       ${next.length?`<div class="kv"><span class="small">Próximos turnos</span>${next.map(a=>`<div class="nturn"><b>${a.date===TODAY?'Hoy':fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('')}</div>`:''}</section>
   </aside>
@@ -977,6 +987,7 @@ V.mostrador=()=>{
   const cl=U.saleClient?client(U.saleClient):null,pc=cl?pending(cl.id).filter(ch=>!U.cart.some(l=>l.k==='c:'+ch.id)):[];
   const total=sum(U.cart.map(l=>l.price*l.qty));
   return `<div class="head"><div><h1>Mostrador</h1><p class="sub">Venta de productos y servicios, cobro de consultas e internación</p></div></div>
+  ${cobrosHTML()}
   <div class="pos">
     <section class="panel"><input id="ps" type="search" placeholder="Buscá producto o servicio, o escaneá el código" value="${esc(U.ps)}" aria-label="Buscar producto"><div class="catalog" id="catalog">${catalog()}</div></section>
     <section class="panel"><h2>Ticket</h2>
@@ -1318,14 +1329,12 @@ function composer(p,k){const att=U.attend&&U.attend.petId===p.id?U.attend:null,d
     <div class="cmpopt"><details><summary>Signos vitales</summary><div class="fg4"><label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label><label>T° (°C)<input name="temp" inputmode="decimal" placeholder="38,5"></label><label>FC<input name="fc" inputmode="numeric" placeholder="lpm"></label><label>FR<input name="fr" inputmode="numeric" placeholder="rpm"></label></div></details>
     <details><summary>Problemas</summary>${act.length?`<div class="chips" style="margin:6px 0 0">${act.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<input name="newprob" placeholder="Problema nuevo (opcional)" style="margin-top:8px"></details>
     <details><summary>Adjuntar archivo</summary><label class="fdrop">${ic('file',20)}<span><b>Elegir fotos, PDF o documentos</b><span class="small fsel">Ningún archivo elegido</span></span><input type="file" name="files" multiple accept="image/*,.pdf,.doc,.docx,.txt"></label></details></div>
-    ${att?`<label class="check"><input type="checkbox" name="cargo" checked> Cargar ${esc(sv.name.toLowerCase())} a la cuenta del dueño (${money(sv.price)})</label>`:''}
     <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar evolución</button></div></form>`}
   const nm=d.estname!==undefined?d.estname:(att?att.reason:''),sv=att&&estSvc(nm);
   return `<form class="composer est" data-form="estnew"><div class="cmph"><b>${ic('flask',18)} Estudio complementario</b><span class="cmpmeta">${prof}${att?`<span class="small">${esc(att.label)}</span>`:''}</span></div>
     <div class="fg"><label>Estudio${comboHTML('est',`name="name" data-focus required placeholder="Elegí o escribí: ecografía, hemograma…" value="${esc(nm)}"`)}</label><label>Fecha del estudio<input type="date" name="date" value="${TODAY}" max="${TODAY}"></label></div>
     <textarea name="note" placeholder="Informe o resultados: escribilo o pegalo acá…" aria-label="Informe" style="margin-top:10px">${esc(d.estnew||'')}</textarea>
     <label class="fdrop">${ic('file',22)}<span><b>Adjuntar PDF, Word, imagen o texto</b><span class="small fsel">Los PDF se ven dentro de la historia. Los .txt se pegan en el informe.</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*"></label>
-    ${sv?`<label class="check"><input type="checkbox" name="cargo" checked> Cargar ${esc(sv.name.toLowerCase())} a la cuenta del dueño (${money(sv.price)})</label>`:''}
     <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar estudio</button></div></form>`}
 function hcHTML(p){const c=client(p.clientId),items=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const ev=v=>`<div class="e"><b>${esc(fmt(v.date))} ${esc(v.time||'')}</b> · ${isEst(v)?'<i>Estudio:</i> ':''}${esc(evTitle(v))}${v.prof?' · '+esc(v.prof):''}${v.note?`<p>${esc(v.note).replace(/\n/g,'<br>')}</p>`:''}${[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+v.temp+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ')?`<p>${esc([v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+v.temp+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · '))}</p>`:''}${(v.probs||[]).length?`<p><i>Problemas:</i> ${esc(v.probs.join(', '))}</p>`:''}${(v.files||[]).length?`<p><i>Adjuntos:</i> ${esc(v.files.map(f=>typeof f==='string'?f:f.name).join(', '))}</p>`:''}</div>`;
@@ -1426,15 +1435,15 @@ function askSave(f,fd,k){const p=pet(U.petId),att=U.attend&&U.attend.petId===p.i
     extra=(vit.length?`<p style="margin:8px 0 0"><b>Signos vitales:</b> ${esc(vit.join(' · '))}</p>`:'')+(probs.length?`<div style="margin-top:6px">${probs.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}</div>`:'');
     const st=detectStudy(fd.motivo,note),ap=!st&&detectApps(p,fd.motivo,note);
     if(st)extra+=`<div class="detbox est"><label class="check" style="min-height:0"><input type="checkbox" id="asest" checked> Guardar en <b>Estudios complementarios</b> como «${esc(st.name)}»</label><p class="small" style="margin:4px 0 0 30px">Lo detecté por ${st.by}. Si es una evolución común, destildalo.</p></div>`;
-    if(ap)extra+=`<div class="detbox lib"><b>${ic('syringe',16)} Libreta sanitaria</b><p class="small" style="margin:2px 0 6px">Parece ${ap.kinds.map(k=>k==='vacuna'?'una vacunación':'una desparasitación').join(' y ')}. Tildá lo que aplicaste: queda en la libreta con la fecha de la próxima dosis y se descuenta del stock.</p>${ap.prods.map(x=>`<label class="check" style="min-height:0"><input type="checkbox" data-app="${x.id}" ${ap.checked.includes(x.id)?'checked':''}> ${esc(x.name)} <span class="small">${x.lote?'· lote '+esc(x.lote)+' ':''}· próxima ${fmtS(addDays(TODAY,x.every))}</span></label>`).join('')}<label class="check" style="min-height:0;margin-top:4px"><input type="checkbox" id="appcargo" checked> Cargar lo aplicado a la cuenta del dueño</label></div>`;
+    if(ap)extra+=`<div class="detbox lib"><b>${ic('syringe',16)} Libreta sanitaria</b><p class="small" style="margin:2px 0 6px">Parece ${ap.kinds.map(k=>k==='vacuna'?'una vacunación':'una desparasitación').join(' y ')}. Tildá lo que aplicaste: queda en la libreta con la fecha de la próxima dosis.</p>${ap.prods.map(x=>`<label class="check" style="min-height:0"><input type="checkbox" data-app="${x.id}" ${ap.checked.includes(x.id)?'checked':''}> ${esc(x.name)} <span class="small">${x.lote?'· lote '+esc(x.lote)+' ':''}· próxima ${fmtS(addDays(TODAY,x.every))}</span></label>`).join('')}</div>`;
     if(st)rows[3]=['Se guarda como','Estudio complementario'];}
   else{const name=(fd.name||'').trim();if(!name){toast('Poné qué estudio es');return}if(!note&&!files.length){toast('Escribí el informe o adjuntá el archivo');return}
     rows=[['Paciente',p.name],['Estudio',name],['Fecha del estudio',fd.date&&fd.date!==TODAY?fmt(fd.date):'Hoy'],['Cargado por',prof]]}
-  const sv=att&&fd.cargo?(k==='evo'?svc(/urgen/i.test(att.reason)?'Consulta de urgencia':'Consulta'):estSvc(fd.name)):null;
+  const sv=att?(k==='evo'?consultSvc(att):estSvc(fd.name)):null;
   const isSt=k!=='evo'||/id="asest"/.test(extra);modal(`${mh(isSt?'¿Guardar el estudio?':'¿Guardar la evolución?')}<dl class="cfm">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
     ${note?`<div class="cfmtxt">${esc(note)}</div>`:`<p class="small">${k==='evo'?'Sin texto.':'Sin informe escrito: queda el archivo adjunto.'}</p>`}${extra}
     ${files.length?`<p style="margin:8px 0 0"><b>Adjuntos:</b> ${esc(files.join(', '))}</p>`:''}
-    ${sv||att?`<p style="margin:10px 0 0">${sv?`Se carga <b>${esc(sv.name.toLowerCase())}</b> (${money(sv.price)}) a la cuenta del dueño.`:''}${att?` El turno queda como atendido.`:''}</p>`:''}
+    ${sv||att?`<p style="margin:10px 0 0">${att?'El turno queda como atendido. ':''}${sv?`Caja lo va a ver para cobrar${can('venta')?` (${esc(sv.name.toLowerCase())}, ${money(sv.price)})`:''}.`:''}</p>`:''}
     <p class="note">Queda registrada con tu nombre, fecha y hora, y después no se puede modificar.</p>
     <div class="mf"><button type="button" class="btn" data-act="close">Seguir editando</button><button type="button" class="btn pri" data-act="cmpok" data-k="${k}">${ic('check',18)} Sí, guardar</button></div>`);
   setTimeout(()=>{const b=$('#modal [data-act=cmpok]');if(b)b.focus()},0)}
@@ -1487,6 +1496,7 @@ function notifs(){const me=ME(),col=myCol(),out=[],isRec=me.role==='rec'||can('a
       for(const v of S.visits.filter(v=>isEst(v)&&v.date>=addDays(TODAY,-2)&&v.prof!==me.name&&mine.has(v.petId)))out.push({id:'est:'+v.id,ic:'flask',c:'#0B7285',t:`Resultado: ${v.motivo} de ${pet(v.petId).name}`,d:`Cargado por ${v.prof||'—'}${(v.files||[]).length?' · con archivo':''}`,time:v.date===TODAY?(v.time||''):fmtS(v.date),go:{pet:v.petId,ev:v.id}})}}
   if(can('avisos')||isRec){for(const a of B(S.appts).filter(a=>a.online&&a.status==='pedido'&&a.date>=TODAY).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)))out.push({id:'app:'+a.id,ic:'phone',c:'#6B2FA3',t:`${pet(a.petId).name} pidió turno desde la app`,d:`${a.date===TODAY?'Hoy':fmtS(a.date)} ${a.start} · ${a.type} · ${colName(a.col)}`,time:'',go:{appt:a.id}})}
   if(isRec){const pd=B(S.appts).filter(a=>a.date===TODAY&&a.status==='pedido'&&!a.online);if(pd.length)out.push({id:'conf:'+TODAY+':'+pd.map(a=>a.id).join(','),ic:'cal',c:'#1864AB',t:`${pd.length} turno${pd.length===1?'':'s'} de hoy sin confirmar`,d:pd.slice(0,3).map(a=>`${a.start} ${pet(a.petId).name}`).join(' · ')+(pd.length>3?'…':''),time:'',go:{v:'agenda'}})}
+  if(can('venta')){const pc=S.charges.filter(c=>!c.paid&&c.date>=addDays(TODAY,-1)&&c.src);if(pc.length){const n=new Set(pc.map(c=>c.clientId)).size;out.push({id:'cob:'+pc.map(c=>c.id).join(','),ic:'cash',c:'#2B8A3E',t:`${n} cuenta${n===1?'':'s'} con prestaciones para cobrar`,d:pc.slice(0,3).map(c=>c.concept).join(' · ')+(pc.length>3?'…':''),time:pc.map(c=>c.time||'').sort().pop()||'',go:{v:'mostrador'}})}}
   if(can('avisos')){const pr=pendRem();if(pr.length)out.push({id:'rem:'+TODAY+':'+pr.length,ic:'syringe',c:'#4C3BB0',t:`${pr.length} recordatorios de vacunas para enviar`,d:'Dueños con vacunas o desparasitaciones por vencer',time:'',go:{v:'avisos'}})}
   if(can('stock')){const low=S.products.filter(p=>p.stock<=p.min),ven=S.products.filter(p=>p.venc&&diff(p.venc,TODAY)<=30&&diff(p.venc,TODAY)>=0);
     if(low.length)out.push({id:'stock:'+TODAY+':'+low.map(p=>p.id).join(','),ic:'alert',c:'#A61E4D',t:`${low.length} producto${low.length===1?'':'s'} con stock bajo`,d:low.slice(0,3).map(p=>p.name).join(' · ')+(low.length>3?'…':''),time:'',go:{v:'stock'}});
@@ -1647,6 +1657,15 @@ function intSec(p,hs){
     ${epi?`<h4 class="ih">Epicrisis</h4><p class="evotxt epit">${esc(epi.note)}</p>`:''}
     <div class="inbtns" style="margin-top:12px">${h.active?`<button class="btn sm" data-act="hoja" data-id="${h.id}">Hoja de internación</button>${canClin()?`<button class="btn sm pri" data-act="alta" data-id="${h.id}">Dar de alta</button>`:''}`:epi?`<button class="btn sm" data-act="epiprint" data-id="${epi.id}">${ic('print',16)} Imprimir epicrisis</button>`:''}</div></div></details>`}).join('')||`<p class="small">${esc(p.name)} nunca estuvo internado.</p>`}`}
 
+/* ---------- cobro: lo clínico genera pendientes, caja cobra ---------- */
+function addCharge(p,name,amount,src){S.charges.push({id:uid(),clientId:p.clientId,petId:p.id,date:TODAY,time:nowT(),concept:`${name} · ${p.name}`,amount,paid:false,by:ME().name,src})}
+const consultSvc=att=>{if(!att)return null;const r=norm(att.reason);if(/vacun|desparasit|bano|baño|corte|peluq|unas|uñas/.test(r))return null;return svc(/urgen/.test(r)?'Consulta de urgencia':'Consulta')};
+function cobrosHTML(){const by={};for(const ch of S.charges.filter(c=>!c.paid))(by[ch.clientId]||(by[ch.clientId]=[])).push(ch);
+  const cs=Object.entries(by).map(([cid,chs])=>({c:client(cid),chs:chs.sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||''))),last:chs.reduce((m,x)=>(x.date+(x.time||''))>m?x.date+(x.time||''):m,'')})).filter(x=>x.c).sort((a,b)=>b.last.localeCompare(a.last));
+  if(!cs.length)return `<section class="panel cobros"><h2>Para cobrar</h2><p class="small" style="margin:0">No hay prestaciones pendientes. Lo que se registre en consultorio (consultas, vacunas, estudios, internación) aparece acá con su precio.</p></section>`;
+  return `<section class="panel cobros"><div class="ph"><h2>Para cobrar</h2><span class="small">${cs.length} cuenta${cs.length===1?'':'s'} · ${money(sum(cs.flatMap(x=>x.chs).map(x=>x.amount)))}</span></div><p class="small" style="margin:-4px 0 10px">Se arma solo con lo que registran los veterinarios, con los precios de la lista. Revisá, ajustá si hace falta y cobrá.</p>
+  <div class="cobgrid">${cs.map(({c,chs})=>`<div class="cobc"><div class="cobh"><b>${esc(c.name)}</b><span class="small">${esc(c.tel)}</span></div>${chs.map(ch=>`<div class="cobi"><div><span>${esc(ch.concept)}</span><div class="small">${ch.date===TODAY?'Hoy':fmtS(ch.date)}${ch.time?' '+esc(ch.time):''}${ch.by?' · '+esc(ch.by):''}</div></div><button class="cobamt" data-act="chadj" data-id="${ch.id}" title="Ajustar o bonificar">${money(ch.amount)}</button></div>`).join('')}<div class="cobf"><span>Total <b>${money(sum(chs.map(x=>x.amount)))}</b></span><button class="btn sm pri" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar</button></div></div>`).join('')}</div></section>`}
+
 function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
@@ -1726,6 +1745,8 @@ document.addEventListener('click',async e=>{
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
   case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
   case 'combo':break;
+  case 'chadj':{const ch=S.charges.find(x=>x.id===id);if(!ch||!can('venta'))break;modal(`${mh('Ajustar importe')}<form data-form="chadj" data-id="${id}"><p style="margin-top:0"><b>${esc(ch.concept)}</b><br><span class="small">${ch.date===TODAY?'Hoy':fmtS(ch.date)}${ch.time?' '+esc(ch.time):''}${ch.by?' · registró '+esc(ch.by):''}</span></p><div class="fg"><label>Importe<input name="amount" inputmode="numeric" value="${ch.amount}" required></label><label>Motivo del cambio<input name="why" placeholder="Ej.: descuento jubilado, control sin cargo"></label></div><div class="mf"><button type="button" class="btn" data-act="chbonif" data-id="${id}">Bonificar (no cobrar)</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'chbonif':{const ch=S.charges.find(x=>x.id===id);if(!ch)break;const why=(($('#modal [name=why]')||{}).value||'').trim();ch.paid=true;ch.bonif={who:ME().name,date:TODAY,why};U.cart=U.cart.filter(l=>l.k!=='c:'+id);log(`Bonificó ${ch.concept}${why?' ('+why+')':''}`);save();closeModal();render();toast('Bonificado: no se cobra');break}
   case 'hoja':{U.intTab='internacion';go('internacion');setTimeout(()=>{const el=document.getElementById('h-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1400)}},80);break}
   case 'epiprint':{const v=S.visits.find(x=>x.id===id);if(v)saveFile(`epicrisis-${norm(pet(v.petId).name).replace(/[^a-z0-9]+/g,'-')}-${v.date}.html`,epiHTML(v));break}
   case 'xbackup':{const files={};if(($('#bkfiles')||{}).checked){for(const v of S.visits)for(const f of v.files||[])if(f&&f.fid&&!f.fid.startsWith('demo:')&&!files[f.fid]){const bl=await FDB.get(f.fid);if(bl)files[f.fid]=await blobToDataURL(bl)}}
@@ -1746,7 +1767,7 @@ document.addEventListener('click',async e=>{
   case 'notif':toggleNotif();break;
   case 'nall':{for(const x of notifs())seenOf()[x.id]=true;saveSeen();updateBell();break}
   case 'ngo':{const x=notifs()[+b.dataset.i];if(x)goNotif(x);break}
-  case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`),as=$('#asest'),ac=$('#appcargo'),apps=[...document.querySelectorAll('#modal [data-app]:checked')].map(x=>x.dataset.app);closeModal();if(f){f.dataset.ok='1';f.dataset.asest=as&&as.checked?'1':'';f.dataset.apps=apps.join(',');f.dataset.appcargo=ac&&ac.checked?'1':'';f.requestSubmit()}break}
+  case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`),as=$('#asest'),ac={checked:true},apps=[...document.querySelectorAll('#modal [data-app]:checked')].map(x=>x.dataset.app);closeModal();if(f){f.dataset.ok='1';f.dataset.asest=as&&as.checked?'1':'';f.dataset.apps=apps.join(',');f.dataset.appcargo=ac&&ac.checked?'1':'';f.requestSubmit()}break}
   case 'reclass':{const v=S.visits.find(x=>x.id===id);if(!v||!canClin())break;if(isEst(v)){delete v.kind;toast('Pasado a evoluciones')}else{v.kind='estudio';const st=detectStudy(v.motivo,v.note);if(st&&(!v.motivo||norm(v.motivo)==='evolucion'))v.motivo=st.name;toast('Pasado a estudios complementarios')}log(`Cambió de sección un registro de ${pet(v.petId).name} (${evTitle(v)})`);U.openEv=v.id;save();render();break}
   case 'cmpcancel':U.compose=null;U.draft=null;saveDraft();render();break;
   case 'hcf':U.hcf=b.dataset.k;render();break;
@@ -1754,7 +1775,7 @@ document.addEventListener('click',async e=>{
   case 'fopen':{const w=window.open('','_blank');FDB.url(b.dataset.fid).then(u=>{if(!u){if(w)w.close();toast('No se encontró el archivo en este navegador');return}if(w)w.location.href=u;else window.open(u,'_blank')});break}
   case 'fdl':FDB.url(b.dataset.fid).then(u=>{if(!u){toast('No se encontró el archivo en este navegador');return}const a=document.createElement('a');a.href=u;a.download=b.dataset.name||'archivo';document.body.appendChild(a);a.click();a.remove()});break;
   case 'probedit':{const x=probsOf(pet(U.petId)).find(q=>q.id===id);if(!x||!canClin())break;modal(`${mh('Editar problema')}<form data-form="probedit" data-id="${id}"><label>Nombre<input name="name" required value="${esc(x.name)}"></label><label class="check" style="margin-top:10px"><input type="checkbox" name="chron" ${x.status==='cronico'?'checked':''}> Es crónico (queda siempre a la vista)</label><p class="note">Desde ${fmt(x.since)}.</p><div class="mf"><button type="button" class="btn" data-act="probman">Volver</button><button class="btn pri">Guardar</button></div></form>`);break}
-  case 'aplicar':{const p=pet(U.petId),okSp=x=>{const n=norm(x.name);return p.sp==='Gato'?!/canin|perro/.test(n):p.sp==='Perro'?!/felin|gato/.test(n):true},opts=S.products.filter(x=>x.kind&&(!b.dataset.k||x.kind===b.dataset.k)&&okSp(x));modal(`${mh('Aplicar vacuna o antiparasitario · '+p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x=>`<option value="${x.id}">${esc(x.name)}${x.lote?' · lote '+esc(x.lote):''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label></div><label class="check" style="margin-top:10px"><input type="checkbox" name="cargo" checked> Cargar a la cuenta del dueño</label><p class="note">Queda en la libreta, en la historia clínica y se programa el recordatorio de la próxima dosis.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`);break}
+  case 'aplicar':{const p=pet(U.petId),okSp=x=>{const n=norm(x.name);return p.sp==='Gato'?!/canin|perro/.test(n):p.sp==='Perro'?!/felin|gato/.test(n):true},opts=S.products.filter(x=>x.kind&&(!b.dataset.k||x.kind===b.dataset.k)&&okSp(x));modal(`${mh('Aplicar vacuna o antiparasitario · '+p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x=>`<option value="${x.id}">${esc(x.name)}${x.lote?' · lote '+esc(x.lote):''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label></div><p class="note">Queda en la libreta y en la historia clínica, se programa el recordatorio de la próxima dosis y caja lo ve para cobrar.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`);break}
   case 'epsel':U.epSel=id;render();break;
   case 'evoall':U.evoAll=!U.evoAll;render();break;
   case 'attcancel':U.attend=null;U.fromAppt=null;U.fromQueue=null;render();break;
@@ -1780,7 +1801,7 @@ document.addEventListener('click',async e=>{
     modal(`${mh('Alta de '+p.name)}<form data-form="alta" data-id="${id}"><p class="small" style="margin-top:0">Se arma la <b>epicrisis automáticamente</b> con el ingreso, las evoluciones y las dosis registradas. Completá el estado y las indicaciones al alta; queda en la historia clínica y la podés imprimir.</p>
       <div class="epiprev">${esc(epicrisisText(h,{estado:'(lo que escribas abajo)',ind:'(lo que escribas abajo)'}))}</div>
       <div class="fg" style="margin-top:12px"><label class="full">Estado al alta<input name="estado" placeholder="Ej.: estable, hidratado, come solo, sin vómitos"></label><label class="full">Indicaciones al alta<textarea name="ind" placeholder="Dieta blanda 3 días, omeprazol 1 mg/kg c/24 h VO 5 días…"></textarea></label><label>Turno de control (opcional)<input type="date" name="control" min="${TODAY}"></label><span></span></div>
-      <label class="check" style="margin-top:8px"><input type="checkbox" name="cargo" checked> Cargar ${days} día${days>1?'s':''} de internación a la cuenta del dueño (${money(days*price)})</label>
+      <p class="note">Los ${days} día${days>1?'s':''} de internación quedan para cobrar en caja${can('venta')?` (${money(days*price)})`:''}.</p>
       <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Dar de alta</button></div></form>`);break}
   case 'add':addToCart(b.dataset.k);render();break;
   case 'addch':addToCart('c:'+id);render();break;
@@ -1872,10 +1893,10 @@ document.addEventListener('submit',async e=>{
     const dst=f.dataset.asest==='1'?detectStudy(fd.motivo,text):null;if(dst){v.kind='estudio';if(!(fd.motivo||'').trim()||norm(fd.motivo)==='evolucion'||norm(fd.motivo)===norm(dst.name))v.motivo=dst.name}
     const applied=[];for(const pid of (f.dataset.apps||'').split(',').filter(Boolean)){const pr=prod(pid);if(!pr)continue;S.apps.push({br:BR(),id:uid(),petId:p.id,prod:pr.id,date:TODAY,lote:pr.lote,next:addDays(TODAY,pr.every)});pr.stock=Math.max(0,pr.stock-1);applied.push(pr);(v.procs||(v.procs=[])).push('Aplicó '+pr.name+(pr.lote?' (lote '+pr.lote+')':''))}
     if(applied.length&&v.motivo==='Evolución')v.motivo=applied.some(x=>x.kind==='vacuna')?'Vacunación':'Desparasitación';
-    if(applied.length&&f.dataset.appcargo)for(const pr of applied)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${pr.name} · ${p.name}`,amount:pr.price,paid:false});
+    for(const pr of applied)addCharge(p,pr.name,pr.price,'vacuna');
     delete f.dataset.asest;delete f.dataset.apps;delete f.dataset.appcargo;
     S.visits.push(v);
-    if(att&&fd.cargo){const sv=svc(/urgen/i.test(att.reason)?'Consulta de urgencia':'Consulta');S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${sv.name} · ${p.name}`,amount:sv.price,paid:false})}
+    if(att){const sv=dst?estSvc(v.motivo):consultSvc(att);if(sv)addCharge(p,sv.name,sv.price,dst?'estudio':'consulta')}
     if(att)finishAttend();U.compose=null;U.draft=null;saveDraft();U.openEv=v.id;U.hcf=['todo',dst?'est':'evo'].includes(U.hcf||'todo')?U.hcf:'todo';log(dst?`Cargó el estudio ${v.motivo} de ${p.name}`:`Cargó una evolución de ${p.name}`);save();render();toast(dst?'Guardado en estudios complementarios':applied.length?`Guardado. Próxima dosis: ${fmt(addDays(TODAY,applied[0].every))}`:'Evolución guardada');break}
   case 'estnew':{if(!f.dataset.ok){askSave(f,fd,'est');break}delete f.dataset.ok;const p=pet(U.petId),c=client(p.clientId),att=U.attend&&U.attend.petId===p.id?U.attend:null,name=(fd.name||'').trim();
     if(!name){toast('Poné qué estudio es');break}
@@ -1883,13 +1904,14 @@ document.addEventListener('submit',async e=>{
     if(!text&&!fl.files.length){toast('Escribí el informe o adjuntá el archivo');break}
     const date=fd.date||TODAY,v={br:BR(),id:uid(),petId:p.id,kind:'estudio',date,time:date===TODAY?nowT():'',prof:fd.prof||who,motivo:name,note:text,files:fl.files,probs:[]};
     S.visits.push(v);
-    const sv=att&&estSvc(name);if(sv&&fd.cargo)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${sv.name} · ${p.name}`,amount:sv.price,paid:false});
+    const sv=att&&estSvc(name);if(sv)addCharge(p,sv.name,sv.price,'estudio');
     if(att)finishAttend();U.compose=null;U.draft=null;saveDraft();U.openEv=v.id;U.hcf=['todo','est'].includes(U.hcf||'todo')?U.hcf:'todo';log(`Cargó el estudio ${name} de ${p.name}`);save();render();toast('Estudio cargado');break}
+  case 'chadj':{const ch=S.charges.find(x=>x.id===f.dataset.id),a=Math.round(parseFloat(String(fd.amount).replace(/\./g,'').replace(',','.')));if(isNaN(a)||a<0){toast('Poné un importe válido');break}const old=ch.amount;ch.amount=a;const ln=U.cart.find(l=>l.k==='c:'+ch.id);if(ln)ln.price=a;log(`Ajustó ${ch.concept}: ${money(old)} → ${money(a)}${(fd.why||'').trim()?' ('+fd.why.trim()+')':''}`);save();closeModal();render();toast('Importe actualizado');break}
   case 'probedit':{const p=pet(U.petId),x=probsOf(p).find(q=>q.id===f.dataset.id);x.name=fd.name.trim();x.status=fd.chron?'cronico':(x.status==='cronico'?'activo':x.status);log(`Editó el problema ${x.name} de ${p.name}`);save();render();openProbMan();break}
   case 'aplicar':{const p=pet(U.petId),c=client(p.clientId),pr=prod(fd.prod),date=fd.date||TODAY,nx=addDays(date,pr.every);
     S.apps.push({br:BR(),id:uid(),petId:p.id,prod:pr.id,date,lote:pr.lote,next:nx});pr.stock=Math.max(0,pr.stock-1);
     S.visits.push({br:BR(),id:uid(),petId:p.id,date,time:date===TODAY?nowT():'',prof:who,motivo:pr.kind==='vacuna'?'Vacunación':'Desparasitación',note:`Aplicó ${pr.name}${pr.lote?` (lote ${pr.lote})`:''}. Próxima dosis: ${fmt(nx)}.`,files:[],probs:[]});
-    if(fd.cargo)S.charges.push({id:uid(),clientId:c.id,petId:p.id,date:TODAY,concept:`${pr.name} · ${p.name}`,amount:pr.price,paid:false});
+    addCharge(p,pr.name,pr.price,'vacuna');
     log(`Aplicó ${pr.name} a ${p.name}`);save();closeModal();render();toast(`Aplicada. Próxima dosis: ${fmt(nx)}`);break}
   case 'evo':{const p=pet(U.petId),c=client(p.clientId);
     const hasText=(fd.note||'').trim(),nfiles=(f.querySelector('[name=files]').files||[]).length;
@@ -1921,7 +1943,7 @@ document.addEventListener('submit',async e=>{
   case 'nuevo':{const cid=uid(),pid=uid();let w=num(fd.weight);if(fd.sp==='Ave'&&!isNaN(w))w=w/1000;
     S.clients.push({id:cid,name:fd.name.trim(),tel:fd.tel.trim(),dni:fd.dni,email:fd.email,zona:''});
     S.pets.push({id:pid,clientId:cid,name:fd.pname.trim(),sp:fd.sp,breed:fd.breed||'Mestizo',sex:fd.sex,neut:false,birth:fd.birth,weight:isNaN(w)?0:w,alerts:[]});
-    log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);if(fd.startnow){U.compose='evo';U.composeMotivo='Primera consulta';U.focusCmp=true;render()}toast('Paciente creado');break}
+    log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);if(fd.startnow){U.attend={petId:pid,reason:'Primera consulta',label:'Primera consulta'};U.fromAppt=null;U.fromQueue=null;U.compose='evo';U.composeMotivo='Primera consulta';U.focusCmp=true;render()}toast('Paciente creado');break}
   case 'alerta':pet(U.petId).alerts.push(fd.text.trim());save();closeModal();render();break;
   case 'nota':{const h=S.hosp.find(x=>x.id===f.dataset.id);h.notes.push({date:TODAY,time:nowT(),who,text:fd.text.trim()});if(!h.episodeId||!S.episodes.some(e=>e.id===h.episodeId)){const e={id:uid(),petId:h.petId,br:h.br||BR(),type:'Internación',title:h.reason,start:h.since,end:null,status:'abierto',problems:[]};S.episodes.push(e);h.episodeId=e.id}S.visits.push({br:BR(),id:uid(),petId:h.petId,episodeId:h.episodeId,hosp:h.id,date:TODAY,time:nowT(),prof:who,motivo:'Evolución',note:fd.text.trim(),files:[]});log(`Cargó evolución de ${pet(h.petId).name}`);save();render();toast('Evolución guardada');break}
   case 'indic':{const h=S.hosp.find(x=>x.id===f.dataset.id),fr=+fd.freq,fi=+fd.first;h.plan.push({id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()});save();closeModal();render();break}
@@ -1932,7 +1954,7 @@ document.addEventListener('submit',async e=>{
   case 'alta':{const h=S.hosp.find(x=>x.id===f.dataset.id),p=pet(h.petId),days=diff(TODAY,h.since)+1,price=svc('Día de internación').price,tm=nowT();
     const note=epicrisisText(h,{estado:(fd.estado||'').trim(),ind:(fd.ind||'').trim(),control:fd.control,time:tm});
     h.active=false;h.out=TODAY;h.outAt=tm;h.notes.push({date:TODAY,time:tm,who,text:'Alta. '+(fd.ind||'')});
-    if(fd.cargo)S.charges.push({id:uid(),clientId:p.clientId,petId:p.id,date:TODAY,concept:`Internación ${days} día${days>1?'s':''} · ${p.name}`,amount:days*price,paid:false});
+    addCharge(p,`Internación ${days} día${days>1?'s':''}`,days*price,'internacion');
     const ev={br:BR(),id:uid(),petId:p.id,episodeId:h.episodeId,hosp:h.id,epi:true,date:TODAY,time:tm,prof:who,motivo:'Alta de internación',note,files:[],probs:[]};S.visits.push(ev);
     const ae=S.episodes.find(e=>e.id===h.episodeId);if(ae){ae.status='cerrado';ae.end=TODAY}
     let ctl='';if(fd.control){const col=myCol()||S.cols.find(c=>!c.kind&&(c.br||'b1')===BR());if(col){S.appts.push({br:BR(),id:uid(),date:fd.control,start:'10:00',col:col.id,petId:p.id,type:'Control post internación',dur:30,status:'confirmado'});ctl=` Control: ${fmtS(fd.control)} 10:00.`}}
