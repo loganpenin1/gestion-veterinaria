@@ -487,6 +487,31 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .mailst.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
 .steps{padding-left:20px;line-height:1.6;margin:8px 0}.steps li{margin-bottom:6px}.steps code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13.5px;white-space:nowrap}
 .cfgsub{font-size:15px;margin:16px 0 6px}
+.tplgrid{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.tpllist{display:grid;gap:8px}
+.tplit{display:grid;gap:2px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+.tplit:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.tplit.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.tplit .tag{justify-self:start;margin-top:4px}
+.tplvars{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 8px}
+.tplvars .chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.tplwarn{color:var(--warn,#B35C00);font-size:13.5px;margin:0 0 8px}
+.tplsave{font-size:13px;color:var(--muted);margin-left:auto;align-self:center}
+.tplprev .segs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{border:0;background:transparent;color:inherit;font:500 13.5px Inter,sans-serif;padding:7px 12px;cursor:pointer}
+.seg2 button.on{background:var(--accent);color:#fff}
+.tplsubj{font-size:14px;margin:0 0 8px;padding:8px 12px;border-radius:10px;background:var(--soft)}
+.tplframe{display:block;width:100%;height:600px;border:1px solid var(--line);border-radius:12px;background:#f3f1ec;margin:0 auto;transition:width .2s}
+.tplframe.cel{width:370px;max-width:100%}
+.wachat{background:#efeae2;border-radius:12px;padding:18px 14px;min-height:300px;border:1px solid var(--line)}
+.wabub{background:#d9fdd3;color:#111;border-radius:10px 2px 10px 10px;padding:8px 10px 6px;margin-left:auto;max-width:88%;white-space:pre-wrap;font:14.5px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.wabub small{display:block;text-align:right;color:#667;font-size:11px;margin-top:2px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatch{width:30px;height:30px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatch.on{box-shadow:0 0 0 2px var(--ink,#222)}
+.swatches input[type=color]{width:34px;height:34px;min-height:0;padding:0;border:0;background:none;cursor:pointer}
+@media (max-width:1180px){.tplgrid{grid-template-columns:1fr}.tpllist{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 .btn.pri.danger{background:var(--bad,#C92A2A);border-color:var(--bad,#C92A2A)}
 .hist{border-top:1px solid var(--line);padding:10px 0}.hist:first-of-type{border-top:0}.hist p{white-space:pre-line;margin:6px 0 0}
 #printArea{display:none}
@@ -868,13 +893,43 @@ const mailCfg=()=>S.settings.mail||{};
 const mailOn=()=>{const m=mailCfg();return !!(m.service&&m.template&&m.key)};
 const mailFrom=()=>mailCfg().fromName||P.clinic||'Veterinaria';
 const mailNote=()=>{const m=mailCfg();return mailOn()?`El email sale${m.sender?' desde '+esc(m.sender):''} con el nombre «${esc(mailFrom())}»${m.replyTo?` y las respuestas llegan a ${esc(m.replyTo)}`:''}.`:`El email queda registrado pero todavía no sale${can('admin')?': se conecta en Configuración → Comunicaciones':''}.`};
-async function sendMail(to,subject,text){const m=mailCfg();if(!mailOn())return{ok:false,sim:true};
-  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject,message:text,message_html:esc(text).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1">$1</a>').replace(/\n/g,'<br>'),from_name:mailFrom(),reply_to:m.replyTo||m.sender||''}})});
+/* ---------- plantillas de mensajes ---------- */
+const TPL_VARS={'dueño':'Nombre del dueño','mascota':'Nombre de la mascota','fecha':'Fecha','hora':'Hora del turno','cuando':'hoy, mañana o el día','tipo':'Tipo de turno','profesional':'Profesional o agenda','estudio':'Nombre del estudio','texto':'Texto del informe o la evolución','vacuna':'Vacuna o antiparasitario','vence':'Cuándo vence o venció','veterinaria':'Nombre de la veterinaria','dirección':'Dirección de la sucursal','teléfono':'Teléfono de la sucursal'};
+const TV_TURNO=['dueño','mascota','cuando','fecha','hora','tipo','profesional','veterinaria','dirección','teléfono'];
+const TPL_DEF={
+  turno:{name:'Recordatorio de turno',when:'Agenda → Recordar turno',vars:TV_TURNO,subject:'Recordatorio: turno de {mascota} {cuando} a las {hora}',body:'Hola {dueño}:\n\nTe recordamos el turno de {mascota} para {cuando} a las {hora}.\n\n• {tipo} · {profesional}\n• {veterinaria}, {dirección}\n\nSi no pueden venir, respondé este mensaje y lo reprogramamos.\n\n¡Gracias!\n{veterinaria}'},
+  confirm:{name:'Confirmación de turno',when:'Al dar un turno con «Avisar al dueño» tildado',vars:TV_TURNO,subject:'Turno confirmado: {mascota}, {fecha} a las {hora}',body:'Hola {dueño}:\n\nQuedó agendado el turno de {mascota}:\n\n• {fecha} a las {hora}\n• {tipo} · {profesional}\n• {veterinaria}, {dirección}\n\nSi necesitás cambiarlo, respondé este mensaje.\n\n¡Los esperamos!\n{veterinaria}'},
+  informe:{name:'Informe de estudio',when:'Estudio → ⋯ → Compartir con el dueño',vars:['dueño','mascota','estudio','fecha','profesional','texto','veterinaria','teléfono'],subject:'Informe de {estudio} de {mascota}',body:'Hola {dueño}:\n\nTe compartimos el informe de {estudio} de {mascota} del {fecha}.\n\n{texto}\n\nCualquier duda, escribinos.\n{veterinaria}'},
+  consulta:{name:'Resumen de consulta',when:'Evolución → ⋯ → Compartir con el dueño',vars:['dueño','mascota','fecha','profesional','texto','veterinaria','teléfono'],subject:'Resumen de la consulta de {mascota}',body:'Hola {dueño}:\n\nTe compartimos el resumen de la consulta de {mascota} del {fecha} con {profesional}.\n\n{texto}\n\nCualquier duda, escribinos.\n{veterinaria}'},
+  vacuna:{name:'Vacuna o desparasitación por vencer',when:'Recordatorios → WhatsApp o Email',vars:['dueño','mascota','vacuna','vence','veterinaria','dirección','teléfono'],subject:'Recordatorio: {vacuna} de {mascota}',body:'Hola {dueño}:\n\nTe escribimos para recordarte que a {mascota} {vence}:\n\n• {vacuna}\n\n¿Querés que te demos un turno? Respondé este mensaje y lo coordinamos.\n\n{veterinaria}'},
+  libre:{name:'Mensaje libre',when:'Ficha del cliente → Mensaje',vars:['dueño','veterinaria','dirección','teléfono'],subject:'Mensaje de {veterinaria}',body:'Hola {dueño}:\n\n\n\nSaludos,\n{veterinaria}'}};
+const TPL_KEYS=Object.keys(TPL_DEF);
+const tplGet=k=>Object.assign({},TPL_DEF[k],((S.settings.tpl||{})[k])||{});
+const tplEdited=k=>{const t=(S.settings.tpl||{})[k];return !!t&&(t.subject!==TPL_DEF[k].subject||t.body!==TPL_DEF[k].body)};
+const tplFill=(str,vars)=>String(str||'').replace(/\{([a-záéíóúñü]+)\}/gi,(m,k)=>{const v=vars[k.toLowerCase()];return v==null?m:String(v)});
+const tplClean=x=>x.replace(/\(\s*\)/g,'').replace(/•[ \t]*·[ \t]*/g,'• ').replace(/[ \t]*·[ \t]*(?=\n|$)/g,'').replace(/[ \t]+,/g,',').replace(/,[ \t]*(?=\n|$)/g,'').replace(/,[ \t]*\./g,'.').replace(/^[ \t]*•[ \t]*$/gm,'').replace(/[ \t]{2,}/g,' ').replace(/[ \t]+\./g,'.').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n').trim();
+function tplRender(k,vars){const t=tplGet(k);return{subject:tplClean(tplFill(t.subject,vars)).replace(/\s*\n\s*/g,' '),body:k==='libre'?tplFill(t.body,vars).trim():tplClean(tplFill(t.body,vars))}}
+const tplUnknown=(str,k)=>[...new Set((String(str).match(/\{([^{}\s]+)\}/g)||[]).map(x=>x.slice(1,-1)).filter(x=>!(TPL_DEF[k].vars||[]).includes(x.toLowerCase())))];
+const brOf=br=>S.branches.find(b=>b.id===(br||'b1'))||S.branches[0]||{};
+const fechaLarga=d=>new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
+function baseVars(c,br){const b=brOf(br);return{'dueño':((c&&c.name)||'').split(' ')[0],'veterinaria':mailFrom(),'dirección':b.addr||'','teléfono':b.tel||''}}
+function apptVars(a){const p=pet(a.petId),c=client(p.clientId),col=S.cols.find(x=>x.id===a.col)||{name:''};return Object.assign(baseVars(c,a.br),{'mascota':p.name,'fecha':fechaLarga(a.date),'hora':a.start,'cuando':cuando(a.date),'tipo':a.type||'Turno','profesional':col.name||''})}
+function evVars(v){const p=pet(v.petId),c=client(p.clientId);return Object.assign(baseVars(c,v.br),{'mascota':p.name,'fecha':fmt(v.date),'profesional':v.prof||'','estudio':lcFirst(evTitle(v)),'texto':evBody(v)})}
+function vacVars(r){const p=pet(r.petId),c=client(p.clientId);return Object.assign(baseVars(c,p.br),{'mascota':p.name,'vacuna':prod(r.prod).name,'vence':`${r.days<0?'se le venció':'se le vence'} el ${fmt(r.next)}`})}
+const initials=n=>String(n||'V').split(/\s+/).filter(w=>/^[A-Za-zÁÉÍÓÚÑ]/.test(w)&&!/^(de|la|el|y|del)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'V';
+const MAIL_COLORS=['#5B3FD6','#0B7285','#2B8A3E','#C2255C','#D9480F','#343A40'];
+function emailHTML(body,o){o=o||{};const st=S.settings.mailStyle||{},ac=/^#[0-9a-f]{6}$/i.test(st.accent||'')?st.accent:MAIL_COLORS[0],b=brOf(o.br),name=mailFrom();
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,`<a href="$1" style="color:${ac}">$1</a>`);
+  const blocks=String(body||'').split(/\n{2,}/).map(par=>{const ls=par.split('\n').filter(l=>l.trim()!=='');if(!ls.length)return'';if(ls.every(l=>/^\s*[•\-]\s/.test(l)))return `<ul style="margin:0 0 16px;padding-left:20px">${ls.map(l=>`<li style="margin:0 0 4px">${inl(l.replace(/^\s*[•\-]\s*/,''))}</li>`).join('')}</ul>`;return `<p style="margin:0 0 16px">${ls.map(inl).join('<br>')}</p>`}).join('');
+  const btns=(o.links||[]).map(l=>`<a href="${esc(l.url)}" style="display:inline-block;background:${ac};color:#ffffff;text-decoration:none;padding:11px 18px;border-radius:10px;font-weight:bold;margin:0 8px 8px 0">${esc(l.label)}</a>`).join('');
+  return `<div style="background:#f3f1ec;padding:24px 12px;font-family:Arial,Helvetica,sans-serif"><table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e6e1d8;border-collapse:separate"><tr><td style="background:${ac};padding:16px 22px;color:#ffffff;font-size:18px;font-weight:bold"><span style="display:inline-block;width:34px;height:34px;line-height:34px;text-align:center;border-radius:50%;background:rgba(255,255,255,.22);margin-right:10px;font-size:14px;vertical-align:middle">${esc(initials(name))}</span><span style="vertical-align:middle">${esc(name)}</span></td></tr><tr><td style="padding:26px 24px 12px;color:#222222;font-size:15px;line-height:1.6">${blocks}${btns?`<div style="margin:2px 0 14px">${btns}</div>`:''}</td></tr><tr><td style="padding:14px 24px 18px;background:#faf8f4;color:#777777;font-size:12.5px;line-height:1.5;border-top:1px solid #eee9e1">${[esc(name),b.addr?esc(b.addr):'',b.tel?'Tel. '+esc(b.tel):''].filter(Boolean).join(' · ')}<br>${esc(st.footer||'Podés responder este email directamente.')}</td></tr></table></div>`}
+const fileLabels=ls=>ls.map((l,i)=>Object.assign({},l,{label:ls.length===1?(/\.pdf$/i.test(l.name||'')?'Ver el informe (PDF)':'Ver el archivo'):`Ver archivo ${i+1}`}));
+async function sendMail(to,subject,text,o){const m=mailCfg();if(!mailOn())return{ok:false,sim:true};o=o||{};
+  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject,message:text+((o.links||[]).length?'\n\n'+o.links.map(l=>`${l.name||'Archivo'}: ${l.url}`).join('\n'):''),message_html:emailHTML(text,o),from_name:mailFrom(),reply_to:m.replyTo||m.sender||''}})});
     if(r.ok)return{ok:true};const t=(await r.text().catch(()=>''))||('error '+r.status);return{ok:false,err:t.slice(0,160)}}catch(e){return{ok:false,err:'no hubo conexión con el servicio de email'}}}
 const cuando=d=>d===TODAY?'hoy':d===D(1)?'mañana':'el '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
 const diaDe=d=>d===TODAY?'de hoy':d===D(1)?'de mañana':'del '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
-function remText(a){const p=pet(a.petId),c=client(p.clientId),col=S.cols.find(x=>x.id===a.col)||{name:''},en=col.kind||/pelu|quir|lab|imag/i.test(col.name),br=apBr(a),tp=(a.type||'turno').toLowerCase();
-  return `Hola ${c.name.split(' ')[0]}, te recordamos el turno de ${p.name} ${cuando(a.date)} a las ${a.start} (${col.name?`${tp} ${en?'en':'con'} ${col.name}`:tp}) en ${P.clinic}${br.addr?', '+br.addr:''}. Si no pueden venir, avisanos respondiendo este mensaje. ¡Gracias!`}
+function remText(a){return tplRender('turno',apptVars(a)).body}
 const remAll=d=>B(S.appts).filter(a=>a.date===d&&['pedido','confirmado'].includes(a.status)&&!(d===TODAY&&a.start<=nowT())).sort((a,b)=>a.start.localeCompare(b.start));
 const remTxt=r=>r?`Recordado ${r.date===TODAY?'hoy':fmtS(r.date)} ${r.time} · ${(r.ch||[]).join(', ')}`:'';
 const canRem=a=>a&&a.date>=TODAY&&!['atendido','reprogramado','ausente'].includes(a.status);
@@ -1202,8 +1257,8 @@ V.caja=()=>{
 V.avisos=()=>{
   const rem=reminders();
   const item=r=>{const p=pet(r.petId),c=client(p.clientId),pr=prod(r.prod),done=S.notified[r.id];
-    const txt=`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: a ${p.name} ${r.days<0?'se le venció':'se le vence'} la ${pr.name.toLowerCase()} el ${fmt(r.next)}. ¿Querés que te demos un turno?`;
-    return `<div class="rem">${done?'<span style="width:22px"></span>':`<input type="checkbox" data-rem="${r.id}" ${U.sel[r.id]?'checked':''} aria-label="Seleccionar ${esc(p.name)}">`}<div><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span> · ${esc(c.name)}<div class="small">${esc(pr.name)} · ${r.days<0?'venció':'vence'} ${fmtS(r.next)} (${daysTxt(r.days)})</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${done?pill(['Avisado '+fmtS(done.date||done)+(done.ch?' · '+done.ch:''),'ok']):`<a class="btn sm pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm" data-act="avisado" data-id="${r.id}">Marcar avisado</button>`}</div></div>`};
+    const txt=tplRender('vacuna',vacVars(r)).body;
+    return `<div class="rem">${done?'<span style="width:22px"></span>':`<input type="checkbox" data-rem="${r.id}" ${U.sel[r.id]?'checked':''} aria-label="Seleccionar ${esc(p.name)}">`}<div><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span> · ${esc(c.name)}<div class="small">${esc(pr.name)} · ${r.days<0?'venció':'vence'} ${fmtS(r.next)} (${daysTxt(r.days)})</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${done?pill(['Avisado '+fmtS(done.date||done)+(done.ch?' · '+done.ch:''),'ok']):`<a class="btn sm pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">WhatsApp</a>${c.email?`<button class="btn sm" data-act="vacmail" data-id="${r.id}">Email</button>`:''}<button class="btn sm" data-act="avisado" data-id="${r.id}">Marcar avisado</button>`}</div></div>`};
   const a=rem.filter(r=>r.days<0),b=rem.filter(r=>r.days>=0),nsel=rem.filter(r=>U.sel[r.id]&&!S.notified[r.id]).length;
   return `<div class="head"><div><h1>Recordatorios</h1><p class="sub">${a.length} vencidas y ${b.length} por vencer en 15 días. WhatsApp abre el chat con el mensaje armado; para muchos a la vez, seleccionalos y mandá SMS o email.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="selall">${nsel?'Deseleccionar':'Seleccionar todos'}</button><button class="btn pri" data-act="bulkmail" ${nsel?'':'disabled'}>Avisar por SMS o email${nsel?` (${nsel})`:''}</button></div></div>
   <section class="panel" style="margin-bottom:18px"><h2>Turnos</h2>${[TODAY,D(1)].map(d=>{const l=remAll(d),n=l.filter(a=>!a.rem).length;return `<div class="row"><div><b>${d===TODAY?'Hoy':'Mañana'}</b><div class="small">${l.length?`${n} sin recordar de ${l.length} pendiente${l.length===1?'':'s'}`:'No hay turnos pendientes'}</div></div><button class="btn sm${n?' pri':''}" data-act="remlist" data-d="${d}" ${l.length?'':'disabled'}>Ver y recordar</button></div>`}).join('')}</section>
@@ -1213,7 +1268,7 @@ V.avisos=()=>{
 };
 
 V.config=()=>{
-  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['com','Comunicaciones'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
+  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['com','Comunicaciones'],['tpl','Plantillas de mensajes'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
   if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
   const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const vis=P.tiles.filter(t=>t.on);
@@ -1250,9 +1305,9 @@ V.config=()=>{
   const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
   const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
     ${lg.map(l=>`<div class="row" style="align-items:flex-start"><div>${esc(l.what)}<div class="small">${esc(l.who)}</div></div><span class="small" style="white-space:nowrap">${l.date===TODAY?'Hoy':fmtS(l.date)} ${esc(l.time)}</span></div>`).join('')||'<p class="small">Sin actividad.</p>'}<p class="note">Cada acción queda registrada con quién la hizo y cuándo.</p></section>`;
-  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',com:'Cómo salen los emails y los mensajes a los dueños',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
+  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',com:'Cómo salen los emails y los mensajes a los dueños',tpl:'Los textos que reciben los dueños por email y WhatsApp',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
   return `<div class="head"><div><h1>Configuración</h1><p class="sub">${subs[U.cfgTab]}</p></div></div>
-  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():U.cfgTab==='com'?comHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
+  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():U.cfgTab==='com'?comHTML():U.cfgTab==='tpl'?tplHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
 };
 
 /* ---------- App del dueño ---------- */
@@ -1423,9 +1478,7 @@ const stPath=f=>String(f.fid).startsWith('demo:')?'demo-'+f.fid.slice(5)+'.pdf':
 const fileLink=f=>f&&f.fid&&CL.on&&CLOUD.url?`${CLOUD.url}/storage/v1/object/public/archivos/${encodeURIComponent(stPath(f))}`:'';
 function evPlain(v){const p=pet(v.petId),vt=[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
   return [`${isEst(v)?'Estudio: ':''}${evTitle(v)} · ${fmt(v.date)}${v.time?' '+v.time:''}${v.prof?' · '+v.prof:''}`,`Paciente: ${p.name} (${p.sp}${p.breed?', '+p.breed:''})`,'',evBody(v),vt?'\n'+vt:'',(v.probs||[]).length?'Problemas: '+v.probs.join(', '):'',(v.files||[]).length?'Archivos: '+v.files.map(f=>typeof f==='string'?f:f.name).join(', '):''].filter((x,i)=>x||i===2).join('\n').trim()}
-function shareText(v){const p=pet(v.petId),c=client(p.clientId),first=(c.name||'').split(' ')[0],b=evBody(v);
-  const what=isEst(v)?`el informe de ${lcFirst(evTitle(v))}`:isApl(v)?`el registro de ${lcFirst(v.motivo)}`:'el resumen de la consulta';
-  return `Hola ${first}, te compartimos ${what} de ${p.name} del ${fmt(v.date)}.${b?`\n\n${b}`:''}\n\nCualquier duda, escribinos.\n${P.clinic}`}
+function shareText(v){return tplRender(isEst(v)?'informe':'consulta',evVars(v)).body}
 function openEvMenu(btn,id){closeEvMenu();const v=S.visits.find(x=>x.id===id);if(!v)return;
   const est=isEst(v),clin=canClin(),own=evOwn(v),vd=!!v.void;
   const it=(act,icon,txt,cls)=>`<button type="button" role="menuitem" class="emi${cls||''}" data-act="${act}" data-id="${v.id}">${ic(icon,18)}<span>${txt}</span></button>`;
@@ -1458,6 +1511,7 @@ function shareModal(v){const p=pet(v.petId),c=client(p.clientId),hasM=!!(c.email
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(shareText(v))}</textarea></label></div>
   <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. ${mailNote()}</p>
   <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`)}
+function shareLinks(v,fm){const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked&&!x.disabled});return fileLabels(sel.map(f=>({name:f.name||'Archivo',url:fileLink(f)})).filter(x=>x.url))}
 function shareFull(v,fm){const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked}),lk=sel.map(f=>[f,fileLink(f)]).filter(x=>x[1]);
   return fm.querySelector('[name=text]').value.trim()+(lk.length?'\n\n'+lk.map(([f,u])=>`${f.name||'Archivo'}: ${u}`).join('\n'):'')}
 function markShared(v,chs,text){const c=client(pet(v.petId).clientId),t=nowT();chs.forEach(ch=>S.messages.push({date:TODAY,time:t,clientId:c.id,ch,text,who:ME().name}));
@@ -1517,6 +1571,7 @@ function turnoModal(col,time,petId,date,dur){
   <label>Duración<select name="dur">${DURS.map(m=>`<option value="${m}"${m===dd?' selected':''}>${durTxt(m)}</option>`).join('')}</select></label>
   <p class="full thint" id="thint" aria-live="polite"></p>
   <label class="full">Tipo de turno${comboHTML('tipos',`name="type" placeholder="Elegí o escribí: control, vacunación, ecografía…" required value="${esc(U.reprogType||'')}"`)}</label>
+  <label class="check full"><input type="checkbox" name="avisar" ${mailOn()?'checked':''}> Mandarle la confirmación al dueño por email <span class="small">${mailOn()?'si tiene email cargado':'(simulado: el envío no está conectado)'}</span></label>
   </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog?'Reprogramar':'Dar turno'}</button></div></form>`);
   turnoHint();
 }
@@ -2040,14 +2095,14 @@ document.addEventListener('click',async e=>{
   case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`),as=$('#asest'),ac={checked:true},apps=[...document.querySelectorAll('#modal [data-app]:checked')].map(x=>x.dataset.app);closeModal();if(f){f.dataset.ok='1';f.dataset.asest=as&&as.checked?'1':'';f.dataset.apps=apps.join(',');f.dataset.appcargo=ac&&ac.checked?'1':'';f.requestSubmit()}break}
   case 'evmenu':{e.preventDefault();if(U.evMenu===id){closeEvMenu();break}openEvMenu(b,id);break}
   case 'evshare':{const v=S.visits.find(x=>x.id===id);if(v)shareModal(v);break}
-  case 'shmail':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm){e.preventDefault();break}const p=pet(v.petId),c=client(p.clientId);b.href=`mailto:${String(c.email).trim().replace(/[^\w.@+-]/g,'')}?subject=${encodeURIComponent(`${evTitle(v)} de ${p.name}`)}&body=${encodeURIComponent(shareFull(v,fm))}`;break}
+  case 'shmail':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm){e.preventDefault();break}const p=pet(v.petId),c=client(p.clientId);b.href=`mailto:${String(c.email).trim().replace(/[^\w.@+-]/g,'')}?subject=${encodeURIComponent(tplRender(isEst(v)?'informe':'consulta',evVars(v)).subject)}&body=${encodeURIComponent(shareFull(v,fm))}`;break}
   case 'shfile':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked}),bl=U.shBlobs||{};
     const files=sel.map(f=>bl[f.fid]?new File([bl[f.fid]],f.name||'archivo.pdf',{type:bl[f.fid].type||f.type||'application/pdf'}):null).filter(Boolean);if(!files.length){toast(sel.length?'El archivo todavía se está cargando: probá de nuevo en un segundo':'Tildá al menos un archivo');break}
     const txt=fm.querySelector('[name=text]').value.trim();navigator.share({files,text:txt}).then(()=>{closeModal();markShared(v,['Archivo'],txt);toast('Archivo compartido')}).catch(()=>{});break}
   case 'shsend':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const c=client(pet(v.petId).clientId),wa=fm.querySelector('[name=wa]').checked,ml=fm.querySelector('[name=mail]').checked,text=shareFull(v,fm);
     if(!fm.querySelector('[name=text]').value.trim()){toast('Escribí el mensaje');break}if(!wa&&!ml){toast('Tildá WhatsApp, email o los dos');break}
     let waOff=false;if(wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true}
-    let mailRes=null;if(ml&&mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,`${evTitle(v)} de ${pet(v.petId).name}`,text);b.disabled=false;b.textContent='Compartir'}
+    let mailRes=null;if(ml&&mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,tplRender(isEst(v)?'informe':'consulta',evVars(v)).subject,fm.querySelector('[name=text]').value.trim(),{links:shareLinks(v,fm),br:v.br});b.disabled=false;b.textContent='Compartir'}
     const chs=[wa?'WhatsApp':'',ml&&(!mailRes||mailRes.ok)?'Email':''].filter(Boolean);if(!chs.length){toast(`No se pudo mandar el email: ${mailRes.err}`);break}markShared(v,chs,text);
     if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="close">Cerrar</button><a class="btn pri" href="${waLink(c,text)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);else closeModal();
     toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?(mailRes?(mailRes.ok?'Email enviado':`No se pudo mandar el email: ${mailRes.err}`):'Email registrado (simulado)'):''].filter(Boolean).join(' · '));break}
@@ -2108,6 +2163,19 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'mailtest':{const m=mailCfg(),to=m.replyTo||m.sender;if(!mailOn()){toast('Primero completá y guardá el servicio de envío');break}if(!to){toast('Poné un mail para respuestas para recibir la prueba');break}
     b.disabled=true;b.textContent='Enviando…';const r=await sendMail(to,`Prueba de envío · ${mailFrom()}`,`Hola,\n\nSi te llegó este email, los recordatorios de turno y lo que compartas con los dueños ya salen de verdad desde el sistema.\n\n${mailFrom()}`);b.disabled=false;b.textContent='Enviar email de prueba';
     if(r.ok){log('Mandó un email de prueba');toast(`Listo: revisá la bandeja de ${to}`)}else toast(`No salió: ${r.err}`);break}
+  case 'tplsel':{if(U.tplT){clearTimeout(U.tplT);U.tplT=null;tplStore()}U.tplK=b.dataset.k;render();break}
+  case 'tplmode':U.tplMode=b.dataset.m;render();break;
+  case 'tplcel':U.tplCel=b.dataset.v==='1';render();break;
+  case 'tplvar':{const f=$('form[data-form=tpl]');if(!f)break;const el=f.querySelector(`[name=${U.tplField||'body'}]`),ins='{'+b.dataset.v+'}',a=el.selectionStart??el.value.length,z=el.selectionEnd??a;el.value=el.value.slice(0,a)+ins+el.value.slice(z);el.focus();el.setSelectionRange(a+ins.length,a+ins.length);el.dispatchEvent(new Event('input',{bubbles:true}));break}
+  case 'tplreset':{const f=$('form[data-form=tpl]');if(!f)break;const k=f.dataset.k;f.querySelector('[name=subject]').value=TPL_DEF[k].subject;f.querySelector('[name=body]').value=TPL_DEF[k].body;clearTimeout(U.tplT);tplStore();tplPreview();log(`Volvió al texto original de «${TPL_DEF[k].name}»`);toast('Volvió al texto original');break}
+  case 'tplcolor':{S.settings.mailStyle=Object.assign({},S.settings.mailStyle,{accent:b.dataset.c});save();document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x===b));const ci=$('[data-tplcolor]');if(ci)ci.value=b.dataset.c;tplPreview();break}
+  case 'tpltest':{const f=$('form[data-form=tpl]'),m=mailCfg(),to=m.replyTo||m.sender;if(!f)break;if(!mailOn()){toast('Primero conectá el envío en Comunicaciones');break}if(!to){toast('Poné un mail para respuestas en Comunicaciones');break}
+    if(U.tplT){clearTimeout(U.tplT);U.tplT=null;tplStore()}const k=f.dataset.k,vars=tplSample(k),sub=tplClean(tplFill(f.querySelector('[name=subject]').value,vars)).replace(/\s*\n\s*/g,' '),body=k==='libre'?tplFill(f.querySelector('[name=body]').value,vars):tplClean(tplFill(f.querySelector('[name=body]').value,vars));
+    b.disabled=true;b.textContent='Enviando…';const r=await sendMail(to,'[Prueba] '+sub,body,{links:k==='informe'?fileLabels([{name:'ecografia.pdf',url:'https://ejemplo.com/informe.pdf'}]):[],br:'b1'});b.disabled=false;b.textContent='Enviarme una prueba';toast(r.ok?`Listo: revisá la bandeja de ${to}`:`No salió: ${r.err}`);break}
+  case 'vacmail':{const r=reminders().find(x=>x.id===id);if(!r)break;const p=pet(r.petId),c=client(p.clientId);if(!(c.email||'').trim()){toast('Este dueño no tiene email cargado');break}
+    const tr=tplRender('vacuna',vacVars(r));b.disabled=true;b.textContent='Enviando…';const res=mailOn()?await sendMail(c.email,tr.subject,tr.body,{br:p.br}):{ok:false,sim:true};
+    if(!res.ok&&!res.sim){b.disabled=false;b.textContent='Email';toast(`No se pudo mandar el email: ${res.err}`);break}
+    S.notified[id]={date:TODAY,ch:'Email'};S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:'Email',text:tr.body,who:ME().name});log(`Avisó a ${c.name} por email: ${prod(r.prod).name.toLowerCase()} de ${p.name}`);save();render();toast(res.ok?'Email enviado':'Email registrado (simulado)');break}
   case 'episeed':{const h=S.hosp.find(x=>x.id===id),fm=b.closest('form');if(!h||!fm)break;const ta=fm.querySelector('[name=epi]');
     if(ta.value.trim()&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Ya escribiste algo: tocá de nuevo para reemplazarlo';break}
     ta.value=epicrisisText(h,{estado:fm.querySelector('[name=estado]').value.trim()||'—',ind:fm.querySelector('[name=ind]').value.trim()||'—',control:fm.querySelector('[name=control]').value});b.dataset.armed='';b.textContent='Empezar desde el texto automático';ta.focus();ta.setSelectionRange(0,0);ta.scrollTop=0;break}
@@ -2164,7 +2232,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'apppet':U.appPet=id;U.appMsg='';render();break;
   case 'apptab':U.appTab=b.dataset.k;U.appMsg='';render();{const pb=$('.pbody');if(pb)pb.scrollTop=0}break;
   case 'nutri':{const p=pet(U.petId),n=p.nutri||{food:'',grams:'',meals:2,notes:''};modal(`${mh('Plan de alimentación · '+p.name)}<form data-form="nutri"><div class="fg"><label class="full">Alimento<input name="food" list="foods" value="${esc(n.food)}" required><datalist id="foods">${S.products.filter(x=>x.cat==='Alimentos').map(x=>`<option>${esc(x.name)}</option>`).join('')}</datalist></label><label>Ración diaria (g)<input name="grams" type="number" min="1" value="${n.grams}" required></label><label>Comidas por día<input name="meals" type="number" min="1" max="8" value="${n.meals}" required></label><label class="full">Indicaciones<textarea name="notes" placeholder="Premios, restricciones, controles de peso…">${esc(n.notes)}</textarea></label></div><p class="note">El dueño lo ve en la app, en la pestaña Nutrición.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar plan</button></div></form>`);break}
-  case 'msg':{const c=client(id);modal(`${mh('Mensaje a '+c.name)}<form data-form="msg" data-id="${id}"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS al ${esc(c.tel)}</option>${c.email?`<option value="Email">Email a ${esc(c.email)}</option>`:''}</select></label><span></span><label class="full">Mensaje<textarea name="text" style="min-height:110px" required>Hola ${esc(c.name.split(' ')[0])}, te escribimos de ${esc(P.clinic)}. </textarea></label></div><p class="note"><span id="msgcount"></span> · Te quedan ${S.smsCredit} SMS. Para WhatsApp usá el botón de WhatsApp.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);updMsgCount();break}
+  case 'msg':{const c=client(id);modal(`${mh('Mensaje a '+c.name)}<form data-form="msg" data-id="${id}"><div class="fg"><label>Canal<select name="ch"><option value="SMS">SMS al ${esc(c.tel)}</option>${c.email?`<option value="Email">Email a ${esc(c.email)}</option>`:''}</select></label><span></span><label class="full">Mensaje<textarea name="text" style="min-height:150px" required>${esc(tplRender('libre',baseVars(c)).body)}</textarea></label></div><p class="note"><span id="msgcount"></span> · Te quedan ${S.smsCredit} SMS. Para WhatsApp usá el botón de WhatsApp.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Enviar</button></div></form>`);updMsgCount();{const ta=$('form[data-form=msg] [name=text]'),i=ta?ta.value.indexOf('\n\n'):-1;if(ta&&i>=0){ta.focus();ta.setSelectionRange(i+2,i+2)}}break}
   case 'repview':U.rep=id;render();window.scrollTo(0,0);break;
   case 'repclose':U.rep='';render();break;
   case 'repdl':{if(b.dataset.per)U.rPer=b.dataset.per;const r=buildReport(id);saveFile(`${id}-${TODAY}.csv`,toCSV(r),[r.cols,...r.rows].map(x=>x.join('\t')).join('\n'));log(`Descargó el reporte ${repTitle(id)}`);break}
@@ -2181,7 +2249,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
     if(!text){toast('Escribí el mensaje');break}if(!fd.wa&&!fd.mail&&!fd.sms){toast('Tildá al menos una opción: WhatsApp, email o SMS');break}
     const chs=[];let waOff=false,smsNo=false;
     if(fd.wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true;chs.push('WhatsApp')}
-    let mailRes=null;if(fd.mail){if(mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,`Recordatorio de turno de ${p.name}`,text);b.disabled=false;b.textContent='Enviar recordatorio'}if(!mailRes||mailRes.ok)chs.push('Email')}
+    let mailRes=null;if(fd.mail){if(mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,tplRender('turno',apptVars(ap)).subject,text,{br:ap.br});b.disabled=false;b.textContent='Enviar recordatorio'}if(!mailRes||mailRes.ok)chs.push('Email')}
     if(fd.sms){const parts=Math.max(1,Math.ceil(text.length/160));if(S.smsCredit<parts)smsNo=true;else{S.smsCredit-=parts;chs.push('SMS')}}
     if(!chs.length){toast(mailRes&&!mailRes.ok?`No se pudo mandar el email: ${mailRes.err}`:'No te alcanzan los SMS: cargá más en Configuración');break}
     const t=nowT();chs.forEach(ch=>S.messages.push({date:TODAY,time:t,clientId:c.id,ch,text,who:ME().name}));
@@ -2213,6 +2281,40 @@ function comHTML(){const m=mailCfg(),on=mailOn();
   <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="mailtest"${on?'':' disabled'}>Enviar email de prueba</button></div></form></section>
   <section class="panel" style="margin-bottom:18px"><h2>Email propio de la veterinaria</h2><p class="small" style="margin:0">Más adelante cada veterinaria va a poder vincular su propio email: que los avisos salgan desde su dominio (por ejemplo turnos@suveterinaria.com.ar) o desde su Gmail con un botón «Conectar con Google». Mientras tanto salen desde la cuenta de arriba, con el nombre de la veterinaria.</p></section>
   <section class="panel"><h2>WhatsApp</h2><p style="margin-top:0">Manual: el sistema abre WhatsApp con el mensaje escrito y vos tocás Enviar. No tiene costo.</p><p class="small" style="margin:0">El envío automático, sin abrir WhatsApp, usa la API oficial de Meta y se paga por mensaje. Por ahora está apagado.</p></section>`}
+function tplSample(k){const b=brOf('b1'),col=(S.cols.find(c=>!c.kind)||{name:'Dra. Ríos'}).name;
+  return{'dueño':'Martín','mascota':'Luisa','fecha':k==='informe'||k==='consulta'?fmt(TODAY):fechaLarga(D(1)),'hora':'18:30','cuando':'mañana','tipo':'Consulta','profesional':k==='informe'||k==='consulta'?'Dr. Burgos':col,'estudio':'ecografía abdominal','texto':k==='informe'?'Hígado de tamaño y ecogenicidad conservados. Vesícula biliar sin particularidades.\nRiñones de forma y tamaño normales.\n\nConclusión: estudio dentro de parámetros normales.':'Buen estado general. Mucosas rosadas, hidratada. Auscultación cardiopulmonar normal.\n\nIndicaciones: control en 15 días.','vacuna':'Vacuna antirrábica','vence':'se le vence el '+fmt(D(7)),'veterinaria':mailFrom(),'dirección':b.addr||'','teléfono':b.tel||''}}
+function tplPreview(){const f=$('form[data-form=tpl]');if(!f)return;const k=f.dataset.k,sub=f.querySelector('[name=subject]').value,body=f.querySelector('[name=body]').value,vars=tplSample(k);
+  const r={subject:tplClean(tplFill(sub,vars)).replace(/\s*\n\s*/g,' '),body:k==='libre'?tplFill(body,vars).replace('\n\n\n\n','\n\nTe escribimos para contarte que el lunes 8 la veterinaria abre recién a las 11.\n\n'):tplClean(tplFill(body,vars))};
+  const links=k==='informe'?fileLabels([{name:'ecografia.pdf',url:'https://ejemplo.com/informe.pdf'}]):[];
+  const sj=$('#tplsubj');if(sj)sj.innerHTML=`<b>Asunto:</b> ${esc(r.subject)}`;
+  const fr=$('#tplframe');if(fr)fr.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"></head><body style="margin:0">${emailHTML(r.body,{links,br:'b1'})}</body></html>`;
+  const wa=$('#tplwa');if(wa)wa.innerHTML=`<div class="wabub">${esc(r.body+(links.length?'\n\n'+links.map(l=>`${l.name}: ${l.url}`).join('\n'):''))}<small>18:02 ✓✓</small></div>`;
+  const un=[...tplUnknown(sub,k),...tplUnknown(body,k)],w=$('#tplwarn');if(w){w.hidden=!un.length;w.textContent=un.length?`No reconozco ${un.map(x=>'{'+x+'}').join(', ')}: va a salir tal cual. Usá los datos de abajo.`:''}}
+function tplHTML(){const k=TPL_DEF[U.tplK]?U.tplK:'turno',t=tplGet(k),st=S.settings.mailStyle||{},ac=st.accent||MAIL_COLORS[0],mode=U.tplMode||'mail';
+  setTimeout(tplPreview,0);
+  return `<div class="tplgrid"><div><div class="tpllist">${TPL_KEYS.map(x=>`<button type="button" class="tplit${x===k?' on':''}" data-act="tplsel" data-k="${x}" aria-pressed="${x===k}"><b>${esc(TPL_DEF[x].name)}</b><span class="small">${esc(TPL_DEF[x].when)}</span>${tplEdited(x)?'<span class="tag sm">Editada</span>':''}</button>`).join('')}</div>
+   <section class="panel" style="margin-top:14px"><h2 style="font-size:16px">Diseño del email</h2><p class="small" style="margin:-4px 0 10px">Se aplica a todos los emails.</p><div class="swatches" role="group" aria-label="Color del encabezado">${MAIL_COLORS.map(c=>`<button type="button" class="swatch${c.toLowerCase()===ac.toLowerCase()?' on':''}" style="background:${c}" data-act="tplcolor" data-c="${c}" aria-label="Color ${c}"></button>`).join('')}<input type="color" value="${esc(ac)}" data-tplcolor aria-label="Otro color"></div>
+   <label style="display:block;margin-top:12px">Pie del email<input data-tplfooter value="${esc(st.footer||'')}" placeholder="Podés responder este email directamente."></label></section></div>
+  <section class="panel"><div class="ph" style="flex-wrap:wrap"><h2>${esc(t.name)}</h2><span class="small">${esc(t.when)}</span></div>
+   <form data-form="tpl" data-k="${k}" onsubmit="return false">
+    <label class="full" style="display:block">Asunto <span class="small">(solo email)</span><input name="subject" value="${esc(t.subject)}" spellcheck="true"></label>
+    <label class="full" style="display:block;margin-top:10px">Mensaje<textarea name="body" style="min-height:300px;line-height:1.5" spellcheck="true">${esc(t.body)}</textarea></label>
+    <p class="tplwarn" id="tplwarn" hidden></p>
+    <div class="tplvars"><span class="small">Insertar dato:</span>${(t.vars||[]).map(v=>`<button type="button" class="chip sm" data-act="tplvar" data-v="${v}" title="${esc(TPL_VARS[v]||'')}">{${v}}</button>`).join('')}</div>
+    <p class="note" style="margin-top:0">Los datos entre llaves se completan solos con cada dueño y cada mascota; si alguno no está cargado, la frase se acomoda sola. Las líneas que empiezan con • salen como lista y lo que va entre **dos asteriscos** sale en negrita. El mismo texto se usa para WhatsApp; el asunto y el diseño, solo para email.</p>
+    <div class="mf" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn" data-act="tplreset" ${tplEdited(k)?'':'disabled'}>Volver al texto original</button><button type="button" class="btn" data-act="tpltest" ${mailOn()?'':'disabled title="Conectá el envío en Comunicaciones"'}>Enviarme una prueba</button><span class="tplsave" id="tplsave" aria-live="polite">${tplEdited(k)?'Cambios guardados':''}</span></div>
+   </form></section>
+  <section class="panel tplprev"><div class="ph"><h2>Vista previa</h2><span class="small">con datos de ejemplo</span></div>
+   <div class="segs"><div class="seg2" role="group" aria-label="Canal"><button type="button" class="${mode==='mail'?'on':''}" data-act="tplmode" data-m="mail" aria-pressed="${mode==='mail'}">Email</button><button type="button" class="${mode==='wa'?'on':''}" data-act="tplmode" data-m="wa" aria-pressed="${mode==='wa'}">WhatsApp</button></div>${mode==='mail'?`<div class="seg2" role="group" aria-label="Pantalla"><button type="button" class="${U.tplCel?'':'on'}" data-act="tplcel" data-v="0" aria-pressed="${!U.tplCel}">Compu</button><button type="button" class="${U.tplCel?'on':''}" data-act="tplcel" data-v="1" aria-pressed="${!!U.tplCel}">Celular</button></div>`:''}</div>
+   ${mode==='mail'?`<p class="tplsubj" id="tplsubj"></p><iframe id="tplframe" class="tplframe${U.tplCel?' cel':''}" title="Vista previa del email" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>`:`<div class="wachat" id="tplwa"></div>`}</section></div>`}
+function tplStore(){const f=$('form[data-form=tpl]');if(!f)return;const k=f.dataset.k,sub=f.querySelector('[name=subject]').value,body=f.querySelector('[name=body]').value;S.settings.tpl=S.settings.tpl||{};
+  if(sub===TPL_DEF[k].subject&&body===TPL_DEF[k].body)delete S.settings.tpl[k];else S.settings.tpl[k]={subject:sub,body};save();
+  const ed=tplEdited(k),sv=$('#tplsave'),rs=$('[data-act=tplreset]'),it=$(`.tplit[data-k="${k}"]`);if(sv)sv.textContent=ed?'Cambios guardados':'Texto original';if(rs)rs.disabled=!ed;
+  if(it){const tg=it.querySelector('.tag');if(ed&&!tg)it.insertAdjacentHTML('beforeend','<span class="tag sm">Editada</span>');if(!ed&&tg)tg.remove()}}
+document.addEventListener('input',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')){tplPreview();const sv=$('#tplsave');if(sv)sv.textContent='Guardando…';clearTimeout(U.tplT);U.tplT=setTimeout(tplStore,600)}
+  if(t.matches&&t.matches('[data-tplfooter]')){S.settings.mailStyle=Object.assign({},S.settings.mailStyle,{footer:t.value});tplPreview();clearTimeout(U.tplT2);U.tplT2=setTimeout(save,600)}
+  if(t.matches&&t.matches('[data-tplcolor]')){S.settings.mailStyle=Object.assign({},S.settings.mailStyle,{accent:t.value});document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x.dataset.c.toLowerCase()===t.value.toLowerCase()));tplPreview();clearTimeout(U.tplT2);U.tplT2=setTimeout(save,600)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')&&(t.name==='subject'||t.name==='body'))U.tplField=t.name});
 function remListModal(d){U.remFrom=d;const all=remAll(d),n=all.filter(a=>!a.rem).length;
   modal(`${mh('Recordar turnos '+diaDe(d))}<p class="small" style="margin-top:0">${all.length?`${n} sin recordar de ${all.length}. Tocá Recordar y elegí por dónde avisar.`:''}</p>${all.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${a.start} ${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${esc(colName(a.col))} · ${esc(c.name)}${c.tel?' · '+esc(c.tel):''}</div>${a.rem?`<div style="margin-top:4px">${pill([remTxt(a.rem),'ok'])}</div>`:''}</div><button class="btn sm${a.rem?'':' pri'}" data-act="recordar" data-id="${a.id}" data-from="list">${a.rem?'Otra vez':'Recordar'}</button></div>`}).join('')||'<p class="small">No hay turnos pendientes para recordar.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
 function remModal(ap){const p=pet(ap.petId),c=client(p.clientId),hasM=!!(c.email||'').trim(),hasT=!!String(c.tel||'').replace(/\D/g,''),txt=remText(ap);
@@ -2304,7 +2406,12 @@ document.addEventListener('submit',async e=>{
   case 'turno':{U.lastDur=+fd.dur||30;S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur||30,status:'confirmado'});
     if(U.reprog){const old=S.appts.find(x=>x.id===U.reprog);if(old)old.status='reprogramado';U.reprog=null;U.reprogType=''}
     log(`Dio turno a ${pet(fd.pet).name} el ${fmtS(fd.date)} ${fd.start}`);
-    save();closeModal();if(U.view==='agenda')U.agDate=fd.date;render();toast(`Turno dado: ${pet(fd.pet).name}, ${fmtS(fd.date)} ${fd.start}`);break}
+    save();closeModal();if(U.view==='agenda')U.agDate=fd.date;render();
+    const na=S.appts[S.appts.length-1],nc=client(pet(fd.pet).clientId),base=`Turno dado: ${pet(fd.pet).name}, ${fmtS(fd.date)} ${fd.start}`;
+    if(fd.avisar&&nc&&(nc.email||'').trim()){const tr=tplRender('confirm',apptVars(na)),t=nowT();const r=mailOn()?await sendMail(nc.email,tr.subject,tr.body,{br:na.br}):{ok:false,sim:true};
+      if(r.ok||r.sim){S.messages.push({date:TODAY,time:t,clientId:nc.id,ch:'Email',text:tr.body,who});na.conf={date:TODAY,time:t,ch:['Email'],sim:!!r.sim};save()}
+      toast(base+(r.ok?' · confirmación enviada por email':r.sim?' · confirmación registrada (simulada)':` · no salió el email: ${r.err}`))}
+    else toast(base+(fd.avisar&&nc?' · el dueño no tiene email cargado':''));break}
   case 'sala':{log(`Agregó a ${pet(fd.pet).name} a la sala de espera`);S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:fd.pet,reason:fd.reason,col:fd.col,arrived:nowT(),status:'espera',apptId:''});save();closeModal();render();toast(`Número ${S.ticket[BR()]}: ${pet(fd.pet).name} en sala`);break}
   case 'abrircaja':S.cajaOpen[BR()]={date:TODAY,amount:+fd.amount||0,time:nowT(),who};log(`Abrió la caja con ${money(+fd.amount||0)}`);save();closeModal();render();toast('Caja abierta');break;
   case 'nuevo':{const cid=uid(),pid=uid();let w=num(fd.weight);if(fd.sp==='Ave'&&!isNaN(w))w=w/1000;
@@ -2361,7 +2468,7 @@ document.addEventListener('submit',async e=>{
   case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:ME().name,date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
   case 'msg':{const c=client(f.dataset.id),text=fd.text.trim(),parts=Math.max(1,Math.ceil(text.length/160));
     if(fd.ch==='SMS'){if(S.smsCredit<parts){toast('No te alcanzan los SMS: cargá más en Configuración');break}S.smsCredit-=parts}
-    let real=false;if(fd.ch==='Email'&&mailOn()){const bt=f.querySelector('.btn.pri');if(bt){bt.disabled=true;bt.textContent='Enviando…'}const r=await sendMail(c.email,`Mensaje de ${mailFrom()}`,text);if(bt){bt.disabled=false;bt.textContent='Enviar'}if(!r.ok){toast(`No se pudo mandar el email: ${r.err}`);break}real=true}
+    let real=false;if(fd.ch==='Email'&&mailOn()){const bt=f.querySelector('.btn.pri');if(bt){bt.disabled=true;bt.textContent='Enviando…'}const r=await sendMail(c.email,tplRender('libre',baseVars(c)).subject,text);if(bt){bt.disabled=false;bt.textContent='Enviar'}if(!r.ok){toast(`No se pudo mandar el email: ${r.err}`);break}real=true}
     S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(real?'Email enviado':`${fd.ch} enviado (simulado)`);break}
   case 'apptonline':{const p=pet(U.appPet),br=U.appBr,date=U.appDate,start=fd.start;if(!start)break;
     const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!overlapsOf(c.id,date,start,30).length);if(!col){toast('Ese horario se acaba de ocupar');render();break}
