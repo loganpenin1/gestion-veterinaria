@@ -618,6 +618,11 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .cloudst[hidden]{display:none}
 .cloudst.saving{color:var(--muted);animation:cpulse 1s ease-in-out infinite}
 .cloudst.error{color:#E03131}
+.offbar{position:fixed;left:12px;right:12px;bottom:16px;margin:0 auto;width:fit-content;max-width:620px;z-index:60;display:flex;gap:10px;align-items:flex-start;padding:11px 16px;border-radius:12px;background:#FFF5F5;color:#8F1D1D;border:1px solid #FFC9C9;box-shadow:0 6px 24px rgba(0,0,0,.12);font-size:14px;line-height:1.4}
+.autobar{display:flex;gap:10px;align-items:center;padding:10px 14px;margin:0 0 16px;border-radius:12px;background:var(--soft,#F4F2FA);font-size:14px}.autobar>span{flex:1}.autobar.on{background:#EBFBEE;color:#1B5E20}[data-theme=dark] .autobar.on{background:#16321D;color:#C3F0CB}.autobar .ic{flex:none}
+.autoops{display:grid;gap:8px;padding-left:4px}.autoops select{width:auto;min-height:34px;padding:4px 8px;margin-left:4px}
+.offbar .ic{flex:none;margin-top:1px;color:#E03131}
+[data-theme=dark] .offbar{background:#3B1717;color:#FFD8D8;border-color:#6B2B2B}
 @keyframes cpulse{50%{opacity:.35}}
 .cloudload{display:grid;place-items:center;gap:14px;padding:18vh 0;color:var(--muted)}
 .spin{width:36px;height:36px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
@@ -667,6 +672,8 @@ body.locked{overflow:hidden}
 .lgerr{color:var(--bad);font-weight:600;margin:0 0 10px}
 .lgbtn{width:100%;min-height:52px;font-size:17px;margin-top:6px}
 .lghelp{margin-top:18px}
+.lglink{background:none;border:0;padding:0;font:inherit;font-size:14px;color:var(--accent,#6B2FA3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0}
+.lgok{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--accent,#6B2FA3) 9%,transparent);font-size:15px;line-height:1.5}.lgok p{margin:0 0 8px}.lgok p:last-child{margin:0}
 .shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
 .lgart{position:relative;background:linear-gradient(150deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#0B7285));color:var(--accent-ink);display:flex;align-items:flex-end;padding:40px;overflow:hidden}
 .lgpaws{position:absolute;inset:0}.lgpaws i{position:absolute;opacity:.18}
@@ -761,7 +768,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER='0.8.0';
+const APP_VER='0.9.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
@@ -1064,7 +1071,7 @@ const cuando=d=>d===TODAY?'hoy':d===D(1)?'mañana':'el '+new Date(d+'T12:00:00')
 const diaDe=d=>d===TODAY?'de hoy':d===D(1)?'de mañana':'del '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
 function remText(a){return tplRender('turno',apptVars(a)).body}
 const remAll=d=>B(S.appts).filter(a=>a.date===d&&['pedido','confirmado'].includes(a.status)&&!(d===TODAY&&a.start<=nowT())).sort((a,b)=>a.start.localeCompare(b.start));
-const remTxt=r=>r?`Recordado ${r.date===TODAY?'hoy':fmtS(r.date)} ${r.time} · ${(r.ch||[]).join(', ')}`:'';
+const remTxt=r=>r?`Recordado ${r.date===TODAY?'hoy':fmtS(r.date)} ${r.time} · ${(r.ch||[]).join(', ')}${r.auto?' (automático)':''}`:'';
 const canRem=a=>a&&a.date>=TODAY&&!['atendido','reprogramado','ausente'].includes(a.status);
 const svg=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -1424,9 +1431,10 @@ V.avisos=()=>{
   const rem=reminders();
   const item=r=>{const p=pet(r.petId),c=client(p.clientId),pr=prod(r.prod),done=S.notified[r.id];
     const txt=tplRender('vacuna',vacVars(r)).body;
-    return `<div class="rem">${done?'<span style="width:22px"></span>':`<input type="checkbox" data-rem="${r.id}" ${U.sel[r.id]?'checked':''} aria-label="Seleccionar ${esc(p.name)}">`}<div><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span> · ${esc(c.name)}<div class="small">${esc(pr.name)} · ${r.days<0?'venció':'vence'} ${fmtS(r.next)} (${daysTxt(r.days)})</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${done?pill(['Avisado '+fmtS(done.date||done)+(done.ch?' · '+done.ch:''),'ok']):`<a class="btn sm pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">WhatsApp</a>${c.email&&mailAvail()?`<button class="btn sm" data-act="vacmail" data-id="${r.id}">Email</button>`:''}<button class="btn sm" data-act="avisado" data-id="${r.id}">Marcar avisado</button>`}</div></div>`};
+    return `<div class="rem">${done?'<span style="width:22px"></span>':`<input type="checkbox" data-rem="${r.id}" ${U.sel[r.id]?'checked':''} aria-label="Seleccionar ${esc(p.name)}">`}<div><b>${esc(p.name)}</b> <span class="sp">${esc(p.sp)}</span> · ${esc(c.name)}<div class="small">${esc(pr.name)} · ${r.days<0?'venció':'vence'} ${fmtS(r.next)} (${daysTxt(r.days)})</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${done?pill(['Avisado '+fmtS(done.date||done)+(done.ch?' · '+done.ch:'')+(done.auto?' automático':''),'ok']):`<a class="btn sm pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">WhatsApp</a>${c.email&&mailAvail()?`<button class="btn sm" data-act="vacmail" data-id="${r.id}">Email</button>`:''}<button class="btn sm" data-act="avisado" data-id="${r.id}">Marcar avisado</button>`}</div></div>`};
   const a=rem.filter(r=>r.days<0),b=rem.filter(r=>r.days>=0),nsel=rem.filter(r=>U.sel[r.id]&&!S.notified[r.id]).length;
   return `<div class="head"><div><h1>Recordatorios</h1><p class="sub">${a.length} vencidas y ${b.length} por vencer en 15 días. WhatsApp abre el chat con el mensaje armado${FEAT.sms||mailAvail()?`; para muchos a la vez, seleccionalos y mandá ${FEAT.sms?'SMS o email':'un email'}`:''}.</p></div>${FEAT.sms||mailAvail()?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="selall">${nsel?'Deseleccionar':'Seleccionar todos'}</button><button class="btn pri" data-act="bulkmail" ${nsel?'':'disabled'}>Avisar por ${FEAT.sms?'SMS o email':'email'}${nsel?` (${nsel})`:''}</button></div>`:''}</div>
+  ${AUTH()?(()=>{const a=autoCfg(),on=a.on&&mailOn();return `<div class="autobar${on?' on':''}">${ic(on?'check':'cal',18)}<span>${on?`<b>Automáticos activados:</b> salen solos a las 10 · ${esc(autoResumen(a))}.`:'<b>Recordatorios automáticos apagados.</b> Se pueden mandar solos por email todos los días.'}</span>${can('admin')?`<button class="btn sm" data-act="autoir">${on?'Cambiar':'Configurar'}</button>`:''}</div>`})():''}
   <section class="panel" style="margin-bottom:18px"><h2>Turnos</h2>${[TODAY,D(1)].map(d=>{const l=remAll(d),n=l.filter(a=>!a.rem).length;return `<div class="row"><div><b>${d===TODAY?'Hoy':'Mañana'}</b><div class="small">${l.length?`${n} sin recordar de ${l.length} pendiente${l.length===1?'':'s'}`:'No hay turnos pendientes'}</div></div><button class="btn sm${n?' pri':''}" data-act="remlist" data-d="${d}" ${l.length?'':'disabled'}>Ver y recordar</button></div>`}).join('')}</section>
   <h2 style="font-size:17px;margin:0 0 10px">Vacunas y desparasitaciones</h2>
   <div class="cols2"><section class="panel"><h2 class="bad">Vencidas</h2>${a.map(item).join('')||'<p class="small">Ninguna.</p>'}</section><section class="panel"><h2 class="warn">Próximos 15 días</h2>${b.map(item).join('')||'<p class="small">Ninguna.</p>'}</section></div>
@@ -2319,28 +2327,61 @@ function cobrosHTML(){const by={};for(const ch of S.charges.filter(c=>!c.paid))(
   <div class="cobgrid">${cs.map(({c,chs})=>`<div class="cobc"><div class="cobh"><b>${esc(c.name)}</b><span class="small">${esc(c.tel)}</span></div>${chs.map(ch=>`<div class="cobi"><div><span>${esc(ch.concept)}</span><div class="small">${ch.date===TODAY?'Hoy':fmtS(ch.date)}${ch.time?' '+esc(ch.time):''}${ch.by?' · '+esc(ch.by):''}</div></div><button class="cobamt" data-act="chadj" data-id="${ch.id}" title="Ajustar o bonificar">${money(ch.amount)}</button></div>`).join('')}<div class="cobf"><span>Total <b>${money(sum(chs.map(x=>x.amount)))}</b></span><button class="btn sm pri" data-act="cobrarcli" data-id="${c.id}">${ic('cash',16)} Cobrar</button></div></div>`).join('')}</div></section>`}
 
 /* ---------- nube (Supabase): una fila por registro, sincronización en tiempo real ---------- */
-const CL={on:false,ready:false,last:new Map(),pos:new Map(),me:'c'+Math.random().toString(36).slice(2,10),timer:null,busy:false,again:false,status:'local',err:'',dirtyView:false,seq:0};
+const CL={on:false,ready:false,last:new Map(),lh:new Map(),pos:new Map(),downAt:0,cache:null,base0:null,me:'c'+Math.random().toString(36).slice(2,10),timer:null,busy:false,again:false,status:'local',err:'',dirtyView:false,seq:0};
 let SB=null;
 const cloudWanted=()=>!!(CLOUD.url&&CLOUD.key)&&!window.claude;
 const rk=(c,i)=>c+'\u0001'+i;
-function keyOf(x){if(x.id!=null)return String(x.id);if(!x._k)x._k=uid();return x._k}
+function keyOf(x){if(x.id!=null)return String(x.id);if(!x._k){x._k=uid();CL.kNew=true}return x._k}
+/* cambios sin conexión: se guarda en este equipo qué versión de cada registro confirmó el servidor;
+   al volver a abrir, lo que difiere de esa base se vuelve a subir en vez de perderse */
+const hh=s=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)};
+const baseKey=()=>KEY+'~base';
+function clSet(k,j){CL.last.set(k,j);CL.lh.set(k,hh(j));clBaseSave()}
+function clDel(k){CL.last.delete(k);CL.lh.delete(k);clBaseSave()}
+function clBaseSave(now){if(!CL.ready)return;clearTimeout(CL.bt);const w=()=>{try{localStorage.setItem(baseKey(),JSON.stringify({t:Date.now(),h:Object.fromEntries(CL.lh)}))}catch(e){}};if(now)w();else CL.bt=setTimeout(w,400)}
+function clBaseLoad(){try{const b=JSON.parse(localStorage.getItem(baseKey()));return b&&b.h?new Map(Object.entries(b.h)):null}catch(e){return null}}
+function clPending(st,base){const ups=new Map(),dels=[],rows=cloudRows(st);
+  for(const[k,r]of rows){if(r.col==='_meta'&&r.id==='__cols')continue;if(base.get(k)!==hh(JSON.stringify(r.data)))ups.set(k,r)}
+  for(const k of base.keys())if(!rows.has(k)&&!k.startsWith('_meta\u0001'))dels.push(k);return{ups,dels}}
+function clMerge(st,pend,base,remH){let n=0;const rem=cloudRows(st);
+  for(const[k,r]of pend.ups){const rr=rem.get(k),bh=base.get(k),conf=rr&&bh&&remH.get(k)!==bh;
+    if(r.col==='_meta'){if(conf){if(typeof r.data==='number'&&typeof rr.data==='number'&&r.data>rr.data){st[r.id]=r.data;n++}continue}st[r.id]=r.data;n++;continue}
+    const arr=st[r.col]||(st[r.col]=[]),i=arr.findIndex(x=>keyOf(x)===r.id);if(i>=0)arr[i]=r.data;else arr.push(r.data);n++}
+  for(const k of pend.dels){const rr=rem.get(k);if(!rr||remH.get(k)!==base.get(k))continue;const arr=st[rr.col];if(!arr)continue;const i=arr.findIndex(x=>keyOf(x)===rr.id);if(i>=0){arr.splice(i,1);n++}}
+  return n}
+function clDirty(){if(!CL.on||!CL.ready)return false;const now=cloudRows(S);for(const[k,r]of now)if(CL.last.get(k)!==JSON.stringify(r.data)&&(CL.last.has(k)||!(r.col==='_meta'&&r.id==='__cols')))return true;for(const k of CL.last.keys())if(!now.has(k))return true;return false}
 function cloudRows(st){const out=new Map(),cols=[];
   for(const[k,v]of Object.entries(st)){if(Array.isArray(v)&&v.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){cols.push(k);v.forEach((x,i)=>out.set(rk(k,keyOf(x)),{col:k,id:keyOf(x),data:x,i}))}else out.set(rk('_meta',k),{col:'_meta',id:k,data:v,i:0})}
-  out.set(rk('_meta','__cols'),{col:'_meta',id:'__cols',data:cols,i:0});return out}
-function cloudSetStatus(st,err){CL.status=st;CL.err=err||'';const el=$('#cloudst');if(!el)return;el.hidden=!CL.on;el.className='cloudst '+st;
-  el.title=st==='ok'?'Datos en la nube: todo guardado':st==='saving'?'Guardando en la nube…':st==='error'?'Sin conexión con la nube: reintentando. '+(err||''):'Conectando con la nube…';
+  out.set(rk('_meta','__cols'),{col:'_meta',id:'__cols',data:cols.sort(),i:0});return out}
+function cloudSetStatus(st,err){const was=CL.status;CL.status=st;CL.err=err||'';
+  if(st==='error'){if(!CL.downAt)CL.downAt=Date.now();clearTimeout(CL.ob);CL.ob=setTimeout(()=>offBar(CL.status==='error'),4000)}
+  if(st==='ok'){clearTimeout(CL.ob);offBar(false);if(CL.downAt&&CL.ready&&!CL.pulling){clearTimeout(CL.pt);CL.pt=setTimeout(()=>{if(CL.downAt)cloudPull(CL.downAt-600000)},800)}}
+  const el=$('#cloudst');if(!el)return;el.hidden=!CL.on;el.className='cloudst '+st;
+  el.title=st==='ok'?'Datos en la nube: todo guardado':st==='saving'?'Guardando en la nube…':st==='error'?'Sin conexión: lo que cargues queda guardado en este equipo y se sube solo cuando vuelva internet. '+(err||''):'Conectando con la nube…';
   el.setAttribute('aria-label',el.title)}
+function offBar(on){let b=$('#offbar');if(!on){if(b)b.remove();return}if(!CL.on||!CL.ready||b)return;b=document.createElement('div');b.id='offbar';b.className='offbar';b.setAttribute('role','status');
+  b.innerHTML=`${ic('alert',18)}<span><b>Sin conexión.</b> Podés seguir trabajando: lo que cargues queda guardado en este equipo y se sube solo cuando vuelva internet.</span>`;document.body.appendChild(b)}
+/* después de un corte: sube lo pendiente y trae lo que otros cambiaron o borraron mientras tanto */
+async function cloudPull(since){if(!CL.on||!CL.ready||!SB||CL.pulling)return;CL.pulling=true;
+  try{await cloudFlush();if(CL.status==='error')return;const snap=new Map(CL.last);
+    let qq=SB.from('registros').select('col,id,pos,data,updated_by,updated_at');if(AUTH())qq=qq.eq('vet_id',A.vet);
+    const{data,error}=await qq.gte('updated_at',new Date(since).toISOString()).order('updated_at').limit(5000);if(error)throw error;
+    for(const r of data||[])cloudApply({eventType:'UPDATE',new:Object.assign(AUTH()?{vet_id:A.vet}:{},r),old:{}});
+    const keys=new Set();for(let from=0;;from+=1000){let q2=SB.from('registros').select('col,id');if(AUTH())q2=q2.eq('vet_id',A.vet);const{data:d2,error:e2}=await q2.order('col').order('id').range(from,from+999);if(e2)throw e2;d2.forEach(x=>keys.add(rk(x.col,x.id)));if(d2.length<1000)break}
+    for(const[k,j]of snap)if(!keys.has(k)&&CL.last.get(k)===j&&!k.startsWith('_meta\u0001')){const i=k.indexOf('\u0001');cloudApply({eventType:'DELETE',new:{},old:Object.assign(AUTH()?{vet_id:A.vet}:{},{col:k.slice(0,i),id:k.slice(i+1)})})}
+    CL.downAt=0}
+  catch(e){console.warn('traer cambios',e)}finally{CL.pulling=false}}
 function cloudQueue(){if(!CL.on||!CL.ready)return;clearTimeout(CL.timer);CL.timer=setTimeout(cloudFlush,250)}
 async function cloudFlush(){if(!CL.on||!CL.ready)return;if(CL.busy){CL.again=true;return}CL.busy=true;
-  const now=cloudRows(S),ups=[],dels=[];
+  const now=cloudRows(S),ups=[],dels=[];if(CL.kNew){CL.kNew=false;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   for(const[k,r]of now){const j=JSON.stringify(r.data);if(CL.last.get(k)!==j){if(!CL.pos.has(k))CL.pos.set(k,r.col==='_meta'?0:Date.now()+(CL.seq++)/1000);ups.push({k,j,row:Object.assign({col:r.col,id:r.id,pos:CL.pos.get(k),data:r.data,updated_by:CL.me,updated_at:new Date().toISOString()},AUTH()?{vet_id:A.vet}:{})})}}
   for(const k of CL.last.keys())if(!now.has(k)){const[col,id]=k.split('\u0001');dels.push({k,col,id})}
   if(!ups.length&&!dels.length){CL.busy=false;cloudSetStatus('ok');return}
   cloudSetStatus('saving');
   try{
-    for(let i=0;i<ups.length;i+=300){const part=ups.slice(i,i+300);const{error}=await SB.from('registros').upsert(part.map(x=>x.row),{onConflict:AUTH()?'vet_id,col,id':'col,id'});if(error)throw error;for(const x of part)CL.last.set(x.k,x.j)}
+    for(let i=0;i<ups.length;i+=300){const part=ups.slice(i,i+300);const{error}=await SB.from('registros').upsert(part.map(x=>x.row),{onConflict:AUTH()?'vet_id,col,id':'col,id'});if(error)throw error;for(const x of part)clSet(x.k,x.j)}
     const byCol={};for(const d of dels)(byCol[d.col]||(byCol[d.col]=[])).push(d);
-    for(const[col,ds]of Object.entries(byCol))for(let i=0;i<ds.length;i+=200){const part=ds.slice(i,i+200);let dq=SB.from('registros').delete();if(AUTH())dq=dq.eq('vet_id',A.vet);const{error}=await dq.eq('col',col).in('id',part.map(x=>x.id));if(error)throw error;for(const x of part){CL.last.delete(x.k);CL.pos.delete(x.k)}}
+    for(const[col,ds]of Object.entries(byCol))for(let i=0;i<ds.length;i+=200){const part=ds.slice(i,i+200);let dq=SB.from('registros').delete();if(AUTH())dq=dq.eq('vet_id',A.vet);const{error}=await dq.eq('col',col).in('id',part.map(x=>x.id));if(error)throw error;for(const x of part){clDel(x.k);CL.pos.delete(x.k)}}
     cloudSetStatus('ok')}
   catch(e){cloudSetStatus('error',e&&e.message||'');setTimeout(cloudQueue,5000)}
   finally{CL.busy=false;if(CL.again){CL.again=false;cloudQueue()}}}
@@ -2348,8 +2389,8 @@ const editingNow=()=>{const a=document.activeElement;return $('#ov').classList.c
 function cloudRerender(){updateBell();if(editingNow()){CL.dirtyView=true;return}render()}
 setInterval(()=>{if(CL.dirtyView&&!editingNow()){CL.dirtyView=false;render()}},1000);
 function cloudApply(pl){const n=pl.new||{},o=pl.old||{},ev=pl.eventType,col=n.col||o.col,id=n.id||o.id;if(!col||!id)return;if(AUTH()){const vv=n.vet_id||o.vet_id;if(vv&&vv!==A.vet)return}const k=rk(col,id);
-  if(ev==='DELETE'){if(!CL.last.has(k))return;CL.last.delete(k);CL.pos.delete(k);if(col!=='_meta'){const arr=S[col];if(arr){const i=arr.findIndex(x=>keyOf(x)===id);if(i>=0)arr.splice(i,1)}}}
-  else{if(n.updated_by===CL.me)return;const j=JSON.stringify(n.data);if(CL.last.get(k)===j)return;CL.last.set(k,j);CL.pos.set(k,n.pos);
+  if(ev==='DELETE'){if(!CL.last.has(k))return;clDel(k);CL.pos.delete(k);if(col!=='_meta'){const arr=S[col];if(arr){const i=arr.findIndex(x=>keyOf(x)===id);if(i>=0)arr.splice(i,1)}}}
+  else{if(n.updated_by===CL.me)return;const j=JSON.stringify(n.data);if(CL.last.get(k)===j)return;clSet(k,j);CL.pos.set(k,n.pos);
     if(col==='_meta'){if(id!=='__cols')S[id]=n.data}else{const arr=S[col]||(S[col]=[]);const i=arr.findIndex(x=>keyOf(x)===id);if(i>=0)arr[i]=n.data;else{let at=arr.length;while(at>0&&(CL.pos.get(rk(col,keyOf(arr[at-1])))??0)>n.pos)at--;arr.splice(at,0,n.data)}}}
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   clearTimeout(CL.rt);CL.rt=setTimeout(cloudRerender,150)}
@@ -2361,13 +2402,19 @@ async function cloudLoadAll(){const rows=[];for(let from=0;;from+=1000){let qq=S
 async function cloudBoot(){
   $('#main').innerHTML=`<div class="cloudload"><div class="spin" aria-hidden="true"></div><p>Conectando con la nube…</p></div>`;
   try{if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
-    SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'vete-auth-v1'},realtime:{params:{eventsPerSecond:20}}});
+    const rtk=(location.hash.match(/^#recuperar=([0-9a-f]{48})$/)||[])[1];
+    if(!SB)SB=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'vete-auth-v1'},realtime:{params:{eventsPerSecond:20}}});
     CL.on=true;
-    const{data:sd,error:se}=await SB.auth.getSession();if(se)throw se;
+    if(rtk){resetPanel(rtk);return}
+    const{data:sd,error:se}=await SB.auth.getSession();if(se&&isNet(se))throw se;
     if(!sd||!sd.session){let m='';try{m=sessionStorage.getItem('vete-msg')||'';sessionStorage.removeItem('vete-msg')}catch(e){}showLogin(m);return}
     await authAfterLogin(sd.session.user)}
   catch(e){cloudOffline(e)}}
-function cloudOffline(e){CL.on=false;CL.ready=false;A.user=null;cloudSetStatus('local');ensureLogins(S);dayClean(S);save();startApp();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}
+const isNet=e=>(typeof navigator!=='undefined'&&navigator.onLine===false)||/fetch|network|load failed|timeout|retryable|sin red/i.test(String(e&&((e.name||'')+' '+(e.message||e))));
+function cloudOffline(e){console.warn(e);CL.ready=false;clearTimeout(CL.rty);const cuenta=s=>{const el=$('#rcn');if(el)el.textContent=s};
+  vetScreen(`<div class="vsc"><div class="vsh"><div><div class="kick">${PRODUCT}</div><h1>Sin conexión con el servidor</h1><p>Revisá que este equipo tenga internet. Apenas vuelva, entra solo.</p><p class="small">Lo que se haya cargado en este equipo no se pierde: se sube cuando vuelva la conexión.</p></div></div><div class="mf" style="justify-content:flex-start;align-items:center;gap:12px"><button type="button" class="btn pri" data-act="reconectar">Reintentar ahora</button><span class="small" id="rcn">Reintentando cada 15 segundos…</span></div>${isNet(e)?'':`<p class="small" style="margin-top:14px;opacity:.75">Detalle para soporte: ${esc(String(e&&(e.message||e)||''))}</p>`}</div>`);
+  CL.rty=setTimeout(()=>{cuenta('Reintentando…');cloudBoot()},15000)}
+window.addEventListener('online',()=>{if($('#rcn')){clearTimeout(CL.rty);cloudBoot()}});
 async function cloudOpen(){
   try{cloudSetStatus('saving');
     let st=await cloudLoadAll(),fresh=false;
@@ -2376,13 +2423,15 @@ async function cloudOpen(){
     else{if(st.v===5)up6(st);if(st.v===6)migrate7(st)}
     if(!st.fx1)fixStudies(st);ensureLogins(st);dayClean(st);
     S=st;if(AUTH()&&!linkMe()){CL.ready=false;return}
-    if(!fresh){for(const[k,r]of cloudRows(S))if(CL.pos.has(k))CL.last.set(k,JSON.stringify(r.data))}
-    CL.ready=true;
+    CL.lh=new Map();if(!fresh){for(const[k,r]of cloudRows(S))if(CL.pos.has(k)){const j=JSON.stringify(r.data);CL.last.set(k,j);CL.lh.set(k,hh(j))}}
+    let rec=0;if(!fresh&&CL.cache&&CL.base0&&CL.base0.size){try{const pend=clPending(CL.cache,CL.base0);if(pend.ups.size||pend.dels.length)rec=clMerge(S,pend,CL.base0,CL.lh)}catch(e){console.warn('pendientes',e)}}
+    CL.cache=null;CL.base0=null;
+    CL.ready=true;clBaseSave(true);
     SB.channel('registros-vete').on('postgres_changes',Object.assign({event:'*',schema:'public',table:'registros'},AUTH()?{filter:'vet_id=eq.'+A.vet}:{}),cloudApply).subscribe(st2=>{if(st2==='CHANNEL_ERROR'||st2==='TIMED_OUT')cloudSetStatus('error','tiempo real');else if(st2==='SUBSCRIBED'&&CL.status==='error')cloudSetStatus('ok')});
     await cloudFlush();
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     if(AUTH()){if(U.support)supLog('Entró a la veterinaria');else{log('Inició sesión');save()}}
-    startApp();if(fresh)toast('Listo: los datos quedaron en la nube');setTimeout(cloudSyncFiles,1200)}
+    startApp();if(fresh)toast('Listo: los datos quedaron en la nube');if(rec)setTimeout(()=>toast(rec===1?'Se subió un cambio que había quedado guardado en este equipo sin conexión':`Se subieron ${rec} cambios que habían quedado guardados en este equipo sin conexión`),1400);setTimeout(cloudSyncFiles,1200)}
   catch(e){cloudOffline(e)}}
 /* ---------- cuentas reales (Supabase Auth) y veterinarias ---------- */
 const AUTH_DOM='cuentas.example.com',VKEY='vete-vet-v1',BASEKEY='vete-prototipo-v5';
@@ -2429,7 +2478,7 @@ function tourSteps(u,replay){const ps=permsOf(u),has=k=>ps.includes(k),st=[],fn=
   if(has('avisos'))st.push({t:'Recordatorios',x:'Vacunas y desparasitaciones por vencer: les avisás a los dueños por WhatsApp con el mensaje ya armado.'});
   if(has('admin'))st.push({t:'Configuración',x:'Menú → Configuración: datos y membrete de la veterinaria, usuarios y permisos, roles y firma de los informes.'});
   st.push({sel:'#bell',t:'Notificaciones',x:'Lo que necesita tu atención: pacientes en sala, dosis atrasadas, turnos sin confirmar. Se van solas cuando lo resolvés, y las podés limpiar.'});
-  if(AUTH())st.push({sel:'#cloudst',t:'La nube',x:'Si la nubecita está verde, todo quedó guardado. Si se pone roja es que se cortó internet: no cierres la pestaña hasta que vuelva a verde.'});
+  if(AUTH())st.push({sel:'#cloudst',t:'La nube',x:'Si la nubecita está verde, todo quedó guardado. Si se pone roja es que se cortó internet: podés seguir trabajando, lo cargado queda en este equipo y se sube solo cuando vuelve.'});
   st.push({sel:'.uicb',t:'Tu perfil',x:has('clin')?'Tu contraseña, tu firma y matrícula para los informes, y cómo se ve el sistema.':'Tu contraseña y cómo se ve el sistema.'});
   st.push({outro:true,t:'¡Listo!',x:'Cuando quieras repetir el recorrido o tengas una duda, entrá a Ayuda desde el menú.'});
   return st}
@@ -2466,7 +2515,8 @@ function helpFaq(){const ps=permsOf(ME()),has=k=>ps.includes(k);
     ['Abrir y cerrar la caja','Menú → Ventas → Caja. A la mañana la abrís con el fondo inicial y a la noche la cerrás contando el efectivo.',has('venta')],
     ['Agregar a alguien del equipo','Configuración → Usuarios y permisos → «Agregar usuario». Si no le ponés contraseña, se genera una y te la mostramos para que se la pases.',has('admin')],
     ['Cambiar mi contraseña','Tu nombre, arriba a la derecha → Contraseña.',1],
-    ['Si se corta internet','Mirá la nubecita de arriba: si está roja, no cierres la pestaña hasta que vuelva a verde. Ahí se guarda todo lo que hiciste.',AUTH()]].filter(x=>x[2])}
+    ['Recordatorios automáticos','Configuración → Comunicaciones → «Recordatorios automáticos». Tildás qué mandar (turnos el día anterior, vacunas unos días antes) y salen solos por email todos los días a las 10. Con «Ver qué saldría hoy» ves la lista antes de activarlos.',AUTH()&&has('admin')],
+    ['Si se corta internet','La nubecita de arriba se pone roja y aparece un aviso abajo. Podés seguir trabajando: lo que cargues queda guardado en este equipo y se sube solo cuando vuelve internet, aunque cierres la pestaña. Eso sí: se sube desde este mismo equipo, así que no cambies de computadora hasta que la nubecita vuelva a verde. Y si se cortó, no recargues la página: sin internet no vuelve a abrir.',AUTH()]].filter(x=>x[2])}
 V.ayuda=()=>{const u=ME();
   return `<div class="head"><div><h1>Ayuda</h1><p class="sub">Repasá el recorrido guiado o fijate cómo se hace algo.</p></div></div>
   <section class="panel" style="margin-bottom:18px"><h2>Recorrido guiado</h2><p style="margin-top:0">Un paseo de dos minutos por lo que usás según tu rol${u&&ROLES[u.role]?` (${esc(ROLES[u.role])})`:''}.</p><button type="button" class="btn pri" data-act="tourgo">Ver el recorrido</button></section>
@@ -2479,7 +2529,7 @@ function newVetState(nombre){const st=seed();migrate7(st);for(const k of ['clien
   st.hist={b1:{}};st.notified={};st.cajaOpen={};st.ticket={b1:0};st.branches=[{id:'b1',name:'Principal',addr:'',tel:''}];st.users=[];st.cols=[{id:uid(),name:'Consultorio',br:'b1'}];
   st.settings.onlineCols=[];st.settings.clinic=nombre;st.settings.brand={};return st}
 async function authAfterLogin(user){A.user=user;cloudLoading('Entrando…');
-  const[acc,sup,mem,vs,sy]=await Promise.all([SB.from('cuentas').select('login,nombre').eq('user_id',user.id).maybeSingle(),SB.from('soporte').select('user_id').eq('user_id',user.id).maybeSingle(),SB.from('miembros').select('vet_id,perfil_id,rol,activo').eq('user_id',user.id),SB.from('vets').select('id,nombre,activo,eliminada').order('nombre'),SB.from('sistema').select('clave,valor')]);A.sys=Object.fromEntries(((sy&&sy.data)||[]).map(r=>[r.clave,r.valor]));
+  const rs=await Promise.all([SB.from('cuentas').select('login,nombre').eq('user_id',user.id).maybeSingle(),SB.from('soporte').select('user_id').eq('user_id',user.id).maybeSingle(),SB.from('miembros').select('vet_id,perfil_id,rol,activo').eq('user_id',user.id),SB.from('vets').select('id,nombre,activo,eliminada').order('nombre'),SB.from('sistema').select('clave,valor')]);const ferr=rs.find(r=>r&&r.error&&isNet(r.error));if(ferr)throw ferr.error;const[acc,sup,mem,vs,sy]=rs;A.sys=Object.fromEntries(((sy&&sy.data)||[]).map(r=>[r.clave,r.valor]));
   const md=user.user_metadata||{};A.acc=acc.data||{login:md.login||'',nombre:md.nombre||''};A.sup=!!sup.data;A.mems=(mem.data||[]).filter(m=>m.activo);A.vets=(vs.data||[]).filter(v=>v.activo!==false||A.sup);
   setSess({uid:user.id,at:Date.now(),last:Date.now()});
   let go=null,pick=false,modo='';try{go=sessionStorage.getItem('vete-ir');modo=sessionStorage.getItem('vete-modo')||'';pick=!!sessionStorage.getItem('vete-elegir');['vete-ir','vete-modo','vete-elegir'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}
@@ -2517,8 +2567,8 @@ function vetModeChooser(id){const nm=vetName(id);
   vetScreen(`<div class="vsc"><div class="vsh"><div><div class="kick">${PRODUCT} · Soporte</div><h1>${esc(nm)}</h1><p class="small">¿Cómo querés entrar?</p></div><button type="button" class="btn" data-act="vetback">Volver a Veterinarias</button></div>
    <div class="vgrid vmodes"><button type="button" class="vcard" data-act="vetmode" data-id="${esc(id)}" data-m="soporte">${ic('key',26)}<b>Modo soporte</b><span class="small">Para revisar y configurar. Lo que hagas no aparece en la actividad de la veterinaria.</span></button>
    <button type="button" class="vcard" data-act="vetmode" data-id="${esc(id)}" data-m="total">${ic('pen',26)}<b>Control total</b><span class="small">Entrás como un administrador más de la vete, para probar funciones de punta a punta: atender, firmar, cobrar. Queda en su actividad como «Administración».</span></button></div></div>`)}
-async function enterVet(v,modo){A.vet=v;KEY=BASEKEY+':'+v;CL.last=new Map();CL.pos=new Map();CL.ready=false;const mem=A.mems.some(m=>m.vet_id===v);U.full=A.sup&&!mem&&modo==='total';U.support=A.sup&&!mem&&!U.full;
-  try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.users)S=c}catch(e){}
+async function enterVet(v,modo){A.vet=v;KEY=BASEKEY+':'+v;CL.last=new Map();CL.lh=new Map();CL.pos=new Map();CL.ready=false;CL.downAt=0;const mem=A.mems.some(m=>m.vet_id===v);U.full=A.sup&&!mem&&modo==='total';U.support=A.sup&&!mem&&!U.full;
+  CL.cache=null;CL.base0=null;try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.users){S=c;CL.cache=c;CL.base0=clBaseLoad()}}catch(e){}
   document.body.classList.remove('locked');const o=$('#login');if(o)o.remove();cloudLoading('Abriendo '+vetName(v)+'…');await cloudOpen()}
 /* vincula la cuenta con su perfil de usuario dentro de la veterinaria */
 function linkMe(){const mem=A.mems.find(m=>m.vet_id===A.vet);let me=mem&&mem.perfil_id?S.users.find(u=>u.id===mem.perfil_id):null;
@@ -2540,7 +2590,11 @@ function allFiles(){const out=new Map();for(const v of Object.values(S))if(Array
 async function cloudSyncFiles(){if(!CL.on||!SB||CL.syncing)return;CL.syncing=true;try{const have=await cloudListFiles();CL.files=have;let up=0;
   for(const id of allFiles().keys()){if(have.has(id))continue;const b=await FDB.getLocal(id);if(b&&await cloudPutFile(id,b))up++}
   if(up)toast(up>1?`Se subieron a la nube ${up} archivos que estaban guardados solo en este equipo`:'Se subió a la nube un archivo que estaba guardado solo en este equipo')}catch(e){console.warn('sincronizar archivos',e)}CL.syncing=false}
-window.addEventListener('online',()=>{if(CL.on)cloudSyncFiles()});
+window.addEventListener('online',()=>{if(CL.on){cloudQueue();cloudSyncFiles()}});
+window.addEventListener('offline',()=>{if(CL.on&&CL.ready)cloudSetStatus('error','sin internet')});
+window.addEventListener('pagehide',()=>clBaseSave(true));
+window.addEventListener('beforeunload',e=>{try{if(clDirty()){e.preventDefault();e.returnValue=''}}catch(x){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){CL.hidAt=Date.now();clBaseSave(true);return}if(CL.hidAt&&Date.now()-CL.hidAt>120000&&CL.ready)cloudPull(CL.hidAt-600000);CL.hidAt=0});
 async function cloudGetFile(fid){if(!CL.on||!SB)return null;try{const{data,error}=await SB.storage.from('archivos').download(fid);if(error)return null;return data}catch(e){return null}}
 
 /* ---------- inicio de sesión (prototipo: no reemplaza la seguridad del servidor) ---------- */
@@ -2565,15 +2619,29 @@ const setSess=x=>{try{x?localStorage.setItem(SKEY,JSON.stringify(x)):localStorag
 const sessUser=()=>{if(AUTH())return S.users.find(u=>u.id===U.selfId)||U.supUser||null;const x=getSess();return x&&S.users.find(u=>u.id===x.uid&&u.active)};
 const isAdminSess=()=>{if(AUTH())return A.sup;const u=sessUser();return !!u&&permsOf(u).includes('admin')};
 function startApp(){if(AUTH()){hideLogin();if(location.hash!=='#inicio')location.hash='inicio';else route();const u=ME();toast(U.support?'Modo soporte: '+(P.clinic||vetName(A.vet)):U.full?'Control total: '+(P.clinic||vetName(A.vet)):`Hola, ${u.name.replace(/^(Dra?|Enf)\.\s*/,'').split(' ')[0]}`);setTimeout(tourAuto,900);return}const x=getSess(),u=sessUser();if(x&&u&&Date.now()-(x.last||x.at||0)<IDLE_MS){x.last=Date.now();setSess(x);U.uid=u.id;hideLogin();route()}else{if(x&&u)setSess(null);showLogin(x&&u?'La sesión se cerró por inactividad. Volvé a ingresar.':'')}}
-function showLogin(msg){document.body.classList.add('locked');let o=$('#login');if(!o){o=document.createElement('div');o.id='login';o.className='login';document.body.appendChild(o)}
-  o.className='login';o.innerHTML=`<div class="lgcard"><div class="lgform"><div class="lglogo">${CL.on?`${vhMark(48)}<span><b class="vhw" style="font-size:22px">Vet<span>Hub</span></b><small>Gestión veterinaria</small></span>`:`${brand().logo?`<img class="lgimg" src="${esc(brand().logo)}" alt="">`:`<span class="lgmark">${ic('heart',26)}</span>`}<span><b>${esc(P.clinic||'')}</b><small>${PRODUCT}</small></span>`}</div>
+const lgLogo=()=>`<div class="lglogo">${CL.on?`${vhMark(48)}<span><b class="vhw" style="font-size:22px">Vet<span>Hub</span></b><small>Gestión veterinaria</small></span>`:`${brand().logo?`<img class="lgimg" src="${esc(brand().logo)}" alt="">`:`<span class="lgmark">${ic('heart',26)}</span>`}<span><b>${esc(P.clinic||'')}</b><small>${PRODUCT}</small></span>`}</div>`;
+function showLogin(msg,user){document.body.classList.add('locked');let o=$('#login');if(!o){o=document.createElement('div');o.id='login';o.className='login';document.body.appendChild(o)}
+  o.className='login';o.innerHTML=`<div class="lgcard"><div class="lgform">${lgLogo()}
     <h1>Iniciar sesión</h1>${msg?`<div class="lgmsg">${ic('cal',16)} ${esc(msg)}</div>`:''}
     <form data-form="login" autocomplete="on" novalidate><label class="lgf">Usuario<input name="u" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label class="lgf">Contraseña<span class="pwrap"><input name="p" type="password" autocomplete="current-password" required><button type="button" class="eye" data-act="pweye" aria-label="Mostrar la contraseña">${ic('eye',18)}</button></span></label>
     <p class="lgerr" role="alert" hidden></p><button class="btn pri lgbtn">${ic('login',18)} Ingresar</button></form>
-    <p class="small lghelp">¿Te olvidaste la contraseña? Pedile a quien administra el sistema que te asigne una nueva.</p></div>
+    ${CL.on?'<p class="lghelp"><button type="button" class="lglink" data-act="olvide">¿Te olvidaste la contraseña?</button></p>':'<p class="small lghelp">¿Te olvidaste la contraseña? Pedile a quien administra el sistema que te asigne una nueva.</p>'}</div>
     <div class="lgart" aria-hidden="true"><div class="lgpaws">${Array.from({length:14},(_,i)=>`<i style="left:${(i*7.3-4).toFixed(1)}%;top:${(i*37)%60}%;transform:rotate(${i*23}deg)">${ic('paw',i%3?28:40)}</i>`).join('')}</div><div class="lgtxt"><b>Turnos, historias clínicas y caja</b><span>en un solo lugar, desde cualquier computadora o celular.</span></div></div></div>`;
-  setTimeout(()=>{const i=o.querySelector('[name=u]');if(i)i.focus()},50)}
+  setTimeout(()=>{const i=o.querySelector('[name=u]');if(i&&user){i.value=user;const p2=o.querySelector('[name=p]');if(p2){p2.focus();return}}if(i)i.focus()},50)}
+/* «me olvidé la contraseña»: link por email (servidor: función recupero) */
+function lgPanel(html){showLogin('');const f=$('#login .lgform');if(f)f.innerHTML=lgLogo()+html;setTimeout(()=>{const i=$('#login .lgform input');if(i)i.focus()},50)}
+async function fnRecupero(body){try{const{data,error}=await SB.functions.invoke('recupero',{body});if(error){let m=error.message||'Error';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}return{error:m}}return data||{}}catch(e){return{error:(e&&e.message)||'Sin conexión'}}}
+function olvidePanel(u){lgPanel(`<h1>Recuperar la contraseña</h1><p class="small" style="margin:-4px 0 16px">Escribí tu usuario y te mandamos un link al email que tenés cargado en tu perfil, para que elijas una nueva.</p>
+  <form data-form="olvide" novalidate><label class="lgf">Usuario<input name="u" value="${esc(u||'')}" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><p class="lgerr" role="alert" hidden></p><button class="btn pri lgbtn">Mandarme el link</button></form>
+  <p class="lghelp"><button type="button" class="lglink" data-act="lgvolver">Volver a iniciar sesión</button></p>`)}
+function lgAviso(t,html,btn){lgPanel(`<h1>${t}</h1><div class="lgok">${html}</div>${btn||'<p class="lghelp"><button type="button" class="lglink" data-act="lgvolver">Volver a iniciar sesión</button></p>'}`)}
+async function resetPanel(tk){lgPanel(`<div class="cloudload" style="padding:30px 0"><div class="spin" aria-hidden="true"></div><p>Revisando el link…</p></div>`);
+  const r=await fnRecupero({accion:'validar',token:tk});
+  if(r.error){lgAviso('No se pudo usar el link',`<p>${esc(r.error)}</p>`,'<button type="button" class="btn pri lgbtn" data-act="olvide">Pedir otro link</button><p class="lghelp"><button type="button" class="lglink" data-act="lgvolver">Volver a iniciar sesión</button></p>');return}
+  lgPanel(`<h1>Elegí tu contraseña nueva</h1><p class="small" style="margin:-4px 0 16px">Usuario: <b>${esc(r.login||'')}</b></p>
+  <form data-form="reset" data-tk="${esc(tk)}" data-login="${esc(r.login||'')}" novalidate><label class="lgf">Contraseña nueva<span class="pwrap"><input name="np" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="eye" data-act="pweye" aria-label="Mostrar la contraseña">${ic('eye',18)}</button></span></label>
+  <label class="lgf">Repetila<input name="np2" type="password" autocomplete="new-password" required></label><p class="small" style="margin:-2px 0 10px">Al menos 6 caracteres.</p><p class="lgerr" role="alert" hidden></p><button class="btn pri lgbtn">Guardar contraseña</button></form>`)}
 function hideLogin(){document.body.classList.remove('locked');const o=$('#login');if(o)o.remove()}
 function logout(msg){if(CL.on&&SB){try{sessionStorage.setItem('vete-msg',msg||'')}catch(e){}setSess(null);const fin=()=>location.reload();SB.auth.signOut().then(fin,fin);return}setSess(null);U.uid=null;U.attend=null;U.compose=null;closeModal();if(U.notifOpen)toggleNotif(false);showLogin(msg||'')}
 let lastAct=0;['click','keydown'].forEach(ev=>document.addEventListener(ev,()=>{const n=Date.now();if(n-lastAct<60000)return;lastAct=n;const x=getSess();if(x&&!$('#login')){x.last=n;setSess(x)}},true));
@@ -2665,6 +2733,14 @@ document.addEventListener('click',async e=>{
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);break;
   case 'consulta':case 'evo':case 'compose':{if(!canClin())break;const k=b.dataset.k||'evo';U.compose=k;U.composeMotivo=U.attend&&U.attend.petId===U.petId?U.attend.reason:'';U.focusCmp=true;render();break}
   case 'combo':break;
+  case 'autoir':{U.cfgTab='com';go('config');setTimeout(()=>{const c=$('#autocard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},60);break}
+  case 'autoprev':case 'autorun':{if(!AUTH())break;const run=a==='autorun';if(run&&!A.sup)break;const done=busy(b,run?'Mandando…':'Calculando…');try{await cloudFlush()}catch(_){}
+    const r=await fnAvisos(run?{enviar:true}:{dry:true});done();if(r.error){toast('No se pudo: '+r.error);break}
+    if(run){const v=(r.vets||[])[0]||{};toast(v.enviados?`Se mandaron ${v.enviados} recordatorio${v.enviados===1?'':'s'}`:(v.errores||[])[0]||'No había nada para mandar');supLog('Mandó los recordatorios automáticos a mano');break}
+    modal(autoPrevHTML(r));break}
+  case 'olvide':{const u=($('#login [name=u]')||{}).value||'';olvidePanel(u.trim());break}
+  case 'lgvolver':{if(/^#recuperar=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);showLogin('');break}
+  case 'reconectar':{clearTimeout(CL.rty);const el=$('#rcn');if(el)el.textContent='Reintentando…';cloudBoot();break}
   case 'logout':{if(AUTH()){if(!U.support&&A.vet&&S.users.find(u=>u.id===U.selfId)){log('Cerró sesión');save();try{await cloudFlush()}catch(e){}}logout('');break}const u=sessUser();if(u){S.log.push({date:TODAY,time:nowT(),who:u.name,what:'Cerró sesión'});save()}logout('');break}
   case 'pweye':{const i=b.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password';b.setAttribute('aria-label',i.type==='password'?'Mostrar la contraseña':'Ocultar la contraseña');break}
   case 'micuenta':{const u=ME();modal(`${mh('Mi cuenta')}<p style="margin-top:0"><b>${esc(u.name)}</b><br><span class="small">Usuario: ${esc(u.login)} · ${esc(ROLES[u.role]||'')}</span></p><form data-form="micuenta"><div class="fg"><label class="full">Contraseña actual<input name="cp" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="np" type="password" autocomplete="new-password" required></label><label>Repetila<input name="np2" type="password" autocomplete="new-password" required></label></div><div class="mf"><button type="button" class="btn" data-act="logout">Cerrar sesión</button><button class="btn pri">Cambiar contraseña</button></div></form>`);break}
@@ -2924,6 +3000,27 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'doreset':S=seed();migrate7(S);U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
   }
 });
+const AUTO_DEF={on:false,turnos:true,vacunas:true,vacDias:7,vencida:true};
+const autoCfg=()=>Object.assign({},AUTO_DEF,(S.settings&&S.settings.auto)||{});
+const autoResumen=a=>[a.turnos?'turnos el día anterior':'',a.vacunas?`vacunas ${a.vacDias} días antes${a.vencida?' y a la semana de vencidas':''}`:''].filter(Boolean).join(' · ')||'nada tildado';
+function autoHTML(){if(!AUTH())return'';const a=autoCfg(),on=mailOn(),es=S.autoEstado,sy=(A.sys&&A.sys.avisos)||{},mes=TODAY.slice(0,7),lim=+((A.sys&&A.sys.mail)||{}).limite||150;
+  return `<section class="panel" style="margin-bottom:18px" id="autocard"><h2>Recordatorios automáticos</h2><p class="small" style="margin-top:-4px">Salen solos todos los días a las 10 de la mañana, por email y con el nombre de la veterinaria. Solo a dueños con email cargado; cada aviso queda en la ficha del cliente y en la actividad.</p>
+  ${on?'':'<div class="mailst">Se pueden activar cuando soporte habilite el envío de emails del sistema.</div>'}
+  <form data-form="autocfg"><label class="check" style="margin:6px 0 10px"><input type="checkbox" name="on"${a.on?' checked':''}${on?'':' disabled'}> <b>Mandar recordatorios automáticos</b></label>
+  <div class="autoops"><label class="check"><input type="checkbox" name="turnos"${a.turnos?' checked':''}> Turnos: el día anterior</label>
+  <label class="check"><input type="checkbox" name="vacunas"${a.vacunas?' checked':''}> Vacunas y desparasitaciones: <select name="vacDias" aria-label="Cuántos días antes">${[3,5,7,10,15].map(n=>`<option value="${n}"${+a.vacDias===n?' selected':''}>${n} días antes</option>`).join('')}</select></label>
+  <label class="check"><input type="checkbox" name="vencida"${a.vencida?' checked':''}> Si se vence y no vino: un segundo aviso a la semana</label></div>
+  <p class="small" style="margin:10px 0 0">Nunca sale dos veces lo mismo: si el turno ya se recordó a mano o la vacuna ya figura como avisada, no se manda. A cada dueño le llega como mucho un aviso de vacunas por día.</p>
+  ${es&&es.fecha?`<p class="small" style="margin:8px 0 0">Último envío: ${es.fecha===TODAY?'hoy':fmtS(es.fecha)} a las ${esc(es.hora||'')}: ${es.enviados} email${es.enviados===1?'':'s'}${es.pendientes?` · ${es.pendientes} sin mandar`:''}${es.error?` · <span class="bad">${esc(es.error)}</span>`:''}</p>`:''}
+  ${A.sup?`<p class="small" style="margin:8px 0 0">Soporte · automáticos de todas las vetes este mes: <b>${sy.mes===mes?+sy.n||0:0}</b> de ${lim}${sy.ultimo&&sy.ultimo.error?` · último error: <span class="bad">${esc(sy.ultimo.error)}</span>`:''}</p>`:''}
+  <div class="mf" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="autoprev">Ver qué saldría hoy</button>${A.sup?'<button type="button" class="btn" data-act="autorun">Mandar ahora (soporte)</button>':''}</div></form></section>`}
+async function fnAvisos(body){try{const{data,error}=await SB.functions.invoke('avisos',{body:Object.assign({vet_id:A.vet},body)});if(error){let m=error.message||'Error';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}return{error:m}}return data||{}}catch(e){return{error:(e&&e.message)||'Sin conexión'}}}
+const AUTO_TIPO={turno:'Turno de mañana',vacuna:'Vacuna por vencer',vencida:'Vacuna vencida'};
+function autoPrevHTML(r,titulo){const v=(r.vets||[])[0]||{},it=v.items||[],sk=v.skip||{};
+  return `${mh(titulo||'Qué saldría hoy')}<p class="small" style="margin-top:0">${v.on?'Están activados: esto es lo que se mandaría si el envío corriera ahora.':'Están apagados: esto es lo que se mandaría si estuvieran activados.'} El envío automático corre todos los días a las 10.</p>
+  ${it.length?it.map(x=>`<div class="row"><div><b>${esc(x.pet)}</b> · ${esc(x.client)}<div class="small">${esc(AUTO_TIPO[x.tipo]||x.tipo)}${x.vacuna?' · '+esc(x.vacuna):''} · ${esc(x.to)}</div></div><span class="small">${esc(x.tipo==='turno'?String(x.cuando).slice(11):fmtS(x.cuando))}</span></div>`).join(''):'<p>Hoy no saldría ningún recordatorio.</p>'}
+  ${sk.sinEmail?`<p class="small">${sk.sinEmail} sin email cargado: a esos dueños no les llega nada (recordales por WhatsApp desde Recordatorios).</p>`:''}${sk.otroDia?`<p class="small">${sk.otroDia} aviso${sk.otroDia===1?' de vacunas queda':'s de vacunas quedan'} para otro día, para no mandarle más de uno por día al mismo dueño.</p>`:''}
+  ${(v.errores||[]).length?`<p class="bad small">${v.errores.map(esc).join('<br>')}</p>`:''}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`}
 function comHTML(){const m=mailCfg(),on=mailOn(),tech=!AUTH()||!!A.sup;
   return `<section class="panel" style="margin-bottom:18px"><h2>Email</h2><p class="small" style="margin-top:-4px">El dueño ve el nombre de la veterinaria como remitente. Si responde, la respuesta llega al mail para respuestas.</p>
   <div class="mailst${on?' ok':''}">${on?`${ic('check',18)} Conectado: los emails salen de verdad${m.sender?' desde '+esc(m.sender):''}.`:tech&&AUTH()&&m.service?'Configurado pero apagado: tildá «Activado» cuando la cuenta esté conectada en EmailJS.':tech?'Sin conectar: los emails quedan registrados pero no salen.':'Todavía no habilitado: por ahora avisá por WhatsApp o con «abrir en mi correo». El envío desde el sistema lo activa soporte.'}</div>
@@ -2937,6 +3034,7 @@ function comHTML(){const m=mailCfg(),on=mailOn(),tech=!AUTH()||!!A.sup;
    <li><b>Account → General</b>: copiá la <b>Public Key</b>.</li>
    <li>Pegá los tres datos acá arriba, tocá <b>Guardar</b> y después <b>Enviar email de prueba</b>.</li></ol></details>`:''}
   <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="mailtest"${on?'':' disabled'}>Enviar email de prueba</button></div></form></section>
+  ${autoHTML()}
   <section class="panel" style="margin-bottom:18px"><h2>Email propio de la veterinaria</h2><p class="small" style="margin:0">Más adelante cada veterinaria va a poder vincular su propio email: que los avisos salgan desde su dominio (por ejemplo turnos@suveterinaria.com.ar) o desde su Gmail con un botón «Conectar con Google». Mientras tanto salen desde el email del sistema, con el nombre de la veterinaria.</p></section>
   <section class="panel"><h2>WhatsApp</h2><p style="margin-top:0">Manual: el sistema abre WhatsApp con el mensaje escrito y vos tocás Enviar. No tiene costo.</p><p class="small" style="margin:0">El envío automático, sin abrir WhatsApp, usa la API oficial de Meta y se paga por mensaje. Por ahora está apagado.</p></section>`}
 function tplSample(k){const b=brOf('b1'),col=(S.cols.find(c=>!c.kind)||{name:'Dra. Ríos'}).name;
@@ -2983,7 +3081,7 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest
 function perfilHTML(){const u=ME(),cl=canClin();
   return `<div class="pfgrid"><section class="panel"><h2>Mis datos</h2>
    <div class="pfhead"><span class="pfav" aria-hidden="true">${esc(initials(u.name))}</span><div><b style="font-size:18px">${esc(u.name)}</b><div class="small">Usuario: ${esc(u.login||'')} · ${esc(ROLES[u.role]||'')}</div></div></div>
-   <form data-form="perfil"><div class="fg"><label>Email<input type="email" name="email" value="${esc(u.email||'')}" autocomplete="email"></label><label>Teléfono<input type="tel" name="tel" value="${esc(u.tel||'')}" autocomplete="tel" placeholder="11 5555-0000"></label>
+   <form data-form="perfil"><div class="fg"><label><span>Email <span class="small" style="font-weight:400">(para recuperar la contraseña)</span></span><input type="email" name="email" value="${esc(u.email||'')}" autocomplete="email"></label><label>Teléfono<input type="tel" name="tel" value="${esc(u.tel||'')}" autocomplete="tel" placeholder="11 5555-0000"></label>
    ${cl?`<label><span>Nombre de pila <span class="small" style="font-weight:400">${u.first?`(en informes: ${esc(fullName(u))})`:'(se suma a tu nombre en informes)'}</span></span><input name="first" value="${esc(u.first||'')}" placeholder="Ej.: Agustín" autocomplete="given-name"></label><label>Matrícula<input name="mat" value="${esc(u.mat||'')}" placeholder="Ej.: M.P. 12345"></label><label>Especialidad o aclaración<input name="esp" value="${esc(u.esp||'')}" placeholder="Ej.: Médica veterinaria"></label>`:''}</div>
    <p class="note">El nombre y el usuario los cambia un administrador desde Usuarios y permisos.</p><div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar mis datos</button></div></form></section>
   <section class="panel"><h2>Contraseña</h2><form data-form="micuenta"><div class="fg"><label class="full">Contraseña actual<input name="cp" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="np" type="password" autocomplete="new-password" required></label><label>Repetila<input name="np2" type="password" autocomplete="new-password" required></label></div>
@@ -3238,6 +3336,17 @@ document.addEventListener('submit',async e=>{
     if(t){if((!t.owner&&!can('admin'))||(t.owner&&t.owner!==ME().id))break;Object.assign(t,{name,cat:fd.cat,title:(fd.title||'').trim(),text,by:who,updated:TODAY})}
     else{t={id:uid(),owner:gen?'':ME().id,cat:fd.cat,name,title:(fd.title||'').trim(),text,by:who,updated:TODAY};S.ctpl.push(t)}
     log(`${id0?'Editó':'Creó'} la plantilla ${gen?'general ':''}«${name}»`);save();closeModal();render();toast(id0?'Plantilla guardada':gen?'Plantilla general creada':'Plantilla guardada en «Mis plantillas»');break}
+  case 'olvide':{const er=f.querySelector('.lgerr'),u=(fd.u||'').trim();if(!u){er.textContent='Escribí tu usuario.';er.hidden=false;break}
+    const done=busy(f.querySelector('.btn.pri'),'Mandando…');const r=await fnRecupero({accion:'pedir',login:u,base:location.origin+location.pathname});done();
+    if(r.error&&!r.ok){er.textContent=/fetch|network|Failed/i.test(r.error)?'Sin conexión con el servidor. Probá de nuevo.':r.error;er.hidden=false;break}
+    lgAviso('Revisá tu email',`<p>Si el usuario <b>${esc(u)}</b> tiene un email cargado, en unos minutos le llega un link para elegir una contraseña nueva. Mirá también en «Correo no deseado».</p><p class="small">El link vence en una hora. Si no te llega, pedile al administrador de tu veterinaria que te asigne una contraseña nueva.</p>`);break}
+  case 'reset':{const er=f.querySelector('.lgerr'),bad=t=>{er.textContent=t;er.hidden=false};if((fd.np||'').length<6){bad('La contraseña tiene que tener al menos 6 caracteres.');break}if(fd.np!==fd.np2){bad('Las dos contraseñas no coinciden.');break}
+    const done=busy(f.querySelector('.btn.pri'),'Guardando…');const r=await fnRecupero({accion:'restablecer',token:f.dataset.tk,password:fd.np});done();
+    if(r.error){bad(r.error);break}
+    history.replaceState(null,'',location.pathname+location.search);try{const{data:sd}=await SB.auth.getSession();if(sd&&sd.session)await SB.auth.signOut({scope:'local'})}catch(_){}
+    setSess(null);showLogin('Listo: tu contraseña cambió. Entrá con la nueva.',r.login||f.dataset.login||'');break}
+  case 'autocfg':{const a={on:!!fd.on&&mailOn(),turnos:!!fd.turnos,vacunas:!!fd.vacunas,vacDias:Math.max(1,Math.min(30,+fd.vacDias||7)),vencida:!!fd.vencida},was=autoCfg().on;
+    S.settings.auto=a;log(a.on&&!was?'Activó los recordatorios automáticos por email':!a.on&&was?'Apagó los recordatorios automáticos por email':'Cambió los recordatorios automáticos');save();render();toast(a.on?'Listo: salen solos todos los días a las 10':'Guardado: los recordatorios automáticos están apagados');break}
   case 'mailcfg':{const t=k=>(fd[k]||'').trim(),tech=!AUTH()||!!A.sup;
     if(AUTH()){if(A.sup){const valor={service:t('service'),template:t('template'),key:t('key'),sender:t('sender'),on:!!fd.on};const done=busy(f.querySelector('.btn.pri'),'Guardando…');const{error}=await SB.from('sistema').upsert({clave:'mail',valor,actualizado:new Date().toISOString()},{onConflict:'clave'});done();if(error){toast('No se pudo guardar el servicio de envío: '+error.message);break}A.sys=Object.assign({},A.sys,{mail:valor});supLog(`Servicio de envío del sistema ${valor.on?'activado':'apagado'}`)}
       const old=S.settings.mail||{};S.settings.mail={fromName:t('fromName'),replyTo:t('replyTo')};if(old.service&&!A.sup)Object.assign(S.settings.mail,{})}
@@ -3297,7 +3406,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target.id==='gq'){U.q=e.target.value;U.cliTab='mascotas';e.target.value='';hideSearch();go('pacientes')}
   if(e.key==='ArrowDown'&&e.target.id==='gq'){const f=$('#srch .sres');if(f){e.preventDefault();f.focus()}}
 });
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{const tk=(location.hash.match(/^#recuperar=([0-9a-f]{48})$/)||[])[1];if(tk&&CL.on&&SB){resetPanel(tk);return}route()});
 setInterval(()=>{if(U.view==='inicio'&&!$('#ov').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest('main')))render()},60000);
 if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);dayClean(S);save();startApp()}
 }

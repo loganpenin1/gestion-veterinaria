@@ -2,6 +2,13 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.9.0 — 3 de diciembre de 2026
+- **Sin conexión:** lo que se carga mientras no hay internet queda guardado en el equipo y se sube solo al volver, aunque se cierre la pestaña. Aviso abajo cuando se corta, y al volver se traen los cambios que hicieron los demás.
+- Si al abrir no hay conexión con el servidor, aparece «Sin conexión» y reintenta solo (antes podía mostrar datos de ejemplo o decir que el usuario no tenía veterinaria).
+- **Recordatorios automáticos por email:** turnos el día anterior y vacunas unos días antes (y un segundo aviso a la semana de vencidas). Se activan en Configuración → Comunicaciones, con vista previa de lo que saldría. Salen todos los días a las 10.
+- **Me olvidé la contraseña:** link por email que vence en una hora, al email del perfil.
+- El email del perfil ahora aclara que sirve para recuperar la contraseña.
+
 ## 0.8.0 — 3 de diciembre de 2026
 Primera versión numerada. Piloto real en Veterinaria Paunero.
 
