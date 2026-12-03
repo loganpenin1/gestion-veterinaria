@@ -1,7 +1,7 @@
 // Qué recordatorios automáticos corresponden hoy para una veterinaria. Sin acceso a red: solo decide y arma los textos.
 import { renderer } from "./render.js";
 
-export const AUTO_DEF = { on: false, turnos: true, vacunas: true, vacDias: 7, vencida: true };
+export const AUTO_DEF = { on: false, turnos: true, vacunas: true, vacDias: 1, vencida: true };
 const okMail = (e) => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(e || "").trim());
 const fechaDe = (n) => (typeof n === "string" ? n : (n && n.date) || "");
 
@@ -31,7 +31,7 @@ export function plan(S, TODAY, o = {}) {
 
   // vacunas y desparasitaciones: la última aplicación de cada producto por mascota (como la libreta)
   if (cfg.vacunas) {
-    const dias = Math.max(1, Math.min(30, +cfg.vacDias || 7)), N = S.notified || {}, last = {}, vistos = new Set();
+    const dias = Math.max(1, Math.min(30, +cfg.vacDias || 1)), N = S.notified || {}, last = {}, vistos = new Set();
     for (const a of S.apps || []) { if (!a) continue; const k = a.petId + "|" + a.prod; if (!last[k] || last[k].date < a.date) last[k] = a; }
     const cand = Object.values(last).filter((a) => a.next).map((a) => ({ ...a, days: R.diff(a.next, TODAY) })).sort((x, y) => x.days - y.days);
     for (const r of cand) {

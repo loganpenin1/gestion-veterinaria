@@ -2,6 +2,14 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.9.1 — 3 de diciembre de 2026
+- Prefijo (Dr., Dra., Lic.) aparte del nombre: lo pone el administrador en Usuarios y permisos («editar» al lado de cada persona) y sale en historia clínica, agenda e informes. Se quitó «Nombre de pila».
+- Informes: «Firmado electrónicamente…» y el código de verificación pasan chiquitos al pie de la página; la firma queda limpia.
+- Si se cambia el nombre de la veterinaria, también cambia en los PDF y en los mensajes.
+- WhatsApp: el link del PDF va justo debajo de la frase que lo nombra.
+- Recordatorios automáticos de vacunas y desparasitaciones: por defecto el día anterior.
+- Soporte: «Nueva veterinaria» es una tarjeta con «+» que abre una ventana.
+
 ## 0.9.0 — 3 de diciembre de 2026
 - **Sin conexión:** lo que se carga mientras no hay internet queda guardado en el equipo y se sube solo al volver, aunque se cierre la pestaña. Aviso abajo cuando se corta, y al volver se traen los cambios que hicieron los demás.
 - Si al abrir no hay conexión con el servidor, aparece «Sin conexión» y reintenta solo (antes podía mostrar datos de ejemplo o decir que el usuario no tenía veterinaria).
