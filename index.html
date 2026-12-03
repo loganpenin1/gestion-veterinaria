@@ -395,7 +395,7 @@ fieldset.chs .check .small{font-weight:400}
 .prchip.new{background:color-mix(in srgb,#C2255C 12%,transparent)}
 .ppick .ppres{display:flex;justify-content:space-between;gap:8px}.ppick .ppres .small{white-space:nowrap}
 .ppick input.okp{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
-.ppick input[data-ppq]{padding-left:40px}
+.ppick input[data-ppq],.ppick input[data-cliq]{padding-left:40px}.npch{display:grid;gap:10px}.npch .petcard{display:flex;gap:12px;align-items:center;text-align:left}.npch .petcard .small{display:block;margin-top:2px}.npch .petcard .ic{color:var(--accent-fg);flex:none}.cliqres{display:grid;gap:6px;margin:4px 0 2px;max-height:min(46vh,380px);overflow:auto}.cliqres:empty{display:none}.cliqres .cgh{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:2px 2px 0}.clir{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}.clir:hover,.clir:focus-visible{border-color:var(--accent);background:var(--soft)}.clir .ic{color:var(--accent-fg);flex:none}
 .ppsearch{position:absolute;left:4px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:8px;z-index:1}.ppsearch:hover{color:var(--ink);background:var(--soft)}
 .cmpopt{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 4px}
 .cmpopt details{min-width:0}.cmpopt details[open]{flex-basis:100%;padding:4px 0 6px}
@@ -965,7 +965,8 @@ const brOf=br=>S.branches.find(b=>b.id===(br||'b1'))||S.branches[0]||{};
 const fechaLarga=d=>new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
 function baseVars(c,br){const b=brOf(br);return{'dueño':((c&&c.name)||'').split(' ')[0],'veterinaria':mailFrom(),'dirección':b.addr||'','teléfono':b.tel||''}}
 function apptVars(a){const p=pet(a.petId),c=client(p.clientId),col=S.cols.find(x=>x.id===a.col)||{name:''};return Object.assign(baseVars(c,a.br),{'mascota':p.name,'fecha':fechaLarga(a.date),'hora':a.start,'cuando':cuando(a.date),'tipo':a.type||'Turno','profesional':col.name||''})}
-function evVars(v){const p=pet(v.petId),c=client(p.clientId);return Object.assign(baseVars(c,v.br),{'mascota':p.name,'fecha':fmt(v.date),'profesional':v.prof||'','estudio':lcFirst(evTitle(v)),'texto':evBody(v)+(v.sig?`\n\nFirmado electrónicamente por ${v.sig.name}${v.sig.mat?' ('+v.sig.mat+')':''} el ${fmt(v.sig.date)}.`:'')})}
+function evVars(v){const p=pet(v.petId),c=client(p.clientId);return Object.assign(baseVars(c,v.br),{'mascota':p.name,'fecha':fmt(v.date),'profesional':v.prof||'','estudio':lcFirst(evTitle(v)),'texto':evBody(v)+(evFirma(v)?'\n\n'+evFirma(v):'')})}
+function evFirma(v){if(v.sig)return `Firmado electrónicamente por ${v.sig.name}${v.sig.mat?' ('+v.sig.mat+')':''}${v.sig.esp?', '+v.sig.esp:''}, el ${fmt(v.sig.date)} a las ${v.sig.time}. Código de verificación: ${sigCode(v.sig.h)}.`;if(!v.prof||!(isEst(v)||v.epi))return '';const a=evAuthor(v);return `${isEst(v)?'Informe realizado':'Epicrisis realizada'} por ${a.name}${a.mat?' ('+a.mat+')':''}${a.esp?', '+a.esp:''}.`}
 function vacVars(r){const p=pet(r.petId),c=client(p.clientId);return Object.assign(baseVars(c,p.br),{'mascota':p.name,'vacuna':prod(r.prod).name,'vence':`${r.days<0?'se le venció':'se le vence'} el ${fmt(r.next)}`})}
 const initials=n=>String(n||'V').split(/\s+/).filter(w=>/^[A-Za-zÁÉÍÓÚÑ]/.test(w)&&!/^(de|la|el|y|del)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||'V';
 const MAIL_COLORS=['#5B3FD6','#0B7285','#2B8A3E','#C2255C','#D9480F','#343A40'];
@@ -990,7 +991,7 @@ function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');c
 function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML=''}
 const mh=t=>`<div class="mh"><h2 style="margin:0">${esc(t)}</h2><button class="x" type="button" data-act="close" aria-label="Cerrar">×</button></div>`;
 function petPick(sel){const p=sel?S.pets.find(x=>x.id===sel):null;
-  return `<span class="combo ppick"${p?' data-nofocus':''}><button type="button" class="ppsearch" tabindex="-1" aria-label="Buscar paciente">${ic('search',18)}</button><input type="search" data-ppq value="${p?esc(p.name+' · '+client(p.clientId).name):''}" class="${p?'okp':''}" placeholder="Buscá por mascota, dueño, DNI o teléfono" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paciente"><input type="hidden" name="pet" value="${p?p.id:''}"><span class="combolist" hidden role="listbox"></span></span>`}
+  return `<span class="combo ppick"${p?' data-nofocus':''}><button type="button" class="ppsearch" tabindex="-1" aria-label="Buscar paciente" title="Escribí para buscar">${ic('search',18)}</button><input type="search" data-ppq value="${p?esc(p.name+' · '+client(p.clientId).name):''}" class="${p?'okp':''}" placeholder="Buscá por mascota, dueño, DNI o teléfono" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paciente"><input type="hidden" name="pet" value="${p?p.id:''}"><span class="combolist" hidden role="listbox"></span></span>`}
 function petSearch(q){const ws=norm(q).split(/\s+/).filter(Boolean);if(!ws.length)return[];const out=[];
   for(const p of S.pets){if(p.dead)continue;const c=client(p.clientId),hay=norm(`${p.name} ${c.name} ${p.sp} ${p.breed||''}`),dg=String(c.dni||'').replace(/\D/g,'')+' '+String(c.tel||'').replace(/\D/g,'');
     if(ws.every(w=>hay.includes(w)||(/^\d{3,}$/.test(w)&&dg.includes(w))))out.push(p)}
@@ -1002,15 +1003,19 @@ function ppOpen(inp){const box=inp.parentNode.querySelector('.combolist'),q=inp.
   const row=p=>{const c=client(p.clientId);return `<span class="ppres" role="option" data-pid="${p.id}"><span class="ppr1"><b>${esc(p.name)}</b> <span class="small">${esc(p.sp)}${p.breed?' · '+esc(p.breed):''}</span></span><span class="small" style="display:block">${esc(c.name)}${c.tel?' · '+esc(c.tel):''}${c.dni?' · DNI '+esc(c.dni):''}</span></span>`};
   box.innerHTML=list.length?`<span class="cgh">${q&&!sel?(res.length>8?`${res.length} resultados: seguí escribiendo para achicar`:res.length===1?'1 resultado':`${res.length} resultados`):'Recientes · escribí para buscar'}</span>${list.map(row).join('')}`:`<span class="cnone">${q?`No encontré pacientes con «${esc(q)}». Cargá el cliente nuevo desde Clientes y mascotas.`:'Escribí el nombre de la mascota o del dueño.'}</span>`;
   box.classList.toggle('empty',!list.length);box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i=list.length===1&&q?'0':'-1';box.querySelectorAll('.ppres').forEach((o,j)=>o.classList.toggle('on',String(j)===box.dataset.i))}
+function cliSearch(q){const ws=norm(q).split(/\s+/).filter(Boolean);if(!ws.length)return[];return S.clients.filter(c=>{const hay=norm(`${c.name} ${S.pets.filter(p=>p.clientId===c.id).map(p=>p.name).join(' ')}`),dg=String(c.dni||'').replace(/\D/g,'')+' '+String(c.tel||'').replace(/\D/g,'');return ws.every(w=>hay.includes(w)||(/^\d{3,}$/.test(w)&&dg.includes(w)))}).sort((a,b)=>(norm(b.name).startsWith(ws[0])-norm(a.name).startsWith(ws[0]))||a.name.localeCompare(b.name))}
+document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&'cliq' in i.dataset))return;const box=$('#cliq-res'),q=i.value.trim();if(!box)return;if(!q){box.innerHTML='';return}const r=cliSearch(q);
+  box.innerHTML=r.length?`<span class="cgh">${r.length>8?`${r.length} resultados: seguí escribiendo para achicar`:r.length===1?'1 resultado':r.length+' resultados'}</span>`+r.slice(0,8).map(c=>{const ps=S.pets.filter(p=>p.clientId===c.id&&!p.dead).map(p=>p.name);return `<button type="button" class="clir" role="listitem" data-act="addpet" data-id="${c.id}"><span><b>${esc(c.name)}</b><span class="small" style="display:block">${[c.tel,c.dni?'DNI '+c.dni:''].filter(Boolean).map(esc).join(' · ')}${ps.length?' · '+esc(ps.join(', ')):''}</span></span>${ic('plus',18)}</button>`}).join(''):`<p class="small" style="margin:6px 2px">No encontré clientes con «${esc(q)}». Si es la primera vez que viene, tocá «Es un dueño nuevo».</p>`});
+document.addEventListener('keydown',e=>{const i=e.target;if(!(i.dataset&&'cliq' in i.dataset)||e.key!=='Enter')return;e.preventDefault();const l=document.querySelectorAll('#cliq-res .clir');if(l.length===1)l[0].click()});
 function ppClose(inp){const box=inp.parentNode.querySelector('.combolist');if(box)box.hidden=true;inp.setAttribute('aria-expanded','false')}
 function ppPick(inp,pid){const p=S.pets.find(x=>x.id===pid);if(!p)return;const h=inp.parentNode.querySelector('[name=pet]');h.value=p.id;inp.value=`${p.name} · ${client(p.clientId).name}`;inp.classList.add('okp');ppClose(inp);h.dispatchEvent(new Event('input',{bubbles:true}))}
-document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&'ppq' in i.dataset))return;clearTimeout(U.ppSelT);U.ppSelT=0;const h=i.parentNode.querySelector('[name=pet]');if(h.value){h.value='';i.classList.remove('okp')}ppOpen(i)});
-document.addEventListener('click',e=>{const i=e.target;if(i.dataset&&'ppq' in i.dataset){const box=i.parentNode.querySelector('.combolist');if(box.hidden){if(i.parentNode.querySelector('[name=pet]').value)U.ppSelT=setTimeout(()=>{U.ppSelT=0;i.select()},0);ppOpen(i)}}});
+document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&'ppq' in i.dataset))return;clearTimeout(U.ppSelT);U.ppSelT=0;const h=i.parentNode.querySelector('[name=pet]');if(h.value){h.value='';i.classList.remove('okp')}if(i.value.trim())ppOpen(i);else ppClose(i)});
+document.addEventListener('click',e=>{const i=e.target;if(i.dataset&&'ppq' in i.dataset){const box=i.parentNode.querySelector('.combolist');if(box.hidden&&i.parentNode.querySelector('[name=pet]').value)U.ppSelT=setTimeout(()=>{U.ppSelT=0;i.select()},0)}});
 document.addEventListener('focusout',e=>{const i=e.target;if(i.dataset&&'ppq' in i.dataset)setTimeout(()=>{if(document.activeElement!==i)ppClose(i)},150)});
-document.addEventListener('mousedown',e=>{const sb=e.target.closest&&e.target.closest('.ppsearch');if(sb){e.preventDefault();const i=sb.parentNode.querySelector('[data-ppq]'),box=sb.parentNode.querySelector('.combolist');if(!box.hidden){ppClose(i);return}i.focus();if(i.parentNode.querySelector('[name=pet]').value)i.select();ppOpen(i);return}const o=e.target.closest&&e.target.closest('.ppres');if(!o)return;e.preventDefault();ppPick(o.closest('.ppick').querySelector('[data-ppq]'),o.dataset.pid)});
+document.addEventListener('mousedown',e=>{const sb=e.target.closest&&e.target.closest('.ppsearch');if(sb){e.preventDefault();const i=sb.parentNode.querySelector('[data-ppq]'),box=sb.parentNode.querySelector('.combolist');if(!box.hidden){ppClose(i);return}i.focus();if(i.parentNode.querySelector('[name=pet]').value)i.select();else if(i.value.trim())ppOpen(i);return}const o=e.target.closest&&e.target.closest('.ppres');if(!o)return;e.preventDefault();ppPick(o.closest('.ppick').querySelector('[data-ppq]'),o.dataset.pid)});
 document.addEventListener('keydown',e=>{const i=e.target;if(!(i.dataset&&'ppq' in i.dataset))return;if(U.ppSelT&&e.key.length===1&&!e.ctrlKey&&!e.metaKey){clearTimeout(U.ppSelT);U.ppSelT=0;i.select()}const box=i.parentNode.querySelector('.combolist'),os=[...box.querySelectorAll('.ppres')];let k=+box.dataset.i;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden){ppOpen(i);return}k=e.key==='ArrowDown'?Math.min(os.length-1,k+1):Math.max(0,k-1);box.dataset.i=k;os.forEach((o,j)=>o.classList.toggle('on',j===k));if(os[k])os[k].scrollIntoView({block:'nearest'})}
-  else if(e.key==='Enter'){if(!box.hidden&&os[k]){e.preventDefault();ppPick(i,os[k].dataset.pid)}else if(!i.parentNode.querySelector('[name=pet]').value){e.preventDefault();if(os.length===1)ppPick(i,os[0].dataset.pid);else ppOpen(i)}}
+  else if(e.key==='Enter'){if(!box.hidden&&os[k]){e.preventDefault();ppPick(i,os[k].dataset.pid)}else if(!i.parentNode.querySelector('[name=pet]').value){e.preventDefault();if(os.length===1)ppPick(i,os[0].dataset.pid);else if(i.value.trim())ppOpen(i)}}
   else if(e.key==='Escape'){e.preventDefault();if(!box.hidden){e.stopImmediatePropagation();ppClose(i)}}},true);
 const petOpts=sel=>[...S.pets].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} · ${esc(client(p.clientId).name)}</option>`).join('');
 const longDate=()=>new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
@@ -1060,7 +1065,7 @@ V.inicio=()=>{
     else{const ym=TODAY.slice(0,7),last=new Date(d0.getFullYear(),d0.getMonth()+1,0).getDate();rows=[[1,7],[8,14],[15,21],[22,last]].map(([x,y])=>[`${x} al ${y}`,B(S.appts).filter(a=>a.date.startsWith(ym)&&+a.date.slice(8)>=x&&+a.date.slice(8)<=y).length])}
     const mx=Math.max(1,...rows.map(r=>r[1]));agenda=rows.map(([l,n])=>`<div class="hbar"><span class="small" style="white-space:nowrap">${esc(l)}</span><div><i style="width:${(n/mx*100).toFixed(0)}%"></i></div><b style="text-align:right">${n}</b></div>`).join('')}
   const counts={hoy:apToday.length,semana:(()=>{const mon=addDays(TODAY,-((new Date(TODAY+'T12:00:00').getDay()+6)%7)),sun=addDays(mon,6);return B(S.appts).filter(a=>a.date>=mon&&a.date<=sun).length})(),mes:B(S.appts).filter(a=>a.date.startsWith(TODAY.slice(0,7))).length};
-  return `<div class="head"><div><div class="kick">${S.branches.length>1?esc(branch().name)+' · ':''}${esc(cap(longDate()))} · ${nowT()}</div><h1 style="margin-top:4px">${q.length?`${q.length} esperando en sala`:'La sala de espera está vacía'}</h1><p class="sub">${apToday.length} turnos hoy · ${ven.length} turnos vencidos sin reprogramar · ${c.open?'caja abierta':'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sala">Agregar a la sala</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
+  return `<div class="head"><div><div class="kick">${S.branches.length>1?esc(branch().name)+' · ':''}${esc(cap(longDate()))} · ${nowT()}</div><h1 style="margin-top:4px">${q.length?`${q.length} esperando en sala`:'La sala de espera está vacía'}</h1><p class="sub">${apToday.length} turnos hoy · ${ven.length} turnos vencidos sin reprogramar · ${c.open?'caja abierta':'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sala">Agregar a la sala</button><button class="btn" data-act="npac">Nuevo paciente</button><button class="btn pri" data-act="newappt">Nuevo turno</button></div></div>
   ${visibles.length?tilesHTML(visibles,P.tileStyle):''}
   <div class="cols2">
     <div class="stackv">
@@ -1120,7 +1125,7 @@ function listClients(){
   if(!cs.length)return '<p class="small" style="padding:12px 4px">No hay coincidencias.</p>';
   return cs.map(c=>{const ps=S.pets.filter(p=>p.clientId===c.id),sal=saldo(c.id);return `<button class="prow" data-act="cliente" data-id="${c.id}"><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.tel)}</span></span><span class="hm">${ps.map(p=>esc(p.name)).join(', ')||'Sin mascotas'}<br><span class="small">${esc(c.zona||'')}</span></span><span class="small hm">${c.since?'Cliente desde '+fmtS(c.since):''}</span>${sal?pill(['Debe '+money(sal),'bad']):pill(['Al día','ok'])}</button>`}).join('');
 }
-V.pacientes=()=>`<div class="head"><div><h1>Clientes y mascotas</h1><p class="sub">${S.pets.length} mascotas de ${S.clients.length} clientes</p></div><button class="btn pri" data-act="nuevo">Nuevo cliente y mascota</button></div>
+V.pacientes=()=>`<div class="head"><div><h1>Clientes y mascotas</h1><p class="sub">${S.pets.length} mascotas de ${S.clients.length} clientes</p></div><button class="btn pri" data-act="npac">Nuevo paciente</button></div>
   <div class="chips" role="tablist">${[['mascotas','Mascotas'],['clientes','Clientes']].map(([k,t])=>`<button class="chip${U.cliTab===k?' on':''}" role="tab" aria-selected="${U.cliTab===k}" data-act="clitab" data-k="${k}">${t}</button>`).join('')}</div>
   <div class="panel"><input id="q" type="search" placeholder="${U.cliTab==='mascotas'?'Buscá por mascota, dueño, teléfono, DNI o especie':'Buscá por nombre, teléfono, DNI, email, barrio o mascota'}" value="${esc(U.q)}" aria-label="Buscar"><div id="plist" style="margin-top:8px">${U.cliTab==='mascotas'?listPets():listClients()}</div></div>`;
 
@@ -1390,7 +1395,7 @@ const brName=id=>(S.branches.find(b=>b.id===(id||'b1'))||{name:'—'}).name;
 function freeSlots(br,date){const oc=S.cols.filter(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id));const now=nowT();
   return SLOTS.filter(t=>!(date===TODAY&&t<=now)).filter(t=>oc.some(c=>!overlapsOf(c.id,date,t,30).length))}
 V.app=()=>{
-  const c=client(U.appC)||S.clients[0];if(!c)return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Cargá un cliente con su mascota y acá vas a ver la app como la ve el dueño.</p></div><button class="btn pri" data-act="nuevo">Nuevo cliente y mascota</button></div>`;U.appC=c.id;
+  const c=client(U.appC)||S.clients[0];if(!c)return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Cargá un cliente con su mascota y acá vas a ver la app como la ve el dueño.</p></div><button class="btn pri" data-act="npac">Nuevo paciente</button></div>`;U.appC=c.id;
   const ps=S.pets.filter(p=>p.clientId===c.id&&!p.dead);let p=pet(U.appPet);if(!p||p.clientId!==c.id)p=ps[0];U.appPet=p?p.id:'';
   const first=c.name.split(' ')[0];
   const next=p?S.appts.filter(a=>a.petId===p.id&&a.date>=TODAY&&!['atendido','reprogramado','ausente'].includes(a.status)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)):[];
@@ -1466,7 +1471,7 @@ function toCSV(r){return '﻿'+[r.cols,...r.rows].map(row=>row.map(v=>{const t=S
 function toHTML(id,r){return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(repTitle(id))}</title><style>body{font:12px Arial,sans-serif;margin:28px;color:#111}h1{font-size:20px;margin:0}p{color:#555}table{border-collapse:collapse;width:100%;margin-top:14px}th{text-align:left;border-bottom:2px solid #111;padding:5px 6px}td{border-bottom:1px solid #ddd;padding:5px 6px}td.n,th.n{text-align:right}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body><h1>${esc(repTitle(id))}</h1><p>${esc(P.clinic)} · ${esc(repScope(id))} · generado el ${esc(fmt(TODAY))} ${esc(nowT())}</p><button onclick="print()">Imprimir o guardar como PDF</button><table><thead><tr>${r.cols.map((c,i)=>`<th${r.num.includes(i)?' class="n"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row=>`<tr>${row.map((v,i)=>`<td${r.num.includes(i)?' class="n"':''}>${esc(cell(v,i,r))}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`}
 let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
 async function saveFile(name,data,fallbackText){
-  if(!DL&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.csv')?'text/csv;charset=utf-8':name.endsWith('.json')?'application/json':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);return}catch(e){}}
+  if(!DL&&!window.claude){try{const u=URL.createObjectURL(new Blob([data],{type:name.endsWith('.pdf')?'application/pdf':name.endsWith('.csv')?'text/csv;charset=utf-8':name.endsWith('.json')?'application/json':'text/html;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Descargado: '+name);return}catch(e){}}
   if(!DL){if(navigator.clipboard&&fallbackText){try{await navigator.clipboard.writeText(fallbackText);toast('Las descargas no están disponibles acá: copié los datos, pegalos en Excel')}catch(e){toast('Las descargas no están disponibles en esta vista')}}else toast('Las descargas no están disponibles en esta vista');return}
   try{await DL.save({filename:name,data});toast('Archivo listo: '+name)}catch(e){const c=e&&e.code;if(c==='declined')return;toast(c==='rate_limited'?'Esperá un momento y probá de nuevo':'No se pudo descargar el archivo')}
 }
@@ -1600,7 +1605,7 @@ function openEvMenu(btn,id){closeEvMenu();const v=S.visits.find(x=>x.id===id);if
   const est=isEst(v),clin=canClin(),own=evOwn(v),vd=!!v.void;
   const it=(act,icon,txt,cls)=>`<button type="button" role="menuitem" class="emi${cls||''}" data-act="${act}" data-id="${v.id}">${ic(icon,18)}<span>${txt}</span></button>`;
   const g1=[!vd&&(clin||can('avisos'))?it('evshare','share','Compartir con el dueño…'):'',!vd&&clin&&own?it('evedit','edit','Editar texto'):'',!vd&&clin&&!v.sig&&signable(v)&&v.prof===ME().name?it('evsign','pen','Firmar'):'',v.sig&&v.sig.uid===ME().id?it('evunsign','undo','Quitar mi firma'):'',!vd&&clin?it('evattach','file','Adjuntar archivo'):'',!vd&&clin?it('evprobs','tag','Asociar a problemas'):'',!vd&&clin?it('evtpl','note','Guardar como plantilla'):'',!vd&&clin&&!isApl(v)&&!v.epi?it('reclass',est?'note':'flask',est?'Pasar a evoluciones':'Pasar a estudios complementarios'):''].join('');
-  const g2=[it('evcopy','copy','Copiar texto'),it('evprint','print','Imprimir o guardar PDF'),(v.hist||[]).length?it('evhist','hist','Ver cambios'):''].join('');
+  const g2=[it('evcopy','copy','Copiar texto'),it('evpdf','dl','Descargar PDF'),it('evprint','print','Imprimir'),(v.hist||[]).length?it('evhist','hist','Ver cambios'):''].join('');
   const g3=clin&&own?(vd?it('evunvoid','undo','Quitar anulación'):it('evvoid','ban','Anular registro',' danger')):'';
   const m=document.createElement('div');m.id='evmenu';m.className='evmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Opciones del registro');
   m.innerHTML=[g1,g2,g3].filter(Boolean).join('<hr>');document.body.appendChild(m);
@@ -1625,6 +1630,7 @@ function shareModal(v){const p=pet(v.petId),c=client(p.clientId),hasM=!!(c.email
    <label class="check"><input type="checkbox" name="mail" ${hasM?'checked':'disabled'}> Email <span class="small">${hasM?esc(c.email):'sin email cargado'}</span>${hasM?` <a class="small" href="#" data-act="shmail" data-id="${v.id}">abrir en mi correo</a>`:''}</label>
   </fieldset>
   ${fs.length?`<fieldset class="chs"><legend>Archivos</legend>${fs.map((f,i)=>`<label class="check"><input type="checkbox" name="f${i}" checked> ${ic('file',16)} ${esc(f.name||'archivo')} <span class="small" id="shst${i}"></span></label>`).join('')}<span class="small">${fileLink(fs[0])?'Van como link al final del mensaje: el dueño los abre desde el celu.':'Sin conexión a la nube no se pueden mandar como link.'}${canFile?` <button type="button" class="lnkb" data-act="shfile" data-id="${v.id}">Mandar el archivo en sí</button>`:''}</span></fieldset>`:''}
+  ${(()=>{const ok=CL.on&&!!CLOUD.url,what=isEst(v)?'el informe':v.epi?'la epicrisis':'la evolución';return `<fieldset class="chs"><legend>PDF</legend><label class="check"><input type="checkbox" name="pdf" ${ok?(isEst(v)||v.epi?'checked':''):'disabled'}> ${ic('file',16)} Mandar ${what} en PDF, con membrete${v.sig?' y firma':''}</label><span class="small">${ok?'Va como botón en el email y como link en WhatsApp.':'Sin conexión a la nube no se puede mandar como link.'} <button type="button" class="lnkb" data-act="evpdf" data-id="${v.id}">Ver cómo queda</button></span></fieldset>`})()}
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(shareText(v))}</textarea></label></div>
   <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. ${mailNote()}</p>
   <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`)}
@@ -1633,6 +1639,141 @@ function shareFull(v,fm){const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filte
   return fm.querySelector('[name=text]').value.trim()+(lk.length?'\n\n'+lk.map(([f,u])=>`${f.name||'Archivo'}: ${u}`).join('\n'):'')}
 function markShared(v,chs,text){const c=client(pet(v.petId).clientId),t=nowT();chs.forEach(ch=>S.messages.push({date:TODAY,time:t,clientId:c.id,ch,text,who:ME().name}));
   v.shared=(v.shared||[]).concat({date:TODAY,time:t,ch:chs,who:ME().name});log(`Compartió con el dueño ${evTitle(v)} de ${pet(v.petId).name} por ${chs.join(', ')}`);save();render()}
+/* ---------- PDF de informes, epicrisis y evoluciones (generador propio, sin librerías) ---------- */
+const PDF_FW=(()=>{const d=s=>{const a=[];for(let i=0;i<s.length;i+=2)a.push(parseInt(s.substr(i,2),36));return a};return[d('7q7q9vfgfgopij5b9999atg87q997q7qfgfgfgfgfgfgfgfgfgfg7q7qg8g8g8fgs7ijijk2k2ijgzlmk27qdwijfgn5k2lmijlmk2ijgzk2ijq8ijijgz7q7q7qd1fg99fgfgdwfgfg7qfgfg6666dw66n5fgfgfgfg99dw7qfgdwk2dwdwdw9a789ag8l5fg0066fg99rsfgfg99rsij99rs00gz0000666699999qfgrs99rsdw99q800dwij7q99fgfgfgfg78fg99khaafgg899kh99b4g8999999fgex7q9999a5fgn6n6n6gzijijijijijijrsk2ijijijij7q7q7q7qk2k2lmlmlmlmlmg8lmk2k2k2k2ijijgzfgfgfgfgfgfgopdwfgfgfgfg7q7q7q7qfgfgfgfgfgfgfgg8gzfgfgfgfgdwfgdw'),d('7q99d6fgfgopk26m9999atg87q997q7qfgfgfgfgfgfgfgfgfgfg9999g8g8g8gzr3k2k2k2k2ijgzlmk27qfgk2gzn5k2lmijlmk2ijgzk2ijq8ijijgz997q99g8fg99fggzfggzfg99gzgz7q7qfg7qopgzgzgzgzatfg99gzfglmfgfgdwat7satg8l5fg007qfgdwrsfgfg99rsij99rs00gz00007q7qdwdw9qfgrs99rsfg99q800dwij7q99fgfgfgfg7sfg99khaafgg899kh99b4g8999999gzfg7q9999a5fgn6n6n6gzk2k2k2k2k2k2rsk2ijijijij7q7q7q7qk2k2lmlmlmlmlmg8lmk2k2k2k2ijijgzfgfgfgfgfgfgopfgfgfgfgfg7q7q7q7qgzgzgzgzgzgzgzg8gzgzgzgzgzfggzfg')]})();
+const PDF_CP={8364:128,8218:130,402:131,8222:132,8230:133,8224:134,8225:135,710:136,8240:137,352:138,8249:139,338:140,381:142,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151,732:152,8482:153,353:154,8250:155,339:156,382:158,376:159};
+const PDF_SUB={8805:'>=',8804:'<=',8594:'->',8592:'<-',10003:'v',8776:'~',8201:' ',8239:' ',8203:'',8722:'-'};
+function pdfEnc(str){const o=[];for(const ch of String(str==null?'':str)){const c=ch.codePointAt(0);
+  if((c>=32&&c<127)||(c>=160&&c<256)){o.push(c);continue}
+  if(PDF_CP[c]){o.push(PDF_CP[c]);continue}
+  if(c===9){o.push(32,32,32,32);continue}
+  const s=PDF_SUB[c];if(s!=null){for(const x of s)o.push(x.charCodeAt(0));continue}
+  const b=ch.normalize('NFD').replace(/[̀-ͯ]/g,'');if(b.length===1&&b.charCodeAt(0)>=32&&b.charCodeAt(0)<256){o.push(b.charCodeAt(0));continue}
+  if(c<32||c>0xFFFF||(c>=0x2190&&c<=0x2BFF)||(c>=0xFE00&&c<=0xFE0F)||(c>=0xD800&&c<=0xDFFF))continue;o.push(63)}return o}
+const pdfW=(s,b,sz)=>{let w=0;for(const c of pdfEnc(s))w+=PDF_FW[b?1:0][c-32]||0;return w*sz/1000};
+const pdfN=n=>String(Math.round(n*100)/100);
+const pdfRGB=h=>{h=/^#[0-9a-f]{6}$/i.test(h||'')?h:'#000000';return[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255)};
+const pdfMix=(h,t)=>'#'+pdfRGB(h).map(x=>Math.round((x*t+(1-t))*255).toString(16).padStart(2,'0')).join('');
+function pdfFit(s,b,sz,max){s=String(s||'');if(pdfW(s,b,sz)<=max)return s;while(s.length>1&&pdfW(s+'…',b,sz)>max)s=s.slice(0,-1);return s.replace(/\s+$/,'')+'…'}
+function pdfCanvas(){const ops=[],c=h=>pdfRGB(h).map(pdfN).join(' '),N=pdfN;
+  return{ops,
+   text(x,y,s,o){o=o||{};const sz=o.size||10,b=o.bold?1:0,e=pdfEnc(s);if(!e.length)return 0;const tc=o.tc||0,w=pdfW(s,b,sz)+tc*e.length;const X=o.align==='right'?x-w:o.align==='center'?x-w/2:x;
+     ops.push(`BT /F${b+1} ${N(sz)} Tf ${c(o.color||'#1f2328')} rg ${N(tc)} Tc 1 0 0 1 ${N(X)} ${N(y)} Tm <${e.map(v=>v.toString(16).padStart(2,'0')).join('')}> Tj ET`);return w},
+   rect(x,y,w,h,col){ops.push(`${c(col)} rg ${N(x)} ${N(y)} ${N(w)} ${N(h)} re f`)},
+   rrect(x,y,w,h,r,col){const k=0.5523*r;ops.push(`${c(col)} rg ${N(x+r)} ${N(y)} m ${N(x+w-r)} ${N(y)} l ${N(x+w-r+k)} ${N(y)} ${N(x+w)} ${N(y+r-k)} ${N(x+w)} ${N(y+r)} c ${N(x+w)} ${N(y+h-r)} l ${N(x+w)} ${N(y+h-r+k)} ${N(x+w-r+k)} ${N(y+h)} ${N(x+w-r)} ${N(y+h)} c ${N(x+r)} ${N(y+h)} l ${N(x+r-k)} ${N(y+h)} ${N(x)} ${N(y+h-r+k)} ${N(x)} ${N(y+h-r)} c ${N(x)} ${N(y+r)} l ${N(x)} ${N(y+r-k)} ${N(x+r-k)} ${N(y)} ${N(x+r)} ${N(y)} c f`)},
+   line(x1,y1,x2,y2,col,w){ops.push(`${c(col)} RG ${N(w||0.6)} w ${N(x1)} ${N(y1)} m ${N(x2)} ${N(y2)} l S`)},
+   circle(cx,cy,r,col){const k=0.5523*r;ops.push(`${c(col)} rg ${N(cx+r)} ${N(cy)} m ${N(cx+r)} ${N(cy+k)} ${N(cx+k)} ${N(cy+r)} ${N(cx)} ${N(cy+r)} c ${N(cx-k)} ${N(cy+r)} ${N(cx-r)} ${N(cy+k)} ${N(cx-r)} ${N(cy)} c ${N(cx-r)} ${N(cy-k)} ${N(cx-k)} ${N(cy-r)} ${N(cx)} ${N(cy-r)} c ${N(cx+k)} ${N(cy-r)} ${N(cx+r)} ${N(cy-k)} ${N(cx+r)} ${N(cy)} c f`)},
+   image(n,x,y,w,h){ops.push(`q ${N(w)} 0 0 ${N(h)} ${N(x)} ${N(y)} cm /Im${n} Do Q`)}}}
+async function pdfDeflate(u8){try{if(typeof CompressionStream!=='function')return null;const s=new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate'));return new Uint8Array(await new Response(s).arrayBuffer())}catch(e){return null}}
+const pdfU16=s=>'<FEFF'+[...String(s)].map(ch=>{const c=ch.codePointAt(0);if(c>0xFFFF){const v=c-0x10000;return(0xD800+(v>>10)).toString(16)+(0xDC00+(v&1023)).toString(16)}return c.toString(16).padStart(4,'0')}).join('')+'>';
+async function pdfBuild(pages,imgs,title){const te=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?te.encode(x):x;parts.push(b);len+=b.length};
+  const np=pages.length,ni=imgs.length,first=6+ni*2,total=5+ni*2+np*2;
+  put('%PDF-1.4\n');put(new Uint8Array([37,226,227,207,211,10]));
+  const obj=(n,s)=>{off[n]=len;put(`${n} 0 obj\n${s}\nendobj\n`)};
+  const stream=async(n,dict,data,comp)=>{let f='';if(comp){const z=await pdfDeflate(data);if(z&&z.length<data.length){data=z;f=' /Filter /FlateDecode'}}off[n]=len;put(`${n} 0 obj\n<< ${dict}/Length ${data.length}${f} >>\nstream\n`);put(data);put('\nendstream\nendobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,`<< /Type /Pages /Kids [${pages.map((p,i)=>`${first+i*2} 0 R`).join(' ')}] /Count ${np} >>`);
+  obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  obj(5,`<< /Title ${pdfU16(title)} /Author ${pdfU16(mailFrom())} /Producer (Sistema de gestion veterinaria) /CreationDate (D:${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}) >>`);
+  for(let i=0;i<ni;i++){const m=imgs[i],n=6+i*2;await stream(n,`/Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /SMask ${n+1} 0 R `,m.rgb,true);await stream(n+1,`/Type /XObject /Subtype /Image /Width ${m.w} /Height ${m.h} /ColorSpace /DeviceGray /BitsPerComponent 8 `,m.al,true)}
+  const xo=ni?`/XObject << ${imgs.map((m,i)=>`/Im${i} ${6+i*2} 0 R`).join(' ')} >> `:'';
+  for(let i=0;i<np;i++){const pn=first+i*2;obj(pn,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xo}>> /Contents ${pn+1} 0 R >>`);await stream(pn+1,'',te.encode(pages[i].join('\n')),true)}
+  const xref=len;put(`xref\n0 ${total+1}\n0000000000 65535 f \n`+Array.from({length:total},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join(''));
+  put(`trailer\n<< /Size ${total+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out}
+function pdfImg(src,maxPx){return new Promise(res=>{if(!src){res(null);return}const im=new Image();
+  im.onload=()=>{try{const sc=Math.min(1,maxPx/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
+    const d=x.getImageData(0,0,w,h).data,rgb=new Uint8Array(w*h*3),al=new Uint8Array(w*h);for(let i=0,j=0,k=0;i<d.length;i+=4,j+=3,k++){rgb[j]=d[i];rgb[j+1]=d[i+1];rgb[j+2]=d[i+2];al[k]=d[i+3]}res({rgb,al,w,h})}catch(e){res(null)}};
+  im.onerror=()=>res(null);im.src=src})}
+/* "Riñones: tamaño normal" → rótulo en negrita; **texto** → negrita */
+function pdfRuns(line){const r=[];let rest=line;const m=line.match(/^([A-ZÁÉÍÓÚÑÜ¿][^:*\d]{1,34}):\s+(\S.*)$/);
+  if(m&&!/https?$/i.test(m[1])){r.push({t:m[1]+':',b:1},{t:' ',b:0});rest=m[2]}
+  rest.split(/(\*\*[^*]+\*\*)/).forEach(s=>{if(!s)return;if(/^\*\*[^*]+\*\*$/.test(s))r.push({t:s.slice(2,-2),b:1});else r.push({t:s,b:0})});return r}
+const pdfGlue=t=>String(t).replace(/(\d)[ \t]+x[ \t]+(?=\d)/g,'$1\u00a0x\u00a0').replace(/(\d)[ \t]+(?=(?:mm|cm|kg|g|mg|ml|mL|°C|%|lpm|rpm|h)(?![A-Za-zÁÉÍÓÚáéíóúñ]))/g,'$1\u00a0');
+function pdfWrap(runs,maxW,sz){const words=[];runs.forEach(r=>pdfGlue(r.t).split(/([ \t\n]+)/).forEach(t=>{if(t)words.push({t,b:r.b})}));
+  const lines=[];let cur=[],w=0;const trim=()=>{while(cur.length&&cur[cur.length-1].sp)w-=cur.pop().w};
+  const push=s=>{cur.push(s);w+=s.w};
+  for(const wd of words){if(/^[ \t\n]+$/.test(wd.t)){if(cur.length)push({t:' ',b:wd.b,w:pdfW(' ',wd.b,sz),sp:1});continue}
+    let t=wd.t,ww=pdfW(t,wd.b,sz);
+    if(w+ww>maxW&&cur.length){trim();lines.push(cur);cur=[];w=0}
+    while(ww>maxW){let k=t.length;while(k>1&&pdfW(t.slice(0,k),wd.b,sz)>maxW-w)k--;push({t:t.slice(0,k),b:wd.b,w:pdfW(t.slice(0,k),wd.b,sz)});lines.push(cur);cur=[];w=0;t=t.slice(k);ww=pdfW(t,wd.b,sz)}
+    if(t)push({t,b:wd.b,w:ww})}
+  trim();if(cur.length)lines.push(cur);return lines}
+const pdfSlug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+function evAuthor(v){if(v.sig)return{name:v.sig.name,mat:v.sig.mat||'',esp:v.sig.esp||''};const u=(S.users||[]).find(x=>x.name===v.prof)||{};return{name:v.prof||'',mat:u.mat||(u.sig&&u.sig.mat)||'',esp:u.esp||(u.sig&&u.sig.esp)||''}}
+async function evPdf(v){const p=pet(v.petId),c=client(p.clientId),br=brOf(v.br),st=S.settings.mailStyle||{},AC=/^#[0-9a-f]{6}$/i.test(st.accent||'')?st.accent:MAIL_COLORS[0];
+  const INK='#1f2328',MU='#666b73',LN='#dcdfe4',TINT=pdfMix(AC,0.065),W=595.28,H=841.89,ML=54,CW=W-ML*2,BOT=84,SZ=10.5,LH=15.4;
+  const est=isEst(v),kind=v.epi?'Epicrisis':est?'Informe':'Evolución clínica',clinic=mailFrom(),au=evAuthor(v);
+  const contact=[br.addr,br.tel?'Tel. '+br.tel:'',mailCfg().replyTo||''].filter(Boolean).join('  ·  ');
+  const fl=d=>new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'long',year:'numeric'});
+  let body=evBody(v).replace(/\r/g,''),title=evTitle(v),kicker=est?evTitle(v):v.epi?'Epicrisis':'Evolución';
+  {const ps=body.split(/\n[ \t]*\n/),f=(ps[0]||'').trim();if(ps.length>1&&f&&!f.includes('\n')&&f.length<=110&&!/[.:;,]$/.test(f)){title=f;ps.shift();body=ps.join('\n\n').replace(/^\s+/,'')}}
+  if(norm(title)===norm(kicker))kicker=est?'Estudio complementario':'';
+  const pages=[],imgs=[];let cv,y;
+  const head1=()=>{cv.rect(0,H-5,W,5,AC);cv.circle(ML+18,H-55,18,AC);cv.text(ML+18,H-59.5,initials(clinic),{size:12.5,bold:1,color:'#ffffff',align:'center'});
+    cv.text(ML+46,H-51,pdfFit(clinic,1,15,CW-190),{size:15,bold:1,color:INK});if(contact)cv.text(ML+46,H-66,pdfFit(contact,0,8.3,CW-190),{size:8.3,color:MU});
+    cv.text(W-ML,H-50,kind.toUpperCase(),{size:8,bold:1,color:AC,align:'right',tc:0.9});cv.text(W-ML,H-65,fl(v.date)+(v.time?' · '+v.time+' h':''),{size:8.5,color:MU,align:'right'});
+    cv.line(ML,H-88,W-ML,H-88,LN,0.8);y=H-104};
+  const headN=()=>{cv.rect(0,H-5,W,5,AC);cv.text(ML,H-32,pdfFit(clinic,1,9,CW/2),{size:9,bold:1,color:INK});cv.text(W-ML,H-32,pdfFit(`${p.name} · ${title} · ${fmt(v.date)}`,0,8.3,CW/2),{size:8.3,color:MU,align:'right'});cv.line(ML,H-42,W-ML,H-42,LN,0.6);y=H-66};
+  const newPage=()=>{cv=pdfCanvas();pages.push(cv.ops);(pages.length===1?head1:headN)()};
+  const need=h=>{if(y-h<BOT)newPage()};
+  const segs=(l,x,yy,sz,col)=>{let X=x,buf='',bb=null;const fl2=()=>{if(buf)X+=cv.text(X,yy,buf,{size:sz,bold:bb,color:col});buf=''};l.forEach(s=>{if(bb!==null&&s.b!==bb)fl2();bb=s.b;buf+=s.t});fl2()};
+  const runs=(rs,x,w,o)=>{o=o||{};const sz=o.size||SZ,lh=o.lh||LH;pdfWrap(rs,w,sz).forEach(l=>{need(lh);segs(l,x,y,sz,o.color||INK);y-=lh})};
+  newPage();
+  /* datos del paciente */
+  const peso=+(v.peso||p.weight||0);
+  const F=[['Paciente',p.name],['Dueño',c.name],['Especie y raza',[p.sp,p.breed].filter(Boolean).join(' · ')],['Contacto',[c.tel,c.email].filter(Boolean).join(' · ')],['Sexo y edad',[sexTxt(p),p.birth?age(p.birth):''].filter(Boolean).join(' · ')],['Peso',peso?wfmt(Object.assign({},p,{weight:peso})):'']].filter(f=>f[1]);
+  const rows=Math.ceil(F.length/2),rh=27,bh=rows*rh+12;cv.rrect(ML,y-bh,CW,bh,8,TINT);
+  F.forEach((f,i)=>{const x=ML+16+(i%2)*(CW/2),yy=y-10-Math.floor(i/2)*rh;cv.text(x,yy-7,f[0].toUpperCase(),{size:6.8,bold:1,color:MU,tc:0.5});cv.text(x,yy-19,pdfFit(f[1],f[0]==='Paciente',10,CW/2-30),{size:10,bold:f[0]==='Paciente',color:INK})});
+  y-=bh+30;
+  /* título */
+  if(kicker){cv.text(ML,y,kicker.toUpperCase(),{size:8,bold:1,color:AC,tc:0.9});y-=19}
+  pdfWrap([{t:title,b:1}],CW,16).forEach(l=>{need(21);segs(l,ML,y,16,INK);y-=21});
+  cv.rect(ML,y+8,30,2.2,AC);y-=14;
+  if(v.void){const t=`ANULADO el ${fmt(v.void.date)} por ${v.void.who}${v.void.reason?': '+v.void.reason:''}`,ls=pdfWrap([{t,b:1}],CW-24,9.5),h=ls.length*13+12;need(h+10);cv.rrect(ML,y-h+9,CW,h,6,'#fdecec');ls.forEach((l,i)=>segs(l,ML+12,y-6-i*13,9.5,'#b42318'));y-=h+10}
+  /* cuerpo */
+  let gap=false,any=false;
+  for(const raw of body.split('\n')){const l=raw.replace(/\s+$/,''),t=l.trim();if(!t){gap=any;continue}
+    if(gap){y-=7;gap=false}any=true;let m;
+    if(/^[^:]{2,48}:$/.test(t)&&!/^https?/i.test(t)){need(LH+18);y-=5;runs([{t,b:1}],ML,CW);continue}
+    if((m=l.match(/^\s*([-•*·]|\d{1,2}[.)])\s+(.*)$/))){const num=/\d/.test(m[1]);need(LH);cv.text(ML+(num?0:3),y,num?m[1]:'•',{size:SZ,bold:num,color:num?INK:AC});runs(pdfRuns(m[2]),ML+16,CW-16);continue}
+    runs(pdfRuns(t),ML,CW)}
+  if(!any)runs([{t:'Sin texto cargado.',b:0}],ML,CW,{color:MU});
+  /* datos complementarios */
+  const ex=[];
+  if(!est){const vt=[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:+v.peso})):'',v.temp?'T° '+String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc+' lpm':'',v.fr?'FR '+v.fr+' rpm':''].filter(Boolean).join(' · ');if(vt)ex.push(['Signos vitales',vt])}
+  if((v.probs||[]).length)ex.push(['Problemas asociados',v.probs.join(', ')]);
+  const fs=(v.files||[]).map(f=>typeof f==='string'?f:f&&f.name).filter(Boolean);if(fs.length)ex.push(['Adjuntos en la historia clínica',fs.join(', ')]);
+  if(v.edited)ex.push(['Texto editado',`${fmt(v.edited.date)}${v.edited.time?' '+v.edited.time:''} por ${v.edited.who}`]);
+  if(ex.length){y-=12;need(34);cv.line(ML,y+8,W-ML,y+8,LN,0.6);y-=8;ex.forEach(([k,t])=>runs([{t:k+': ',b:1},{t,b:0}],ML,CW,{size:8.8,lh:13,color:MU}))}
+  /* firma */
+  if(au.name){const sg=v.sig?await pdfImg(v.sig.img,700):null,bw=230,bx=W-ML-bw,cx=bx+bw/2;let iw=0,ih=0;
+    if(sg){const s=Math.min(190/sg.w,64/sg.h);iw=sg.w*s;ih=sg.h*s}
+    const sub=[au.mat,au.esp].filter(Boolean).join(' · '),bh2=(sg?ih+17:0)+14+(sub?12:0)+(v.sig?22:0);
+    y-=sg?22:26;need(bh2+6);let yy=y;
+    if(sg){imgs.push(sg);cv.image(imgs.length-1,cx-iw/2,yy-ih,iw,ih);yy-=ih+3;cv.line(bx+14,yy,bx+bw-14,yy,'#8d939b',0.7);yy-=14}
+    cv.text(cx,yy,pdfFit(au.name,1,10,bw),{size:10,bold:1,color:INK,align:'center'});yy-=12;
+    if(sub){cv.text(cx,yy,pdfFit(sub,0,8.3,bw+50),{size:8.3,color:MU,align:'center'});yy-=12}
+    if(v.sig){yy-=1;cv.text(cx,yy,`Firmado electrónicamente el ${fmt(v.sig.date)} a las ${v.sig.time}`,{size:7.2,color:MU,align:'center'});yy-=10;cv.text(cx,yy,`Código de verificación ${sigCode(v.sig.h)}`,{size:7.2,bold:1,color:MU,align:'center'});yy-=10}
+    y=yy}
+  /* pie de página */
+  const n=pages.length,emi=`Emitido el ${fmt(TODAY)} a las ${nowT()}`;
+  pages.forEach((ops,i)=>{const f=pdfCanvas();f.line(ML,58,W-ML,58,LN,0.6);f.text(ML,45,pdfFit([clinic,contact].filter(Boolean).join('  ·  '),0,7.2,CW-70),{size:7.2,color:MU});
+    f.text(ML,35,v.sig?`Documento firmado electrónicamente · código ${sigCode(v.sig.h)} · ${emi}`:emi,{size:7.2,color:MU});f.text(W-ML,45,`Página ${i+1} de ${n}`,{size:7.2,color:MU,align:'right'});ops.push(...f.ops)});
+  const name=`${pdfSlug(est?'informe '+evTitle(v):kind)}-${pdfSlug(p.name)}-${v.date}.pdf`;
+  return{bytes:await pdfBuild(pages,imgs,`${est?'Informe de '+lcFirst(evTitle(v)):kind} · ${p.name}`),filename:name,pages:n}}
+function printPdf(r,w){const u=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));setTimeout(()=>URL.revokeObjectURL(u),300000);
+  if(w){try{w.location.href=u}catch(e){}return}
+  if(window.claude){saveFile(r.filename,r.bytes);return}
+  let f=$('#pdfprint');if(f)f.remove();f=document.createElement('iframe');f.id='pdfprint';f.title='Impresión del PDF';f.setAttribute('aria-hidden','true');f.style.cssText='position:fixed;right:0;bottom:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none';
+  f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){if(!window.open(u,'_blank'))toast('Abrilo con «Descargar PDF» para imprimirlo')}},300);f.src=u;document.body.appendChild(f)}
+async function evPdfLink(v){if(!CL.on||!CLOUD.url)return null;const p=pet(v.petId),c=client(p.clientId),br=brOf(v.br);
+  const h=(await sha256hex(JSON.stringify([sigContent(v),v.sig?v.sig.h:'',v.void||'',v.prof||'',mailFrom(),br.addr||'',br.tel||'',(S.settings.mailStyle||{}).accent||'',p.name,p.breed||'',p.weight||'',c.name,c.tel||'',c.email||'']))).slice(0,12);
+  const fid=`informe-${v.id}-${h}.pdf`;
+  if(!(v.pdf&&v.pdf.fid===fid)){const r=await evPdf(v);if(!await cloudPutFile(fid,new Blob([r.bytes],{type:'application/pdf'})))return null;v.pdf={fid,date:TODAY,name:r.filename};save()}
+  return{name:v.pdf.name||'informe.pdf',url:fileLink({fid}),label:`Ver ${isEst(v)?'el informe':v.epi?'la epicrisis':'la evolución'} (PDF)`}}
 function printEv(v){const p=pet(v.petId),c=client(p.clientId),body=evBody(v),vt=[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
   const inner=`<p class="pm"><b>${esc(P.clinic)}</b></p><h1>${isEst(v)?'Estudio complementario: ':''}${esc(evTitle(v))}</h1><p class="pm">${esc(fmt(v.date))}${v.time?' · '+esc(v.time):''}${v.prof?' · '+esc(v.prof):''}</p>
   <p><b>Paciente:</b> ${esc(p.name)} · ${esc(p.sp)}${p.breed?' · '+esc(p.breed):''} · ${esc(sexTxt(p))} · ${esc(age(p.birth))}<br><b>Propietario:</b> ${esc(c.name)}${c.tel?' · '+esc(c.tel):''}</p>
@@ -1703,7 +1844,7 @@ function turnoHint(){const f=$('form[data-form=turno]'),h=$('#thint');if(!f||!h)
 const MENU=[
   {k:'inicio',t:'Inicio'},
   {k:'agenda',t:'Agenda'},
-  {g:'clientes',t:'Clientes',items:[['pacientes','Clientes y mascotas'],['@nuevo','Nuevo cliente'],['avisos','Recordatorios']]},
+  {g:'clientes',t:'Clientes',items:[['pacientes','Clientes y mascotas'],['@npac','Nuevo paciente'],['avisos','Recordatorios']]},
   {k:'internacion',t:'Internación y guardería'},
   {g:'ventas',t:'Ventas',items:[['mostrador','Mostrador'],['ventas','Historial de ventas'],['caja','Caja']]},
   {g:'compras',t:'Compras',items:[['compras','Compras'],['proveedores','Proveedores']]},
@@ -2205,11 +2346,15 @@ document.addEventListener('click',async e=>{
   case 'ficha':hideSearch();openFicha(id);break;
   case 'st':{const ap=S.appts.find(x=>x.id===id);ap.status=b.dataset.s;if(ap.status==='sala')toQueue(ap);log(`Marcó el turno de ${pet(ap.petId).name} como ${ST[ap.status][0].toLowerCase()}`);save();closeModal();render();toast(`${pet(ap.petId).name}: ${ST[ap.status][0].toLowerCase()}`);break}
   case 'atender':{const ap=S.appts.find(x=>x.id===id);if(!canClin()){toast('Solo veterinarios pueden cargar consultas');break}U.fromAppt=id;const q=S.queue.find(x=>x.apptId===id&&x.status!=='atendido');U.fromQueue=q?q.id:null;U.attend={petId:ap.petId,reason:ap.type,label:`Turno ${ap.start}`};openFicha(ap.petId);startAttend((S.cols.find(c=>c.id===ap.col)||{}).kind==='est'?'est':'evo');break}
-  case 'newappt':U.reprog=null;U.reprogType='';turnoModal(b.dataset.col||'rios',b.dataset.time||'09:00',b.dataset.pet||U.petId,b.dataset.date);break;
+  case 'newappt':U.reprog=null;U.reprogType='';turnoModal(b.dataset.col||'rios',b.dataset.time||'09:00',b.dataset.pet||'',b.dataset.date);break;
   case 'appt':{const ap=S.appts.find(x=>x.id===id),p=pet(ap.petId),c=client(p.clientId);
     modal(`${mh(ap.start+' · '+p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online?' '+pill(['Pedido desde la app','info']):''}${ap.rem?' '+pill([remTxt(ap.rem),'ok']):''}${p.alerts.map(x=>` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type)?`<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>`:''}<div class="mf" style="justify-content:flex-start">${['confirmado','sala','ausente'].filter(s=>s!==ap.status).map(s=>`<button class="btn sm" data-act="st" data-id="${ap.id}" data-s="${s}">${s==='sala'?'Llegó':ST[s][0]}</button>`).join('')}${can('avisos')&&canRem(ap)?`<button class="btn sm" data-act="recordar" data-id="${ap.id}">${ic('chat',16)} ${ap.rem?'Recordar otra vez':'Recordar turno'}</button>`:''}${canClin()&&ap.status!=='atendido'?`<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>`:''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Historia clínica</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`);break}
   case 'delappt':S.appts=S.appts.filter(x=>x.id!==id);S.queue=S.queue.filter(q=>q.apptId!==id);save();closeModal();render();toast('Turno cancelado');break;
   case 'agday':U.agDate=b.dataset.d==='0'?TODAY:addDays(U.agDate,+b.dataset.d);render();break;
+  case 'npac':closeMenu();modal(`${mh('Nuevo paciente')}<p style="margin-top:0" class="small">¿El dueño ya es cliente de la veterinaria?</p><div class="npch">
+    <button type="button" class="petcard" data-act="nuevo">${ic('plus',20)}<span><b>Dueño nuevo</b><span class="small">Cargás al cliente y a su mascota juntos</span></span></button>
+    <button type="button" class="petcard" data-act="npacold">${ic('paw',20)}<span><b>Mascota de un cliente que ya existe</b><span class="small">Buscás al dueño y le agregás la mascota</span></span></button></div>`);break;
+  case 'npacold':modal(`${mh('Nueva mascota')}<form data-nofocus onsubmit="return false"><div class="fg"><label class="full">¿De qué cliente?<span class="combo ppick"><span class="ppsearch" aria-hidden="true">${ic('search',18)}</span><input type="search" data-cliq placeholder="Buscá por nombre, DNI o teléfono" autocomplete="off" aria-label="Buscar cliente" aria-controls="cliq-res"></span></label></div><div id="cliq-res" class="cliqres" role="list" aria-live="polite"></div><div class="mf"><button type="button" class="btn" data-act="npac">Volver</button><button type="button" class="btn" data-act="nuevo">Es un dueño nuevo</button></div></form>`);setTimeout(()=>{const i=$('[data-cliq]');if(i)i.focus()},30);break;
   case 'nuevo':closeMenu();modal(`${mh('Nuevo cliente y mascota')}<form data-form="nuevo"><div class="fg">
     <label>Nombre del dueño<input name="name" required autocomplete="off"></label><label>Teléfono<input name="tel" required inputmode="tel" placeholder="11 5555-0000"></label>
     <label>DNI<input name="dni" inputmode="numeric"></label><label>Email<input name="email" type="email"></label>
@@ -2255,11 +2400,14 @@ document.addEventListener('click',async e=>{
     const txt=fm.querySelector('[name=text]').value.trim();navigator.share({files,text:txt}).then(()=>{closeModal();markShared(v,['Archivo'],txt);toast('Archivo compartido')}).catch(()=>{});break}
   case 'shsend':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const c=client(pet(v.petId).clientId),wa=fm.querySelector('[name=wa]').checked,ml=fm.querySelector('[name=mail]').checked,text=shareFull(v,fm);
     if(!fm.querySelector('[name=text]').value.trim()){toast('Escribí el mensaje');break}if(!wa&&!ml){toast('Tildá WhatsApp, email o los dos');break}
-    let waOff=false;if(wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true}
-    let mailRes=null;if(ml&&mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,tplRender(isEst(v)?'informe':'consulta',evVars(v)).subject,fm.querySelector('[name=text]').value.trim(),{links:shareLinks(v,fm),br:v.br});b.disabled=false;b.textContent='Compartir'}
-    const chs=[wa?'WhatsApp':'',ml&&(!mailRes||mailRes.ok)?'Email':''].filter(Boolean);if(!chs.length){toast(`No se pudo mandar el email: ${mailRes.err}`);break}markShared(v,chs,text);
-    if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="close">Cerrar</button><a class="btn pri" href="${waLink(c,text)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);else closeModal();
-    toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?(mailRes?(mailRes.ok?'Email enviado':`No se pudo mandar el email: ${mailRes.err}`):'Email registrado (simulado)'):''].filter(Boolean).join(' · '));break}
+    const pc=fm.querySelector('[name=pdf]'),wantPdf=!!(pc&&pc.checked&&!pc.disabled);
+    let waOff=false,ww=null;if(wa){ww=window.open(wantPdf?'':waLink(c,text),'_blank');if(ww){try{ww.opener=null}catch(_){}}else waOff=true}
+    let pdfL=null,txt=text;if(wantPdf){b.disabled=true;b.textContent='Armando el PDF…';try{pdfL=await evPdfLink(v)}catch(err){console.error(err)}b.disabled=false;b.textContent='Compartir';if(pdfL)txt=`${text}\n\n${isEst(v)?'Informe':v.epi?'Epicrisis':'Evolución'} en PDF: ${pdfL.url}`}
+    if(ww&&wantPdf){try{ww.location.href=waLink(c,txt)}catch(_){}}
+    let mailRes=null;if(ml&&mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,tplRender(isEst(v)?'informe':'consulta',evVars(v)).subject,fm.querySelector('[name=text]').value.trim(),{links:[pdfL,...shareLinks(v,fm)].filter(Boolean),br:v.br});b.disabled=false;b.textContent='Compartir'}
+    const chs=[wa?'WhatsApp':'',ml&&(!mailRes||mailRes.ok)?'Email':''].filter(Boolean);if(!chs.length){toast(`No se pudo mandar el email: ${mailRes.err}`);break}markShared(v,chs,txt);
+    if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="close">Cerrar</button><a class="btn pri" href="${waLink(c,txt)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);else closeModal();
+    toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?(mailRes?(mailRes.ok?'Email enviado':`No se pudo mandar el email: ${mailRes.err}`):'Email registrado (simulado)'):'',wantPdf&&!pdfL?'el PDF no se pudo subir':''].filter(Boolean).join(' · '));break}
   case 'evedit':{const v=S.visits.find(x=>x.id===id);if(!v||!evOwn(v))break;
     modal(`${mh('Editar texto')}<form data-form="evedit" data-id="${v.id}"><div class="fg"><label class="full">Título<input name="motivo" value="${esc(v.motivo||'')}" placeholder="Evolución"></label><label class="full">Texto<textarea name="note" style="min-height:200px">${esc(evBody(v))}</textarea></label></div>${v.sig?'<p class="note" style="color:var(--warn,#B35C00)">Este registro está firmado: si guardás cambios, la firma se quita y lo tenés que volver a firmar.</p>':''}<p class="note">La versión anterior queda guardada y se puede ver desde el menú, en «Ver cambios».</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar cambios</button></div></form>`);break}
   case 'evattach':{const v=S.visits.find(x=>x.id===id);if(!v)break;
@@ -2267,7 +2415,8 @@ document.addEventListener('click',async e=>{
   case 'evprobs':{const v=S.visits.find(x=>x.id===id);if(!v)break;const p=pet(v.petId),ps=probsOf(p);
     modal(`${mh('Asociar a problemas')}<form data-form="evprobs" data-id="${v.id}" data-nofocus>${ps.length?`<fieldset class="chs"><legend>Problemas de ${esc(p.name)}</legend>${ps.map(x=>`<label class="check"><input type="checkbox" name="p_${x.id}" ${(v.probs||[]).includes(x.name)?'checked':''}> ${esc(x.name)} <span class="small">${esc((PSTAT[x.status]||[''])[0])}</span></label>`).join('')}</fieldset>`:`<p class="small">${esc(p.name)} todavía no tiene problemas cargados.</p>`}<div class="fg"><label class="full">Buscar o agregar otro problema${comboHTML('prob','name="np" placeholder="Escribí: otitis, soplo, sobrepeso…"')}</label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'evcopy':{const v=S.visits.find(x=>x.id===id);if(!v)break;toast(await copyText(evPlain(v))?'Texto copiado':'No se pudo copiar');break}
-  case 'evprint':{const v=S.visits.find(x=>x.id===id);if(v)printEv(v);break}
+  case 'evprint':{const v=S.visits.find(x=>x.id===id);if(!v)break;const w=!window.claude&&matchMedia('(pointer:coarse)').matches?window.open('','_blank'):null;try{printPdf(await evPdf(v),w)}catch(err){console.error(err);if(w)w.close();printEv(v)}break}
+  case 'evpdf':{const v=S.visits.find(x=>x.id===id);if(!v)break;try{const r=await evPdf(v);await saveFile(r.filename,r.bytes)}catch(err){console.error(err);toast('No se pudo armar el PDF')}break}
   case 'evhist':{const v=S.visits.find(x=>x.id===id);if(!v)break;const hs=(v.hist||[]).slice().reverse();
     modal(`${mh('Cambios del registro')}<div class="hist"><b>Versión actual</b>${v.edited?` <span class="small">· ${esc(whenTxt(v.edited))} · ${esc(v.edited.who)}</span>`:''}<p><b>${esc(evTitle(v))}</b>
 ${esc(evBody(v))}</p></div>${hs.map(h=>`<div class="hist"><b>Antes</b> <span class="small">· reemplazada ${esc(whenTxt(h))} por ${esc(h.who)}</span><p><b>${esc(h.motivo||'Evolución')}</b>
