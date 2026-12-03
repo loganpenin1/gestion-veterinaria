@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6B2FA3">
+<meta name="apple-mobile-web-app-title" content="VetHub">
+<meta name="application-name" content="VetHub">
+<link rel="apple-touch-icon" href="marca/web/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>VetHub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -755,7 +760,8 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on});
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
-const APP_VER='3/12 19:10 · mail del sistema';
+/* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
+const APP_VER='0.8.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
@@ -1467,7 +1473,7 @@ V.config=()=>{
   const usr=`<section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Usuarios y permisos</h2><button class="btn pri" data-act="adduser">Agregar usuario</button></div>
     <p class="small" style="margin:0 0 8px">El rol carga los permisos de base. Después tildás o destildás lo que corresponda a cada persona: por ejemplo, una veterinaria socia que también cobra y ve los números, y un veterinario contratado que solo ve la parte clínica.</p>
     <table class="tbl perm"><thead><tr><th>Persona</th><th style="text-align:left">Rol</th>${PERM.map(([k,l])=>`<th style="text-align:center;white-space:normal;width:92px;line-height:1.25">${esc(l)}</th>`).join('')}<th>Acceso</th></tr></thead><tbody>${staff().map(u=>{const ps=permsOf(u);return `<tr${u.active?'':' style="opacity:.55"'}><td><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div><div class="small">Usuario: <b>${esc(u.login||'')}</b> · <button type="button" class="lnkb" data-act="setpw" data-id="${u.id}" style="padding:0">${u.pwh?'cambiar contraseña':'contraseña inicial'}</button></div></td><td style="text-align:left"><select data-urole="${u.id}" aria-label="Rol de ${esc(u.name)}" style="width:auto;min-width:0;padding-right:30px">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${k===u.role?' selected':''}>${v}</option>`).join('')}</select>${custom(u)?'<div class="small">con ajustes</div>':''}</td>${PERM.map(([k,l])=>`<td style="text-align:center"><input type="checkbox" data-uperm="${u.id}|${k}" ${ps.includes(k)?'checked':''} aria-label="${esc(l)} para ${esc(u.name)}" style="width:20px;height:20px;min-height:0"></td>`).join('')}<td style="text-align:right;white-space:nowrap"><button class="btn sm" data-act="toguser" data-id="${u.id}">${u.active?'Quitar acceso':'Dar acceso'}</button>${u.id===U.selfId?'':`<button type="button" class="lnkb small" data-act="deluser" data-id="${u.id}" style="display:block;margin:6px 0 0 auto;color:var(--bad)">Borrar</button>`}</td></tr>`}).join('')}</tbody></table>
-    <p class="note">Todos ven agenda, sala de espera y fichas de clientes y mascotas. Probá cada usuario con "Entrás como", arriba a la derecha.</p></section>
+    <p class="note">Todos ven agenda, sala de espera y fichas de clientes y mascotas.${AUTH()?'':' Probá cada usuario con "Entrás como", arriba a la derecha.'}</p></section>
     <section class="panel scroll" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Roles</h2><button class="btn" data-act="roleadd">${ic('plus',16)} Crear rol</button></div>
     <p class="small" style="margin:0 0 8px">Cada rol trae sus permisos de base. Si cambiás los permisos de un rol, se actualizan todas las personas con ese rol que no tengan ajustes propios.</p>
     <table class="tbl perm roles"><thead><tr><th>Rol</th>${PERM.map(([k,l])=>`<th style="text-align:center;white-space:normal;width:92px;line-height:1.25">${esc(l)}</th>`).join('')}<th>Personas</th><th></th></tr></thead><tbody>${roleList().map(r=>{const n=staff().filter(u=>u.role===r.id).length,adm=r.id==='admin';return `<tr><td>${adm?`<b>${esc(r.name)}</b><div class="small">Tiene todos los permisos</div>`:`<input data-rname="${esc(r.id)}" value="${esc(r.name)}" aria-label="Nombre del rol" style="min-width:150px">`}</td>${PERM.map(([k,l])=>`<td style="text-align:center"><input type="checkbox" data-rperm="${esc(r.id)}|${k}" ${(adm||(r.perms||[]).includes(k))?'checked':''}${adm?' disabled':''} aria-label="${esc(l)} para ${esc(r.name)}" style="width:20px;height:20px;min-height:0"></td>`).join('')}<td style="text-align:center">${n}</td><td style="text-align:right">${adm?'':`<button type="button" class="btn sm dangero" data-act="roledel" data-id="${esc(r.id)}">Borrar</button>`}</td></tr>`}).join('')}</tbody></table>
@@ -2619,7 +2625,7 @@ document.addEventListener('click',async e=>{
   case 'cfgmyct':closeModal();U.cfgTab='myct';U.ctCat='';go('config');break;
   case 'cfgvet':U.cfgTab='vet';go('config');break;
   case 'cfgtab':U.cfgTab=b.dataset.k;render();break;
-  case 'salir':closeMenu();modal(`${mh('Salir')}<p>En el prototipo no hay inicio de sesión: para probar otro usuario usá "Entrás como" arriba a la derecha.</p><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
+  case 'salir':closeMenu();if(AUTH()){fakeAct('logout');break}modal(`${mh('Salir')}<p>En el prototipo no hay inicio de sesión: para probar otro usuario usá "Entrás como" arriba a la derecha.</p><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
   case 'goagenda':go('agenda');break;
   case 'goavisos':go('avisos');break;
   case 'gostock':go('stock');break;
@@ -2821,7 +2827,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
     S.sales.push({br:BR(),id:uid(),date:TODAY,time:t,clientId:U.saleClient,items:U.cart.map(l=>({name:l.name,qty:l.qty,price:l.price})),total,pay:U.pay,doc:num});
     const lines=U.cart.map(l=>`<div class="row"><span>${esc(l.name)}${l.qty>1?' ×'+l.qty:''}</span><b style="white-space:nowrap">${money(l.price*l.qty)}</b></div>`).join('');
     log(`Registró una venta de ${money(total)} (${U.pay})`);U.cart=[];U.saleClient='';save();render();
-    modal(`${mh('Venta registrada')}<p>${num?esc(num)+' · ':''}${esc(cl?cl.name:'Consumidor final')} · ${esc(U.pay)}</p>${lines}<div class="total"><span>Total</span><b>${money(total)}</b></div><p class="note">${num?'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ':''}${U.pay==='Cuenta corriente'?'Quedó cargado en la cuenta corriente.':'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close">Listo</button></div>`);break}
+    modal(`${mh('Venta registrada')}<p>${num?esc(num)+' · ':''}${esc(cl?cl.name:'Consumidor final')} · ${esc(U.pay)}</p>${lines}<div class="total"><span>Total</span><b>${money(total)}</b></div><p class="note">${num?(AUTH()?'Comprobante interno: no reemplaza la factura electrónica de ARCA. ':'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. '):''}${U.pay==='Cuenta corriente'?'Quedó cargado en la cuenta corriente.':'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close">Listo</button></div>`);break}
   case 'cfgusr':U.cfgTab='usr';go('config');break;
   case 'cfglog':U.cfgTab='log';go('config');break;
   case 'cliente':openCliente(id);break;

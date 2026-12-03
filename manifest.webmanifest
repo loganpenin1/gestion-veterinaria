@@ -1,0 +1,15 @@
+{
+  "name": "VetHub · Gestión veterinaria",
+  "short_name": "VetHub",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F8F7FC",
+  "theme_color": "#6B2FA3",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "marca/web/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "marca/web/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "marca/web/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
