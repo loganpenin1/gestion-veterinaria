@@ -707,7 +707,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on});
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
-const APP_VER='3/12 12:10';
+const APP_VER='3/12 12:15';
 const brand=()=>Object.assign({logo:'',logoUrl:'',sub:'',email:'',web:''},(S&&S.settings&&S.settings.brand)||{});
 function brandMark(cls){const b=brand();return b.logo?`<img class="${cls} blogo" src="${esc(b.logo)}" alt="">`:`<span class="${cls} bini" aria-hidden="true">${esc(initials(P.clinic))}</span>`}
 const brandContact=br=>{const b=brand();br=br||brOf(BR());return[br.addr,br.tel?'Tel. '+br.tel:'',b.email||mailCfg().replyTo||'',b.web].filter(Boolean)};
@@ -2732,8 +2732,8 @@ function sigInit(){const cv=$('#sigcv');if(!cv||cv.dataset.ok)return;cv.dataset.
   if(hasDraw(u)){const im=new Image();im.onload=()=>{const sc=Math.min((cv.width*.8)/im.width,(cv.height*.7)/im.height,3),w=im.width*sc,h=im.height*sc;cx.drawImage(im,(cv.width-w)/2,(cv.height-h)/2-12,w,h)};im.src=u.sig.img}
   /* trazo con grosor según la velocidad (y la presión, con lápiz): rápido = fino, lento = grueso */
   let pts=null,lastT=0,vel=0,lastW=0,k=1;const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height,cv.width/r.width]};
-  const MINW=()=>0.9*k,MAXW=()=>5*k;
-  const wOf=(v,e)=>{let w=Math.max(MINW(),MAXW()/(v*2.4+1));if(e.pointerType==='pen'&&e.pressure>0&&e.pressure!==0.5)w=Math.max(MINW(),w*(0.45+e.pressure*0.9));return w};
+  const MINW=()=>1.4*k,MAXW=()=>5.2*k;
+  const wOf=(v,e)=>{let w=Math.max(MINW(),MAXW()/(v*0.8+1));if(e.pointerType==='pen'&&e.pressure>0&&e.pressure!==0.5)w=Math.max(MINW(),w*(0.45+e.pressure*0.9));return w};
   const dots=(x0,y0,qx,qy,x1,y1,w0,w1)=>{const len=Math.hypot(qx-x0,qy-y0)+Math.hypot(x1-qx,y1-qy),n=Math.max(2,Math.ceil(len/Math.max(0.6,Math.min(w0,w1)*0.3)));cx.fillStyle='#14111a';cx.beginPath();
     for(let i=0;i<=n;i++){const t=i/n,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t,x=a*x0+b*qx+c*x1,y=a*y0+b*qy+c*y1,r=(w0+(w1-w0)*t)/2;cx.moveTo(x+r,y);cx.arc(x,y,r,0,Math.PI*2)}cx.fill()};
   const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
