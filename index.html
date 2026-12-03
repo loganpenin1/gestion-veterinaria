@@ -869,7 +869,7 @@ const mailOn=()=>{const m=mailCfg();return !!(m.service&&m.template&&m.key)};
 const mailFrom=()=>mailCfg().fromName||P.clinic||'Veterinaria';
 const mailNote=()=>{const m=mailCfg();return mailOn()?`El email sale${m.sender?' desde '+esc(m.sender):''} con el nombre «${esc(mailFrom())}»${m.replyTo?` y las respuestas llegan a ${esc(m.replyTo)}`:''}.`:`El email queda registrado pero todavía no sale${can('admin')?': se conecta en Configuración → Comunicaciones':''}.`};
 async function sendMail(to,subject,text){const m=mailCfg();if(!mailOn())return{ok:false,sim:true};
-  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject,message:text,message_html:esc(text).replace(/\n/g,'<br>'),from_name:mailFrom(),reply_to:m.replyTo||m.sender||''}})});
+  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject,message:text,message_html:esc(text).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1">$1</a>').replace(/\n/g,'<br>'),from_name:mailFrom(),reply_to:m.replyTo||m.sender||''}})});
     if(r.ok)return{ok:true};const t=(await r.text().catch(()=>''))||('error '+r.status);return{ok:false,err:t.slice(0,160)}}catch(e){return{ok:false,err:'no hubo conexión con el servicio de email'}}}
 const cuando=d=>d===TODAY?'hoy':d===D(1)?'mañana':'el '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
 const diaDe=d=>d===TODAY?'de hoy':d===D(1)?'de mañana':'del '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
@@ -1370,7 +1370,8 @@ const evTitle=v=>isEst(v)?v.motivo:(v.motivo&&v.motivo!=='Evolución'?v.motivo:'
 const FDB={mem:new Map(),urls:new Map(),p:null,
   open(){if(this.p)return this.p;this.p=new Promise(res=>{try{const r=indexedDB.open('vete-archivos',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});return this.p},
   async put(id,blob){this.mem.set(id,blob);const db=await this.open();if(!db)return;await new Promise(r=>{try{const tx=db.transaction('f','readwrite');tx.objectStore('f').put(blob,id);tx.oncomplete=tx.onerror=tx.onabort=()=>r()}catch(e){r()}})},
-  async get(id){if(this.mem.has(id))return this.mem.get(id);if(id.startsWith('demo:')){const b=demoPdf(id.slice(5));this.mem.set(id,b);return b}const db=await this.open();let b=db?await new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}}):null;if(!b&&typeof cloudGetFile==='function'){b=await cloudGetFile(id);if(b)await this.put(id,b)}return b},
+  async getLocal(id){if(this.mem.has(id))return this.mem.get(id);if(id.startsWith('demo:')){const b=demoPdf(id.slice(5));this.mem.set(id,b);return b}const db=await this.open();return db?await new Promise(r=>{try{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}}):null},
+  async get(id){let b=await this.getLocal(id);if(!b&&typeof cloudGetFile==='function'){b=await cloudGetFile(id);if(b){await this.put(id,b);if(CL.files)CL.files.add(id)}}return b},
   async url(id){if(this.urls.has(id))return this.urls.get(id);const b=await this.get(id);if(!b)return '';const u=URL.createObjectURL(b);this.urls.set(id,u);return u}};
 async function storeFiles(list){const files=[];let text='';
   for(const file of [...(list||[])]){
@@ -1387,7 +1388,7 @@ function filesHTML(v){const fs=v.files||[];const imgs=fs.map((f,i)=>[f,i]).filte
       h+=isPdf(f)?`<div class="fview"><div class="fbar"><span class="fname">${ic('file',16)} ${esc(name)}</span>${btns}</div><div class="pdfbox" data-fid="${esc(f.fid)}"><p class="small" style="padding:14px">Abriendo PDF…</p></div></div>`:`<div class="fview"><div class="fbar"><span class="fname">${ic('file',16)} ${esc(name)}</span>${btns}</div></div>`}
     else h+=`<span class="file">${esc(name)}</span>`}
   return h}
-function hydrate(){document.querySelectorAll('details.evo[open] .pdfbox:not(.ok)').forEach(async el=>{el.classList.add('ok');const u=await FDB.url(el.dataset.fid);el.innerHTML=u?`<iframe src="${u}#view=FitH" title="Vista del PDF" loading="lazy"></iframe>`:'<p class="small" style="padding:14px">Este archivo se cargó en otra computadora o navegador y no está disponible acá.</p>'})}
+function hydrate(){document.querySelectorAll('details.evo[open] .pdfbox:not(.ok)').forEach(async el=>{el.classList.add('ok');const u=await FDB.url(el.dataset.fid);el.innerHTML=u?`<iframe src="${u}#view=FitH" title="Vista del PDF" loading="lazy"></iframe>`:`<p class="small" style="padding:14px">Este archivo todavía no está en la nube: quedó guardado solo en la computadora o el celular donde se cargó. ${CL.on?'Cuando alguien abra el sistema desde ese equipo, se sube solo y vas a poder verlo desde cualquier lado.':'Conectate a la nube desde ese equipo para que se suba.'}</p>`})}
 document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.evo')){if(e.target.open)hydrate()}},true);
 /* PDF de ejemplo generados en el momento (para los estudios de muestra) */
 function makePdf(lines){const pe=t=>t.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');let y=772;
@@ -1445,13 +1446,15 @@ document.addEventListener('keydown',e=>{const m=$('#evmenu');if(!m)return;const 
   else if(e.key==='Tab')closeEvMenu()},true);
 function shareModal(v){const p=pet(v.petId),c=client(p.clientId),hasM=!!(c.email||'').trim(),hasT=!!String(c.tel||'').replace(/\D/g,''),fs=(v.files||[]).filter(f=>f&&f.fid);
   const canFile=fs.length&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
-  U.shBlobs={};fs.forEach(f=>FDB.get(f.fid).then(b=>{if(b){U.shBlobs[f.fid]=b;if(String(f.fid).startsWith('demo:')&&CL.on)cloudPutFile(stPath(f),b)}}));
+  U.shBlobs={};setTimeout(()=>fs.forEach((f,i)=>FDB.get(f.fid).then(b=>{const st=$('#shst'+i),cb=$(`#shf [name=f${i}]`);
+    if(b){U.shBlobs[f.fid]=b;if(CL.on&&!(CL.files&&CL.files.has(stPath(f))))cloudPutFile(stPath(f),b)}
+    else if(st&&cb){cb.checked=false;cb.disabled=true;st.textContent='· no se puede mandar: está guardado solo en el equipo donde se cargó'}})),0);
   modal(`${mh('Compartir con el dueño')}<form id="shf" data-nofocus><p style="margin-top:0"><b>${esc(evTitle(v))}</b> · ${esc(fmt(v.date))}<br><span class="small">${esc(p.name)} · ${esc(c.name)}</span></p>
   <fieldset class="chs"><legend>Enviar por</legend>
-   <label class="check"><input type="checkbox" name="wa" ${hasT?'checked':'disabled'}> WhatsApp <span class="small">${hasT?esc(c.tel):'sin teléfono cargado'}</span></label>
+   <label class="check"><input type="checkbox" name="wa" ${!hasT?'disabled':!hasM?'checked':''}> WhatsApp <span class="small">${hasT?esc(c.tel):'sin teléfono cargado'}</span></label>
    <label class="check"><input type="checkbox" name="mail" ${hasM?'checked':'disabled'}> Email <span class="small">${hasM?esc(c.email):'sin email cargado'}</span>${hasM?` <a class="small" href="#" data-act="shmail" data-id="${v.id}">abrir en mi correo</a>`:''}</label>
   </fieldset>
-  ${fs.length?`<fieldset class="chs"><legend>Archivos</legend>${fs.map((f,i)=>`<label class="check"><input type="checkbox" name="f${i}" checked> ${ic('file',16)} ${esc(f.name||'archivo')}</label>`).join('')}<span class="small">${fileLink(fs[0])?'Van como link al final del mensaje: el dueño los abre desde el celu.':'Sin conexión a la nube no se pueden mandar como link.'}${canFile?` <button type="button" class="lnkb" data-act="shfile" data-id="${v.id}">Mandar el archivo en sí</button>`:''}</span></fieldset>`:''}
+  ${fs.length?`<fieldset class="chs"><legend>Archivos</legend>${fs.map((f,i)=>`<label class="check"><input type="checkbox" name="f${i}" checked> ${ic('file',16)} ${esc(f.name||'archivo')} <span class="small" id="shst${i}"></span></label>`).join('')}<span class="small">${fileLink(fs[0])?'Van como link al final del mensaje: el dueño los abre desde el celu.':'Sin conexión a la nube no se pueden mandar como link.'}${canFile?` <button type="button" class="lnkb" data-act="shfile" data-id="${v.id}">Mandar el archivo en sí</button>`:''}</span></fieldset>`:''}
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(shareText(v))}</textarea></label></div>
   <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. ${mailNote()}</p>
   <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`)}
@@ -1888,10 +1891,16 @@ async function cloudBoot(){
     SB.channel('registros-vete').on('postgres_changes',{event:'*',schema:'public',table:'registros'},cloudApply).subscribe(st2=>{if(st2==='CHANNEL_ERROR'||st2==='TIMED_OUT')cloudSetStatus('error','tiempo real');else if(st2==='SUBSCRIBED'&&CL.status==='error')cloudSetStatus('ok')});
     await cloudFlush();
     try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-    startApp();if(fresh)toast('Listo: los datos quedaron en la nube')}
+    startApp();if(fresh)toast('Listo: los datos quedaron en la nube');setTimeout(cloudSyncFiles,1200)}
   catch(e){CL.on=false;CL.ready=false;cloudSetStatus('local');ensureLogins(S);save();startApp();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}}
 /* archivos adjuntos: también al almacenamiento de la nube */
-async function cloudPutFile(fid,blob){if(!CL.on||!SB)return;try{await SB.storage.from('archivos').upload(fid,blob,{contentType:blob.type||'application/octet-stream',upsert:true})}catch(e){console.warn(e)}}
+async function cloudPutFile(fid,blob){if(!CL.on||!SB||!blob)return false;try{const{error}=await SB.storage.from('archivos').upload(fid,blob,{contentType:blob.type||'application/octet-stream',upsert:true});if(error){console.warn('subida',fid,error);return false}if(CL.files)CL.files.add(fid);return true}catch(e){console.warn(e);return false}}
+async function cloudListFiles(){const out=new Set();for(let off=0;;off+=1000){const{data,error}=await SB.storage.from('archivos').list('',{limit:1000,offset:off});if(error)throw error;(data||[]).forEach(o=>out.add(o.name));if(!data||data.length<1000)break}return out}
+function allFiles(){const out=new Map();for(const v of Object.values(S))if(Array.isArray(v))for(const r of v)if(r&&Array.isArray(r.files))for(const f of r.files)if(f&&f.fid&&!String(f.fid).startsWith('demo:'))out.set(f.fid,f);return out}
+async function cloudSyncFiles(){if(!CL.on||!SB||CL.syncing)return;CL.syncing=true;try{const have=await cloudListFiles();CL.files=have;let up=0;
+  for(const id of allFiles().keys()){if(have.has(id))continue;const b=await FDB.getLocal(id);if(b&&await cloudPutFile(id,b))up++}
+  if(up)toast(up>1?`Se subieron a la nube ${up} archivos que estaban guardados solo en este equipo`:'Se subió a la nube un archivo que estaba guardado solo en este equipo')}catch(e){console.warn('sincronizar archivos',e)}CL.syncing=false}
+window.addEventListener('online',()=>{if(CL.on)cloudSyncFiles()});
 async function cloudGetFile(fid){if(!CL.on||!SB)return null;try{const{data,error}=await SB.storage.from('archivos').download(fid);if(error)return null;return data}catch(e){return null}}
 
 /* ---------- inicio de sesión (prototipo: no reemplaza la seguridad del servidor) ---------- */
