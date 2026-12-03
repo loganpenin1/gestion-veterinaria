@@ -36,6 +36,46 @@ Deno.serve(async (req) => {
     }
     if (!ok) return J({ error: "No tenés permiso para administrar usuarios de esta veterinaria" }, 403);
 
+    // veterinarias: eliminar (papelera), restaurar y borrar definitivamente; solo soporte
+    if (["vet_eliminar", "vet_restaurar", "vet_purgar"].includes(b.accion)) {
+      if (!sop) return J({ error: "Solo soporte puede eliminar o restaurar veterinarias" }, 403);
+      if (b.accion !== "vet_restaurar") {
+        const chk = createClient(URL_, SRK, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { error: pe } = await chk.auth.signInWithPassword({ email: caller.email!, password: String(b.clave || "") });
+        if (pe) return J({ error: "La contraseña no es correcta" }, 401);
+      }
+      const { data: vrow } = await adm.from("vets").select("id,activo,eliminada").eq("id", vet).maybeSingle();
+      if (!vrow) return J({ error: "No existe esa veterinaria" }, 404);
+      if (b.accion === "vet_eliminar") {
+        const { error } = await adm.from("vets").update({ activo: false, eliminada: new Date().toISOString() }).eq("id", vet);
+        if (error) throw error;
+        await adm.from("soporte_log").insert({ user_id: caller.id, vet_id: vet, accion: "Eliminó la veterinaria (papelera)" });
+        return J({ ok: true });
+      }
+      if (b.accion === "vet_restaurar") {
+        const { error } = await adm.from("vets").update({ activo: true, eliminada: null }).eq("id", vet);
+        if (error) throw error;
+        await adm.from("soporte_log").insert({ user_id: caller.id, vet_id: vet, accion: "Restauró la veterinaria" });
+        return J({ ok: true });
+      }
+      // borrado definitivo: solo si ya estaba en la papelera
+      if (vrow.activo || !vrow.eliminada) return J({ error: "Primero eliminala (queda en la papelera) y después borrala definitivamente" }, 400);
+      const { data: mems } = await adm.from("miembros").select("user_id").eq("vet_id", vet);
+      const e1 = (await adm.from("registros").delete().eq("vet_id", vet)).error;
+      if (e1) throw e1;
+      await adm.from("miembros").delete().eq("vet_id", vet);
+      let cuentas = 0;
+      for (const m of mems || []) {
+        const { count } = await adm.from("miembros").select("user_id", { count: "exact", head: true }).eq("user_id", m.user_id);
+        const { data: s2 } = await adm.from("soporte").select("user_id").eq("user_id", m.user_id).maybeSingle();
+        if (!count && !s2) { await adm.auth.admin.deleteUser(m.user_id); cuentas++; }
+      }
+      const e2 = (await adm.from("vets").delete().eq("id", vet)).error;
+      if (e2) throw e2;
+      await adm.from("soporte_log").insert({ user_id: caller.id, vet_id: null, accion: `Borró definitivamente la veterinaria ${vet}` });
+      return J({ ok: true, cuentas });
+    }
+
     const login = String(b.login || "").trim().toLowerCase();
     const rol = ROLES.has(String(b.rol)) ? String(b.rol) : "vet";
     const pw = String(b.password || "");
