@@ -100,7 +100,7 @@ main{padding:22px max(2.5vw,14px) 80px;max-width:1320px;margin:0 auto}
 input,select,textarea{font:16px Inter,sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:100%;min-height:44px}
 textarea{min-height:76px;resize:vertical}
 input[type=color]{width:44px;min-height:36px;height:36px;padding:2px;cursor:pointer}
-input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--accent)}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
 label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .pill{flex-shrink:0;display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap;background:color-mix(in srgb,currentColor 13%,transparent)}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}.info{color:var(--info)}.mut{color:var(--muted)}
@@ -471,6 +471,22 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .detbox.lib{background:color-mix(in srgb,#4C3BB0 10%,transparent)}
 .detbox .check{margin-top:4px}
 .evoacts{margin-top:10px;display:flex;justify-content:flex-end}
+.evor{display:flex;align-items:center;gap:0}
+.evmore{width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.evmore:hover,.evmore[aria-expanded=true]{background:color-mix(in srgb,var(--line) 55%,transparent);color:var(--ink,inherit)}
+.evmenu{position:fixed;z-index:80;min-width:250px;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.22);padding:6px}
+.evmenu .emi{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:inherit;font:500 15px Inter,sans-serif;text-align:left;cursor:pointer}
+.evmenu .emi:hover,.evmenu .emi:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent);outline:none}
+.evmenu .emi .ic{color:var(--muted)}
+.evmenu .emi.danger,.evmenu .emi.danger .ic{color:var(--bad,#C92A2A)}
+.evmenu hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.evo.void{opacity:.62}.evo.void .evoh>b{text-decoration:line-through}
+.evvoid{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad,#C92A2A) 9%,transparent);color:var(--bad,#C92A2A);font-size:14px}
+.evmeta{margin:8px 0 0}
+.btn.pri.danger{background:var(--bad,#C92A2A);border-color:var(--bad,#C92A2A)}
+.hist{border-top:1px solid var(--line);padding:10px 0}.hist:first-of-type{border-top:0}.hist p{white-space:pre-line;margin:6px 0 0}
+#printArea{display:none}
+@media print{body.printing{background:#fff!important}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important;color:#000;font:13px/1.55 Arial,sans-serif}#printArea h1{font-size:20px;margin:0 0 4px}#printArea .pm{color:#444;margin:0 0 14px}#printArea .pb{white-space:pre-line;margin:12px 0}}
 
 .homeb{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
 .homeb:hover{border-color:var(--accent);color:var(--accent)}
@@ -853,7 +869,7 @@ const remTxt=r=>r?`Recordado ${r.date===TODAY?'hoy':fmtS(r.date)} ${r.time} · $
 const canRem=a=>a&&a.date>=TODAY&&!['atendido','reprogramado','ausente'].includes(a.status);
 const svg=(k,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]||''}</svg>`;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
-function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');const f=$('#modal input:not([type=hidden]):not([type=checkbox]),#modal select,#modal textarea');if(f&&!$('#modal [data-nofocus]'))f.focus()}
+function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');const f=$('#modal input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#modal select,#modal textarea');if(f&&!$('#modal [data-nofocus]'))f.focus()}
 function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML=''}
 const mh=t=>`<div class="mh"><h2 style="margin:0">${esc(t)}</h2><button class="x" type="button" data-act="close" aria-label="Cerrar">×</button></div>`;
 const petOpts=sel=>[...S.pets].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} · ${esc(client(p.clientId).name)}</option>`).join('');
@@ -1333,7 +1349,7 @@ function avatar(p,size){size=size||40;const col={Perro:'#D9480F',Gato:'#6B2FA3',
   return p.photo?`<span class="pav" style="width:${size}px;height:${size}px"><img src="${esc(p.photo)}" alt=""></span>`:`<span class="pav" style="width:${size}px;height:${size}px;background:${col};font-size:${Math.round(size*.42)}px" aria-hidden="true">${esc(p.name.charAt(0).toUpperCase())}</span>`}
 const toSquare=file=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);let src='';try{src=c.toDataURL('image/jpeg',.8)}catch(e){}res(src)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(file)});
 /* ---------- íconos ---------- */
-const HICON={cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',cert:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',syringe:'<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>',bed:'<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 11H4M8 15H4M16 11h4M16 15h4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',all:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v5M9.5 12.5h5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',paw:'<circle cx="5.5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-5.5 3.5-5.5 6 0 1.6 1.3 2.5 2.8 2.5 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.9 2.8-2.5 0-2.5-2.5-6-5.5-6z"/>'};
+const HICON={dots:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',note:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',cert:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',syringe:'<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>',bed:'<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 11H4M8 15H4M16 11h4M16 15h4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',all:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v5M9.5 12.5h5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',paw:'<circle cx="5.5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-5.5 3.5-5.5 6 0 1.6 1.3 2.5 2.8 2.5 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.9 2.8-2.5 0-2.5-2.5-6-5.5-6z"/>'};
 const ic=(k,sz)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz||20}" height="${sz||20}" aria-hidden="true">${HICON[k]||''}</svg>`;
 const isEst=v=>v.kind==='estudio';
 const STUDIES=['Hemograma y bioquímica','Hemograma','Bioquímica sanguínea','Perfil renal','Análisis de orina','Coproparasitológico','Radiografía de tórax','Radiografía','Ecografía abdominal','Ecocardiograma','Electrocardiograma','Citología','Histopatología','Test rápido'];
@@ -1380,9 +1396,67 @@ function demoPdf(k){const pac=[11,0,'Paciente: Toto · Canino · Caniche toy · 
 
 function evoCard(v,p,open){const est=isEst(v),vt=[v.peso?wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
   const prev=(v.note||(v.procs||[]).join(', ')||'').replace(/\s+/g,' ').slice(0,120),d=new Date(v.date+'T12:00:00'),hasF=(v.files||[]).length,pr=v.probs||[];
-  return `<details class="evo${est?' est':''}" id="ev-${v.id}"${open?' open':''}><summary><span class="evod"><b>${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</b><small>${d.getFullYear()}${v.time?' · '+esc(v.time):''}</small></span><span class="evom"><span class="evoh">${est?`<span class="kind">${ic('flask',14)}${esc(estCat(v.motivo))}</span>`:''}<b>${esc(evTitle(v))}</b>${hasF?`<span class="fico" title="Tiene archivos adjuntos">${ic('file',15)}</span>`:''}${v.epi?`<span class="tag sm int">Epicrisis</span>`:S.hosp.some(h=>v.hosp===h.id||(h.episodeId&&v.episodeId===h.episodeId&&v.date>=h.since))?`<span class="tag sm int">Internación</span>`:''}<span class="small">${esc(v.prof||'')}</span>${pr.slice(0,2).map(x=>`<span class="tag prob sm">${esc(x)}</span>`).join('')}</span><span class="evop">${esc(prev)}</span></span><span class="evoc" aria-hidden="true">›</span></summary>
+  return `<details class="evo${est?' est':''}${v.void?' void':''}" id="ev-${v.id}"${open?' open':''}><summary><span class="evod"><b>${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</b><small>${d.getFullYear()}${v.time?' · '+esc(v.time):''}</small></span><span class="evom"><span class="evoh">${est?`<span class="kind">${ic('flask',14)}${esc(estCat(v.motivo))}</span>`:''}<b>${esc(evTitle(v))}</b>${v.void?'<span class="tag sm">Anulado</span>':''}${hasF?`<span class="fico" title="Tiene archivos adjuntos">${ic('file',15)}</span>`:''}${(v.shared||[]).length?`<span class="fico" title="Compartido con el dueño">${ic('share',14)}</span>`:''}${v.epi?`<span class="tag sm int">Epicrisis</span>`:S.hosp.some(h=>v.hosp===h.id||(h.episodeId&&v.episodeId===h.episodeId&&v.date>=h.since))?`<span class="tag sm int">Internación</span>`:''}<span class="small">${esc(v.prof||'')}</span>${pr.slice(0,2).map(x=>`<span class="tag prob sm">${esc(x)}</span>`).join('')}</span><span class="evop">${esc(prev)}</span></span><span class="evor"><button type="button" class="evmore" data-act="evmenu" data-id="${v.id}" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="false">${ic('dots',20)}</button><span class="evoc" aria-hidden="true">›</span></span></summary>
   <div class="evob">${v.note?`<p class="evotxt">${esc(v.note)}</p>`:''}${(v.anam||v.exam||v.dx||v.tx)?`<p class="evotxt">${esc([v.anam,v.exam,v.dx,v.tx].filter(Boolean).join('\n'))}</p>`:''}
-  ${vt?`<div class="small" style="margin-top:6px">${vt}</div>`:''}${pr.length||(v.procs||[]).length?`<div style="margin-top:6px">${pr.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}${(v.procs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${filesHTML(v)}${canClin()?`<div class="evoacts"><button type="button" class="lnkb" data-act="reclass" data-id="${v.id}">${est?'Pasar a evoluciones':'Pasar a estudios complementarios'}</button></div>`:''}</div></details>`}
+  ${vt?`<div class="small" style="margin-top:6px">${vt}</div>`:''}${pr.length||(v.procs||[]).length?`<div style="margin-top:6px">${pr.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}${(v.procs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${filesHTML(v)}${evMeta(v)}</div></details>`}
+const whenTxt=r=>`${r.date===TODAY?'hoy':fmtS(r.date)}${r.time?' '+r.time:''}`;
+function evMeta(v){const sh=(v.shared||[]).slice(-1)[0];
+  return (v.void?`<p class="evvoid">Anulado ${whenTxt(v.void)} por ${esc(v.void.who)}${v.void.reason?`: ${esc(v.void.reason)}`:''}</p>`:'')+
+  ((v.edited||sh)?`<p class="small evmeta">${[v.edited?`Editado ${whenTxt(v.edited)} por ${esc(v.edited.who)}`:'',sh?`Compartido con el dueño ${whenTxt(sh)} por ${esc((sh.ch||[]).join(' y '))}`:''].filter(Boolean).join(' · ')}</p>`:'')}
+const evBody=v=>(v.note||[v.anam,v.exam,v.dx,v.tx].filter(Boolean).join('\n')||'').trim();
+const isApl=v=>/^Aplicó /.test(v.note||'')&&/vacunaci|desparasit/i.test(v.motivo||'');
+const evOwn=v=>isAdminSess()||ME().role==='admin'||(!!v.prof&&v.prof===ME().name);
+const lcFirst=t=>/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t||'')?t[0].toLowerCase()+t.slice(1):(t||'');
+const stPath=f=>String(f.fid).startsWith('demo:')?'demo-'+f.fid.slice(5)+'.pdf':f.fid;
+const fileLink=f=>f&&f.fid&&CL.on&&CLOUD.url?`${CLOUD.url}/storage/v1/object/public/archivos/${encodeURIComponent(stPath(f))}`:'';
+function evPlain(v){const p=pet(v.petId),vt=[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
+  return [`${isEst(v)?'Estudio: ':''}${evTitle(v)} · ${fmt(v.date)}${v.time?' '+v.time:''}${v.prof?' · '+v.prof:''}`,`Paciente: ${p.name} (${p.sp}${p.breed?', '+p.breed:''})`,'',evBody(v),vt?'\n'+vt:'',(v.probs||[]).length?'Problemas: '+v.probs.join(', '):'',(v.files||[]).length?'Archivos: '+v.files.map(f=>typeof f==='string'?f:f.name).join(', '):''].filter((x,i)=>x||i===2).join('\n').trim()}
+function shareText(v){const p=pet(v.petId),c=client(p.clientId),first=(c.name||'').split(' ')[0],b=evBody(v);
+  const what=isEst(v)?`el informe de ${lcFirst(evTitle(v))}`:isApl(v)?`el registro de ${lcFirst(v.motivo)}`:'el resumen de la consulta';
+  return `Hola ${first}, te compartimos ${what} de ${p.name} del ${fmt(v.date)}.${b?`\n\n${b}`:''}\n\nCualquier duda, escribinos.\n${P.clinic}`}
+function openEvMenu(btn,id){closeEvMenu();const v=S.visits.find(x=>x.id===id);if(!v)return;
+  const est=isEst(v),clin=canClin(),own=evOwn(v),vd=!!v.void;
+  const it=(act,icon,txt,cls)=>`<button type="button" role="menuitem" class="emi${cls||''}" data-act="${act}" data-id="${v.id}">${ic(icon,18)}<span>${txt}</span></button>`;
+  const g1=[!vd&&(clin||can('avisos'))?it('evshare','share','Compartir con el dueño…'):'',!vd&&clin&&own?it('evedit','edit','Editar texto'):'',!vd&&clin?it('evattach','file','Adjuntar archivo'):'',!vd&&clin?it('evprobs','tag','Asociar a problemas'):'',!vd&&clin&&!isApl(v)&&!v.epi?it('reclass',est?'note':'flask',est?'Pasar a evoluciones':'Pasar a estudios complementarios'):''].join('');
+  const g2=[it('evcopy','copy','Copiar texto'),it('evprint','print','Imprimir o guardar PDF'),(v.hist||[]).length?it('evhist','hist','Ver cambios'):''].join('');
+  const g3=clin&&own?(vd?it('evunvoid','undo','Quitar anulación'):it('evvoid','ban','Anular registro',' danger')):'';
+  const m=document.createElement('div');m.id='evmenu';m.className='evmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Opciones del registro');
+  m.innerHTML=[g1,g2,g3].filter(Boolean).join('<hr>');document.body.appendChild(m);
+  btn.setAttribute('aria-expanded','true');U.evMenu=id;U.evMenuBtn=btn;placeEvMenu();const f=m.querySelector('.emi');if(f)f.focus({preventScroll:true})}
+function closeEvMenu(back){const m=$('#evmenu');if(m)m.remove();const b=U.evMenuBtn;if(b){b.setAttribute('aria-expanded','false');if(back&&document.contains(b))b.focus()}U.evMenuBtn=null;U.evMenu=null}
+function placeEvMenu(){const m=$('#evmenu'),btn=U.evMenuBtn;if(!m||!btn)return;if(!document.contains(btn)){closeEvMenu();return}const r=btn.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight){closeEvMenu();return}
+  const w=m.offsetWidth,h=m.offsetHeight;let top=r.bottom+4;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-4);m.style.top=top+'px';m.style.left=Math.min(innerWidth-w-8,Math.max(8,r.right-w))+'px'}
+window.addEventListener('scroll',e=>{if(U.evMenu&&!(e.target&&e.target.id==='evmenu'))placeEvMenu()},{passive:true,capture:true});
+window.addEventListener('resize',()=>{if(U.evMenu)placeEvMenu()});
+document.addEventListener('keydown',e=>{const m=$('#evmenu');if(!m)return;const it=[...m.querySelectorAll('.emi')],i=it.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeEvMenu(true)}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=e.key==='ArrowDown'?(i+1)%it.length:(i-1+it.length)%it.length;it[n].focus()}
+  else if(e.key==='Tab')closeEvMenu()},true);
+function shareModal(v){const p=pet(v.petId),c=client(p.clientId),hasM=!!(c.email||'').trim(),hasT=!!String(c.tel||'').replace(/\D/g,''),fs=(v.files||[]).filter(f=>f&&f.fid);
+  const canFile=fs.length&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[new File(['x'],'x.pdf',{type:'application/pdf'})]})}catch(e){return false}})();
+  U.shBlobs={};fs.forEach(f=>FDB.get(f.fid).then(b=>{if(b){U.shBlobs[f.fid]=b;if(String(f.fid).startsWith('demo:')&&CL.on)cloudPutFile(stPath(f),b)}}));
+  modal(`${mh('Compartir con el dueño')}<form id="shf" data-nofocus><p style="margin-top:0"><b>${esc(evTitle(v))}</b> · ${esc(fmt(v.date))}<br><span class="small">${esc(p.name)} · ${esc(c.name)}</span></p>
+  <fieldset class="chs"><legend>Enviar por</legend>
+   <label class="check"><input type="checkbox" name="wa" ${hasT?'checked':'disabled'}> WhatsApp <span class="small">${hasT?esc(c.tel):'sin teléfono cargado'}</span></label>
+   <label class="check"><input type="checkbox" name="mail" ${hasM?'checked':'disabled'}> Email <span class="small">${hasM?esc(c.email):'sin email cargado'}</span>${hasM?` <a class="small" href="#" data-act="shmail" data-id="${v.id}">abrir en mi correo</a>`:''}</label>
+  </fieldset>
+  ${fs.length?`<fieldset class="chs"><legend>Archivos</legend>${fs.map((f,i)=>`<label class="check"><input type="checkbox" name="f${i}" checked> ${ic('file',16)} ${esc(f.name||'archivo')}</label>`).join('')}<span class="small">${fileLink(fs[0])?'Van como link al final del mensaje: el dueño los abre desde el celu.':'Sin conexión a la nube no se pueden mandar como link.'}${canFile?` <button type="button" class="lnkb" data-act="shfile" data-id="${v.id}">Mandar el archivo en sí</button>`:''}</span></fieldset>`:''}
+  <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(shareText(v))}</textarea></label></div>
+  <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. En este prototipo el email queda registrado pero todavía no sale de verdad.</p>
+  <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`)}
+function shareFull(v,fm){const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked}),lk=sel.map(f=>[f,fileLink(f)]).filter(x=>x[1]);
+  return fm.querySelector('[name=text]').value.trim()+(lk.length?'\n\n'+lk.map(([f,u])=>`${f.name||'Archivo'}: ${u}`).join('\n'):'')}
+function markShared(v,chs,text){const c=client(pet(v.petId).clientId),t=nowT();chs.forEach(ch=>S.messages.push({date:TODAY,time:t,clientId:c.id,ch,text,who:ME().name}));
+  v.shared=(v.shared||[]).concat({date:TODAY,time:t,ch:chs,who:ME().name});log(`Compartió con el dueño ${evTitle(v)} de ${pet(v.petId).name} por ${chs.join(', ')}`);save();render()}
+function printEv(v){const p=pet(v.petId),c=client(p.clientId),body=evBody(v),vt=[v.peso?'Peso '+wfmt(Object.assign({},p,{weight:v.peso})):'',v.temp?'T° '+String(v.temp).replace('.',',')+' °C':'',v.fc?'FC '+v.fc:'',v.fr?'FR '+v.fr:''].filter(Boolean).join(' · ');
+  const inner=`<p class="pm"><b>${esc(P.clinic)}</b></p><h1>${isEst(v)?'Estudio complementario: ':''}${esc(evTitle(v))}</h1><p class="pm">${esc(fmt(v.date))}${v.time?' · '+esc(v.time):''}${v.prof?' · '+esc(v.prof):''}</p>
+  <p><b>Paciente:</b> ${esc(p.name)} · ${esc(p.sp)}${p.breed?' · '+esc(p.breed):''} · ${esc(sexTxt(p))} · ${esc(age(p.birth))}<br><b>Propietario:</b> ${esc(c.name)}${c.tel?' · '+esc(c.tel):''}</p>
+  ${v.void?`<p><b>ANULADO</b> ${esc(fmt(v.void.date))} por ${esc(v.void.who)}${v.void.reason?': '+esc(v.void.reason):''}</p>`:''}<div class="pb">${esc(body)}</div>${vt?`<p>${esc(vt)}</p>`:''}${(v.probs||[]).length?`<p><b>Problemas:</b> ${esc(v.probs.join(', '))}</p>`:''}${(v.files||[]).length?`<p><b>Archivos adjuntos:</b> ${esc(v.files.map(f=>typeof f==='string'?f:f.name).join(', '))}</p>`:''}${v.edited?`<p class="pm">Editado ${esc(fmt(v.edited.date))} ${esc(v.edited.time||'')} por ${esc(v.edited.who)}</p>`:''}`;
+  const name=`${norm(p.name).replace(/[^a-z0-9]+/g,'-')}-${norm(evTitle(v)).replace(/[^a-z0-9]+/g,'-').slice(0,30)}-${v.date}.html`;
+  if(window.claude){saveFile(name,`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>${esc(evTitle(v))} · ${esc(p.name)}</title><style>body{font:13px/1.55 Arial,sans-serif;margin:32px;color:#111;max-width:780px}h1{font-size:20px;margin:0 0 4px}.pm{color:#444;margin:0 0 14px}.pb{white-space:pre-line;margin:12px 0}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body><button onclick="print()">Imprimir o guardar como PDF</button>${inner}</body></html>`);return}
+  let a=$('#printArea');if(!a){a=document.createElement('div');a.id='printArea';document.body.appendChild(a)}a.innerHTML=inner;document.body.classList.add('printing');
+  const off=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);setTimeout(()=>window.print(),30)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.position='fixed';x.style.opacity='0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(_){return false}}}
 function tlHTML(all){if(!all.length)return '<p class="small">Sin registros todavía.</p>';let y='',h='';
   for(const v of all){const yr=v.date.slice(0,4);if(yr!==y){y=yr;h+=`<div class="tly">${yr}</div>`}const d=new Date(v.date+'T12:00:00');
     h+=`<button class="tli${isEst(v)?' est':''}" data-act="tlgo" data-id="${v.id}" title="${esc(evTitle(v))}"><i></i><span class="tld">${d.getDate()} ${esc(d.toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</span><span class="tlt">${esc(evTitle(v))}</span></button>`}
@@ -1841,7 +1915,7 @@ function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromApp
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
 
-function render(){
+function render(){if(U.evMenu)closeEvMenu();
   if(!allowed(U.view))U.view='inicio';
   applyP();
   $('#main').innerHTML=V[U.view]();
@@ -1866,6 +1940,7 @@ function toQueue(ap,reason){if(S.queue.some(q=>q.apptId===ap.id&&q.status!=='ate
 /* ---------- Eventos ---------- */
 document.addEventListener('click',async e=>{
   if(!e.target.closest('.gqw'))hideSearch();
+  if(U.evMenu&&!e.target.closest('[data-act=evmenu]'))closeEvMenu();
   if(e.target===$('#ov')){closeModal();return}
   const b=e.target.closest('[data-act]');
   if(!b){const lk=e.target.closest('a[href^="#"]');if(lk&&lk.getAttribute('href')===location.hash){e.preventDefault();go(location.hash.slice(1))}return}
@@ -1943,6 +2018,33 @@ document.addEventListener('click',async e=>{
   case 'nall':{for(const x of notifs())seenOf()[x.id]=true;saveSeen();updateBell();break}
   case 'ngo':{const x=notifs()[+b.dataset.i];if(x)goNotif(x);break}
   case 'cmpok':{const f=document.querySelector(`form.composer[data-form="${b.dataset.k==='evo'?'evonew':'estnew'}"]`),as=$('#asest'),ac={checked:true},apps=[...document.querySelectorAll('#modal [data-app]:checked')].map(x=>x.dataset.app);closeModal();if(f){f.dataset.ok='1';f.dataset.asest=as&&as.checked?'1':'';f.dataset.apps=apps.join(',');f.dataset.appcargo=ac&&ac.checked?'1':'';f.requestSubmit()}break}
+  case 'evmenu':{e.preventDefault();if(U.evMenu===id){closeEvMenu();break}openEvMenu(b,id);break}
+  case 'evshare':{const v=S.visits.find(x=>x.id===id);if(v)shareModal(v);break}
+  case 'shmail':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm){e.preventDefault();break}const p=pet(v.petId),c=client(p.clientId);b.href=`mailto:${String(c.email).trim().replace(/[^\w.@+-]/g,'')}?subject=${encodeURIComponent(`${evTitle(v)} de ${p.name}`)}&body=${encodeURIComponent(shareFull(v,fm))}`;break}
+  case 'shfile':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked}),bl=U.shBlobs||{};
+    const files=sel.map(f=>bl[f.fid]?new File([bl[f.fid]],f.name||'archivo.pdf',{type:bl[f.fid].type||f.type||'application/pdf'}):null).filter(Boolean);if(!files.length){toast(sel.length?'El archivo todavía se está cargando: probá de nuevo en un segundo':'Tildá al menos un archivo');break}
+    const txt=fm.querySelector('[name=text]').value.trim();navigator.share({files,text:txt}).then(()=>{closeModal();markShared(v,['Archivo'],txt);toast('Archivo compartido')}).catch(()=>{});break}
+  case 'shsend':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const c=client(pet(v.petId).clientId),wa=fm.querySelector('[name=wa]').checked,ml=fm.querySelector('[name=mail]').checked,text=shareFull(v,fm);
+    if(!fm.querySelector('[name=text]').value.trim()){toast('Escribí el mensaje');break}if(!wa&&!ml){toast('Tildá WhatsApp, email o los dos');break}
+    let waOff=false;if(wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true}
+    const chs=[wa?'WhatsApp':'',ml?'Email':''].filter(Boolean);markShared(v,chs,text);
+    if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="close">Cerrar</button><a class="btn pri" href="${waLink(c,text)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);else closeModal();
+    toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?'Email registrado (simulado)':''].filter(Boolean).join(' · '));break}
+  case 'evedit':{const v=S.visits.find(x=>x.id===id);if(!v||!evOwn(v))break;
+    modal(`${mh('Editar texto')}<form data-form="evedit" data-id="${v.id}"><div class="fg"><label class="full">Título<input name="motivo" value="${esc(v.motivo||'')}" placeholder="Evolución"></label><label class="full">Texto<textarea name="note" style="min-height:200px">${esc(evBody(v))}</textarea></label></div><p class="note">La versión anterior queda guardada y se puede ver desde el menú, en «Ver cambios».</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar cambios</button></div></form>`);break}
+  case 'evattach':{const v=S.visits.find(x=>x.id===id);if(!v)break;
+    modal(`${mh('Adjuntar archivo')}<form class="fattach" data-form="evattach" data-id="${v.id}"><p style="margin-top:0" class="small">${esc(evTitle(v))} · ${esc(fmt(v.date))}</p><label class="fdrop">${ic('file',22)}<span><b>Elegir PDF, imagen o documento</b><span class="small fsel">Ningún archivo elegido</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*" required></label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Adjuntar</button></div></form>`);break}
+  case 'evprobs':{const v=S.visits.find(x=>x.id===id);if(!v)break;const p=pet(v.petId),ps=probsOf(p);
+    modal(`${mh('Asociar a problemas')}<form data-form="evprobs" data-id="${v.id}" data-nofocus>${ps.length?`<fieldset class="chs"><legend>Problemas de ${esc(p.name)}</legend>${ps.map(x=>`<label class="check"><input type="checkbox" name="p_${x.id}" ${(v.probs||[]).includes(x.name)?'checked':''}> ${esc(x.name)} <span class="small">${esc((PSTAT[x.status]||[''])[0])}</span></label>`).join('')}</fieldset>`:`<p class="small">${esc(p.name)} todavía no tiene problemas cargados.</p>`}<div class="fg"><label class="full">Agregar un problema nuevo<input name="np" placeholder="Ej.: otitis externa"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'evcopy':{const v=S.visits.find(x=>x.id===id);if(!v)break;toast(await copyText(evPlain(v))?'Texto copiado':'No se pudo copiar');break}
+  case 'evprint':{const v=S.visits.find(x=>x.id===id);if(v)printEv(v);break}
+  case 'evhist':{const v=S.visits.find(x=>x.id===id);if(!v)break;const hs=(v.hist||[]).slice().reverse();
+    modal(`${mh('Cambios del registro')}<div class="hist"><b>Versión actual</b>${v.edited?` <span class="small">· ${esc(whenTxt(v.edited))} · ${esc(v.edited.who)}</span>`:''}<p><b>${esc(evTitle(v))}</b>
+${esc(evBody(v))}</p></div>${hs.map(h=>`<div class="hist"><b>Antes</b> <span class="small">· reemplazada ${esc(whenTxt(h))} por ${esc(h.who)}</span><p><b>${esc(h.motivo||'Evolución')}</b>
+${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`);break}
+  case 'evvoid':{const v=S.visits.find(x=>x.id===id);if(!v||!evOwn(v))break;
+    modal(`${mh('Anular registro')}<form data-form="evvoid" data-id="${v.id}"><p style="margin-top:0">${esc(evTitle(v))} · ${esc(fmt(v.date))}</p><p class="small">El registro no se borra: queda tachado en la historia, con quién lo anuló y por qué. Se puede deshacer.</p><div class="fg"><label class="full">Motivo<input name="reason" required placeholder="Ej.: cargado en el paciente equivocado"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri danger">Anular</button></div></form>`);break}
+  case 'evunvoid':{const v=S.visits.find(x=>x.id===id);if(!v||!evOwn(v))break;v.unvoided=(v.unvoided||[]).concat(Object.assign({},v.void,{undoneAt:TODAY,undoneBy:ME().name}));delete v.void;log(`Quitó la anulación de ${evTitle(v)} de ${pet(v.petId).name}`);U.openEv=v.id;save();render();toast('Anulación quitada');break}
   case 'reclass':{const v=S.visits.find(x=>x.id===id);if(!v||!canClin())break;if(isEst(v)){delete v.kind;toast('Pasado a evoluciones')}else{v.kind='estudio';const st=detectStudy(v.motivo,v.note);if(st&&(!v.motivo||norm(v.motivo)==='evolucion'))v.motivo=st.name;toast('Pasado a estudios complementarios')}log(`Cambió de sección un registro de ${pet(v.petId).name} (${evTitle(v)})`);U.openEv=v.id;save();render();break}
   case 'cmpcancel':U.compose=null;U.draft=null;saveDraft();render();break;
   case 'hcf':U.hcf=b.dataset.k;render();break;
@@ -1973,11 +2075,18 @@ document.addEventListener('click',async e=>{
     <div class="full"><b>Primera indicación</b><div class="fg3" style="margin-top:6px"><input name="drug" placeholder="Medicamento" aria-label="Medicamento"><input name="dose" placeholder="Dosis y vía" aria-label="Dosis"><select name="freq" aria-label="Frecuencia"><option value="6">c/6 h</option><option value="8" selected>c/8 h</option><option value="12">c/12 h</option><option value="24">c/24 h</option></select><select name="first" aria-label="Primera hora">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===(new Date().getHours()+1)%24?' selected':''}>${pad(i)}:00</option>`).join('')}</select></div></div>
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Internar</button></div></form>`);break}
   case 'alta':{const h=S.hosp.find(x=>x.id===id);if(!h||!canClin())break;const days=diff(TODAY,h.since)+1,price=svc('Día de internación').price,p=pet(h.petId);
-    modal(`${mh('Alta de '+p.name)}<form data-form="alta" data-id="${id}"><p class="small" style="margin-top:0">Se arma la <b>epicrisis automáticamente</b> con el ingreso, las evoluciones y las dosis registradas. Completá el estado y las indicaciones al alta; queda en la historia clínica y la podés imprimir.</p>
-      <div class="epiprev">${esc(epicrisisText(h,{estado:'(lo que escribas abajo)',ind:'(lo que escribas abajo)'}))}</div>
-      <div class="fg" style="margin-top:12px"><label class="full">Estado al alta<input name="estado" placeholder="Ej.: estable, hidratado, come solo, sin vómitos"></label><label class="full">Indicaciones al alta<textarea name="ind" placeholder="Dieta blanda 3 días, omeprazol 1 mg/kg c/24 h VO 5 días…"></textarea></label><label>Turno de control (opcional)<input type="date" name="control" min="${TODAY}"></label><span></span></div>
+    modal(`${mh('Alta de '+p.name)}<form data-form="alta" data-id="${id}" data-nofocus>
+      <fieldset class="chs"><legend>Epicrisis</legend><label class="check"><input type="radio" name="epimode" value="auto" checked> Automática <span class="small">la arma el sistema con el ingreso, las evoluciones y las dosis</span></label><label class="check"><input type="radio" name="epimode" value="manual"> La escribo yo</label></fieldset>
+      <div class="epiauto"><div class="epiprev">${esc(epicrisisText(h,{estado:'(lo que escribas abajo)',ind:'(lo que escribas abajo)'}))}</div>
+      <div class="fg" style="margin-top:12px"><label class="full">Estado al alta<input name="estado" placeholder="Ej.: estable, hidratado, come solo, sin vómitos"></label><label class="full">Indicaciones al alta<textarea name="ind" placeholder="Dieta blanda 3 días, omeprazol 1 mg/kg c/24 h VO 5 días…"></textarea></label></div></div>
+      <div class="epiman" hidden><div class="fg"><label class="full">Epicrisis<textarea name="epi" style="min-height:260px" placeholder="Motivo de internación, evolución, tratamientos, estado al alta e indicaciones…"></textarea></label></div><button type="button" class="lnkb" data-act="episeed" data-id="${id}">Empezar desde el texto automático</button></div>
+      <div class="fg" style="margin-top:12px"><label>Turno de control (opcional)<input type="date" name="control" min="${TODAY}"></label><span></span></div>
+      <p class="note" style="margin-top:0">En los dos casos queda en la historia clínica, se puede imprimir y después se puede corregir desde el menú ⋯ de la epicrisis.</p>
       <p class="note">Los ${days} día${days>1?'s':''} de internación quedan para cobrar en caja${can('venta')?` (${money(days*price)})`:''}.</p>
       <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Dar de alta</button></div></form>`);break}
+  case 'episeed':{const h=S.hosp.find(x=>x.id===id),fm=b.closest('form');if(!h||!fm)break;const ta=fm.querySelector('[name=epi]');
+    if(ta.value.trim()&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Ya escribiste algo: tocá de nuevo para reemplazarlo';break}
+    ta.value=epicrisisText(h,{estado:fm.querySelector('[name=estado]').value.trim()||'—',ind:fm.querySelector('[name=ind]').value.trim()||'—',control:fm.querySelector('[name=control]').value});b.dataset.armed='';b.textContent='Empezar desde el texto automático';ta.focus();ta.setSelectionRange(0,0);ta.scrollTop=0;break}
   case 'add':addToCart(b.dataset.k);render();break;
   case 'addch':addToCart('c:'+id);render();break;
   case 'qty':{const l=U.cart.find(x=>x.k===b.dataset.k);l.qty+=+b.dataset.d;if(l.qty<1)U.cart=U.cart.filter(x=>x!==l);render();break}
@@ -2143,6 +2252,16 @@ document.addEventListener('submit',async e=>{
   case 'epclose':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if((fd.sum||'').trim())S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Cierre',note:fd.sum.trim(),files:[]});for(const x of probsOf(p))if(fd['res_'+x.id]){x.status='resuelto';x.resolved=TODAY}e.status='cerrado';e.end=TODAY;log(`Cerró el episodio ${e.title} de ${p.name}`);save();closeModal();render();toast('Episodio cerrado');break}
   case 'probadd':{const p=pet(U.petId),x={id:uid(),name:fd.name.trim(),status:fd.chron?'cronico':'activo',since:TODAY,resolved:''};probsOf(p).push(x);log(`Agregó el problema ${x.name} a ${p.name}`);const wasOpen=pmOpen();save();render();if(wasOpen){U.pmFocus=true;openProbMan()}toast('Problema agregado');break}
   case 'proc':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);S.procs.push({id:uid(),petId:p.id,episodeId:e.id,date:fd.date,type:fd.type,name:fd.name.trim(),detail:(fd.detail||'').trim()});log(`Registró ${fd.type.toLowerCase()} de ${p.name}: ${fd.name.trim()}`);save();closeModal();render();toast('Guardado');break}
+  case 'evedit':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const nm=(fd.motivo||'').trim(),nn=(fd.note||'').trim();if(!nn){toast('El texto no puede quedar vacío');break}
+    if(nm===(v.motivo||'')&&nn===evBody(v)){closeModal();break}
+    v.hist=(v.hist||[]).concat({date:TODAY,time:nowT(),who,motivo:v.motivo||'',note:evBody(v)});v.motivo=nm||(isEst(v)?'Estudio':'Evolución');v.note=nn;['anam','exam','dx','tx'].forEach(k=>delete v[k]);v.edited={date:TODAY,time:nowT(),who};
+    log(`Editó ${evTitle(v)} de ${pet(v.petId).name}`);U.openEv=v.id;save();closeModal();render();toast('Cambios guardados');break}
+  case 'evattach':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const fl=await storeFiles(f.querySelector('[name=files]').files);if(!fl.files.length&&!fl.text){toast('Elegí un archivo');break}
+    v.files=(v.files||[]).concat(fl.files);if(fl.text)v.note=[evBody(v),fl.text].filter(Boolean).join('\n\n');log(`Adjuntó ${fl.files.map(x=>x.name).join(', ')||'texto'} a ${evTitle(v)} de ${pet(v.petId).name}`);U.openEv=v.id;save();closeModal();render();hydrate();toast('Archivo adjuntado');break}
+  case 'evprobs':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const p=pet(v.petId),ps=probsOf(p),names=ps.filter(x=>fd['p_'+x.id]).map(x=>x.name),np=(fd.np||'').trim();
+    if(np){if(!ps.some(x=>norm(x.name)===norm(np)))ps.push({id:uid(),name:np,status:'activo',since:v.date,resolved:''});if(!names.some(x=>norm(x)===norm(np)))names.push(ps.find(x=>norm(x.name)===norm(np)).name)}
+    v.probs=names;log(`Asoció ${evTitle(v)} de ${p.name} a: ${names.join(', ')||'ningún problema'}`);U.openEv=v.id;save();closeModal();render();toast('Problemas actualizados');break}
+  case 'evvoid':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;v.void={date:TODAY,time:nowT(),who,reason:(fd.reason||'').trim()};log(`Anuló ${evTitle(v)} de ${pet(v.petId).name}: ${v.void.reason}`);U.openEv=v.id;save();closeModal();render();toast('Registro anulado');break}
   case 'turno':{U.lastDur=+fd.dur||30;S.appts.push({br:BR(),id:uid(),date:fd.date,start:fd.start,col:fd.col,petId:fd.pet,type:fd.type,dur:+fd.dur||30,status:'confirmado'});
     if(U.reprog){const old=S.appts.find(x=>x.id===U.reprog);if(old)old.status='reprogramado';U.reprog=null;U.reprogType=''}
     log(`Dio turno a ${pet(fd.pet).name} el ${fmtS(fd.date)} ${fd.start}`);
@@ -2161,10 +2280,11 @@ document.addEventListener('submit',async e=>{
     const ie={id:uid(),petId:fd.pet,br:BR(),type:'Internación',title:fd.reason,start:TODAY,end:null,status:'abierto',problems:[]};S.episodes.push(ie);S.visits.push({br:BR(),id:uid(),petId:fd.pet,episodeId:ie.id,date:TODAY,time:nowT(),prof:fd.vet,motivo:'Ingreso',note:'Ingresa a internación (jaula '+cageN+'): '+fd.reason+(plan.length?'. Indicación: '+plan[0].drug+' '+plan[0].dose:''),files:[]});
     S.hosp.push({br:BR(),id:uid(),petId:fd.pet,cage:+cageN,since:TODAY,at:nowT(),reason:fd.reason,vet:fd.vet,active:true,plan,given:{},episodeId:ie.id,notes:[{date:TODAY,time:nowT(),who,text:'Ingreso: '+fd.reason}]});log(`Internó a ${pet(fd.pet).name} en la jaula ${cageN}`);save();closeModal();if(U.view==='ficha')U.hcf='int';render();toast(`${pet(fd.pet).name} internado en la jaula ${cageN}`);break}
   case 'alta':{const h=S.hosp.find(x=>x.id===f.dataset.id),p=pet(h.petId),days=diff(TODAY,h.since)+1,price=svc('Día de internación').price,tm=nowT();
-    const note=epicrisisText(h,{estado:(fd.estado||'').trim(),ind:(fd.ind||'').trim(),control:fd.control,time:tm});
-    h.active=false;h.out=TODAY;h.outAt=tm;h.notes.push({date:TODAY,time:tm,who,text:'Alta. '+(fd.ind||'')});
+    const man=fd.epimode==='manual',mt=(fd.epi||'').trim();if(man&&!mt){toast('Escribí la epicrisis o elegí la automática');break}
+    const note=man?mt+(fd.control&&!mt.includes(fmt(fd.control))?`\nControl: ${fmt(fd.control)}`:''):epicrisisText(h,{estado:(fd.estado||'').trim(),ind:(fd.ind||'').trim(),control:fd.control,time:tm});
+    h.active=false;h.out=TODAY;h.outAt=tm;h.notes.push({date:TODAY,time:tm,who,text:man?'Alta. Epicrisis escrita por el profesional.':'Alta. '+(fd.ind||'')});
     addCharge(p,`Internación ${days} día${days>1?'s':''}`,days*price,'internacion');
-    const ev={br:BR(),id:uid(),petId:p.id,episodeId:h.episodeId,hosp:h.id,epi:true,date:TODAY,time:tm,prof:who,motivo:'Alta de internación',note,files:[],probs:[]};S.visits.push(ev);
+    const ev={br:BR(),id:uid(),petId:p.id,episodeId:h.episodeId,hosp:h.id,epi:true,epiManual:man||undefined,date:TODAY,time:tm,prof:who,motivo:'Alta de internación',note,files:[],probs:[]};S.visits.push(ev);
     const ae=S.episodes.find(e=>e.id===h.episodeId);if(ae){ae.status='cerrado';ae.end=TODAY}
     let ctl='';if(fd.control){const col=myCol()||S.cols.find(c=>!c.kind&&(c.br||'b1')===BR());if(col){S.appts.push({br:BR(),id:uid(),date:fd.control,start:'10:00',col:col.id,petId:p.id,type:'Control post internación',dur:30,status:'confirmado'});ctl=` Control: ${fmtS(fd.control)} 10:00.`}}
     log(`Dio el alta a ${p.name}`);save();closeModal();if(U.view==='ficha'&&U.petId===p.id){U.hcf='int'}render();toast(`Alta de ${p.name}. Epicrisis guardada.${ctl}`);break}
@@ -2227,6 +2347,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.name==='epimode'&&t.form){const man=t.value==='manual',f=t.form;f.querySelector('.epiauto').hidden=man;f.querySelector('.epiman').hidden=!man;f.querySelector('[name=epi]').required=man;if(man)f.querySelector('[name=epi]').focus()}
   if(t.id==='sc'){U.saleClient=t.value;render()}
   if(t.id==='pay')U.pay=t.value;
   if(t.id==='doc')U.doc=t.value;
@@ -2235,7 +2356,7 @@ document.addEventListener('change',e=>{
     if(k==='admin'&&!t.checked&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.checked=true;toast('Tiene que quedar al menos una persona con Administración');return}
     u.perms=PERM.map(p=>p[0]).filter(x=>ps.has(x));log(`${t.checked?'Dio':'Quitó'} el permiso «${PERM.find(p=>p[0]===k)[1]}» a ${u.name}`);save();render()}
   if(t.dataset.urole){const u=S.users.find(x=>x.id===t.dataset.urole);if(permsOf(u).includes('admin')&&!ROLE_PERMS[t.value].includes('admin')&&!S.users.some(x=>x!==u&&x.active&&permsOf(x).includes('admin'))){t.value=u.role;toast('Tiene que quedar al menos una persona con Administración');return}u.role=t.value;delete u.perms;log(`Cambió el rol de ${u.name} a ${ROLES[u.role]}`);save();render()}
-  if(t.name==='files'&&t.closest&&t.closest('.composer')){const o=t.closest('label').querySelector('.fsel');if(o)o.textContent=t.files.length?[...t.files].map(x=>x.name).join(', '):'Ningún archivo elegido'}
+  if(t.name==='files'&&t.closest&&t.closest('.composer,.fattach')){const o=t.closest('label').querySelector('.fsel');if(o)o.textContent=t.files.length?[...t.files].map(x=>x.name).join(', '):'Ningún archivo elegido'}
   if(t.dataset.imp&&t.files&&t.files[0]){const fl=t.files[0];t.value='';importFile(t.dataset.imp,fl)}
   if(t.dataset.impf!==undefined&&U.imp){if(t.value==='')delete U.imp.map[t.dataset.impf];else U.imp.map[t.dataset.impf]=+t.value;openImport()}
   if(t.id==='impcreate'&&U.imp){U.imp.create=t.checked;openImport()}
