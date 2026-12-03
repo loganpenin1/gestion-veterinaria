@@ -1,4 +1,4 @@
-// Cuentas de usuario de las veterinarias: crear, cambiar clave, activar/desactivar y cambiar rol.
+// Cuentas de usuario de las veterinarias: crear, cambiar clave, activar/desactivar, cambiar rol y borrar.
 // Corre en el servidor con la clave de servicio (nunca viaja al navegador) y revisa que quien llama
 // sea administrador de esa veterinaria o soporte de la plataforma.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -80,13 +80,19 @@ Deno.serve(async (req) => {
     const rol = ROL_OK.test(String(b.rol || "")) ? String(b.rol) : "vet";
     const pw = String(b.password || "");
     const findAcc = async () => (await adm.from("cuentas").select("user_id,login").eq("login", login).maybeSingle()).data;
+    const esSoporte = async (uid: string) => !!(await adm.from("soporte").select("user_id").eq("user_id", uid).maybeSingle()).data;
+    const otrasVetes = async (uid: string) =>
+      (await adm.from("miembros").select("user_id", { count: "exact", head: true }).eq("user_id", uid).neq("vet_id", vet)).count || 0;
 
     if (b.accion === "crear") {
       if (!/^[a-z0-9._-]{2,40}$/.test(login)) return J({ error: "El usuario solo puede tener letras, números, punto, guion y guion bajo" }, 400);
       const acc = await findAcc();
       if (acc) {
-        // la persona ya tiene cuenta (por ejemplo trabaja en otra veterinaria): se la suma solo si lo piden
-        if (!b.sumar) return J({ error: "Ese usuario ya existe en el sistema. Si es la misma persona que trabaja en otra veterinaria, tildá «Ya tiene usuario en otra veterinaria»; si no, elegí otro usuario.", existe: true }, 409);
+        // la persona ya tiene cuenta (por ejemplo trabaja en otra veterinaria): solo soporte la suma,
+        // así un administrador no puede apropiarse de la cuenta de otra veterinaria
+        if (!b.sumar) return J({ error: sop ? "Ese usuario ya existe en el sistema. Si es la misma persona que trabaja en otra veterinaria, tildá «Ya tiene usuario en otra veterinaria»; si no, elegí otro usuario." : "Ese usuario ya existe en el sistema: elegí otro. Si es alguien que ya trabaja en otra veterinaria, pedile a soporte que la sume.", existe: true }, 409);
+        if (!sop) return J({ error: "Para sumar a alguien que ya tiene usuario en otra veterinaria, pedíselo a soporte" }, 403);
+        if (await esSoporte(acc.user_id)) return J({ error: "Esa cuenta es de soporte" }, 403);
         const { data: ya } = await adm.from("miembros").select("user_id").eq("user_id", acc.user_id).eq("vet_id", vet).maybeSingle();
         if (ya) return J({ error: "Ese usuario ya existe en esta veterinaria" }, 409);
         const { error } = await adm.from("miembros").insert({ user_id: acc.user_id, vet_id: vet, perfil_id: b.perfil_id || null, rol, activo: true });
@@ -112,8 +118,11 @@ Deno.serve(async (req) => {
     if (!acc) return J({ error: "No existe ese usuario" }, 404);
     const { data: mem } = await adm.from("miembros").select("user_id").eq("user_id", acc.user_id).eq("vet_id", vet).maybeSingle();
     if (!mem && !sop) return J({ error: "Ese usuario no es de esta veterinaria" }, 403);
+    if (await esSoporte(acc.user_id)) return J({ error: "Esa cuenta es de soporte: no se administra desde una veterinaria" }, 403);
 
     if (b.accion === "clave") {
+      if (!sop && acc.user_id !== caller.id && await otrasVetes(acc.user_id))
+        return J({ error: "Esa persona también trabaja en otra veterinaria: la contraseña la cambia ella desde su perfil, o soporte" }, 403);
       if (pw.length < 6) return J({ error: "La contraseña tiene que tener al menos 6 caracteres" }, 400);
       const { error } = await adm.auth.admin.updateUserById(acc.user_id, { password: pw });
       if (error) throw error;
@@ -128,6 +137,17 @@ Deno.serve(async (req) => {
       const { error } = await adm.from("miembros").update({ rol }).eq("user_id", acc.user_id).eq("vet_id", vet);
       if (error) throw error;
       return J({ ok: true });
+    }
+    if (b.accion === "borrar") {
+      // saca a la persona de esta veterinaria; si no trabaja en ninguna otra, borra su cuenta
+      if (acc.user_id === caller.id) return J({ error: "No te podés borrar a vos mismo" }, 400);
+      if (!mem) return J({ ok: true, cuenta: false });
+      const { error } = await adm.from("miembros").delete().eq("user_id", acc.user_id).eq("vet_id", vet);
+      if (error) throw error;
+      let cuenta = false;
+      if (!(await otrasVetes(acc.user_id))) { await adm.auth.admin.deleteUser(acc.user_id); cuenta = true; }
+      if (sop) await adm.from("soporte_log").insert({ user_id: caller.id, vet_id: vet, accion: `Borró el usuario ${login}` });
+      return J({ ok: true, cuenta });
     }
     return J({ error: "Acción desconocida" }, 400);
   } catch (e) {
