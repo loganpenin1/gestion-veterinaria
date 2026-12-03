@@ -1,0 +1,27 @@
+VetHub · logos y variantes
+==========================
+
+Carpeta principal (SVG): vectores con el texto convertido a curvas. Se ven nítidos en cualquier
+tamaño y no dependen de tener la tipografía instalada. Usalos para imprenta, web y diseño.
+
+  vethub-horizontal.svg            Ícono + nombre, para fondos claros (el principal)
+  vethub-horizontal-oscuro.svg     Para fondos oscuros
+  vethub-horizontal-blanco.svg     Todo blanco, para fondos de color o fotos
+  vethub-horizontal-negro.svg      Un solo color (sellos, fotocopias, bordados)
+  vethub-vertical*.svg             Ícono arriba, nombre y «Gestión veterinaria» abajo
+  vethub-icono*.svg                Solo el ícono (avatar de redes, app, favicon)
+  vethub-pata-*.svg                La pata sola, sin el cuadrado, en un color
+
+png/   Las mismas variantes en PNG con fondo transparente (para Word, presentaciones, WhatsApp).
+web/   Íconos para la pestaña del navegador y el celular (favicon.ico, 16, 32, 48, 180, 192, 512).
+
+Paleta
+  Violeta oscuro     #25203B   textos, fondos oscuros
+  Violeta principal  #6B2FA3   color de la marca y del sistema
+  Violeta suave      #7954C5   ícono sobre fondos oscuros
+  Lavanda            #B5A0EC   «Hub» sobre fondo oscuro, detalles (no para texto sobre blanco)
+  Violeta claro      #EDE7F8   fondos suaves
+  Blanco frío        #F8F7FC   fondos
+
+Tipografía: Inter Display Bold (nombre) · Inter SemiBold espaciada (bajada). Inter es libre (SIL OFL).
+Dentro del sistema, el ícono toma el color de acento que elige cada usuario.
