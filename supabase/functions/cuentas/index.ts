@@ -13,7 +13,7 @@ const cors = {
 };
 const J = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-const ROLES = new Set(["admin", "vet", "rec", "pelu"]);
+const ROL_OK = /^[a-z0-9_-]{1,30}$/; // roles por defecto o creados por cada veterinaria
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
     }
 
     const login = String(b.login || "").trim().toLowerCase();
-    const rol = ROLES.has(String(b.rol)) ? String(b.rol) : "vet";
+    const rol = ROL_OK.test(String(b.rol || "")) ? String(b.rol) : "vet";
     const pw = String(b.password || "");
     const findAcc = async () => (await adm.from("cuentas").select("user_id,login").eq("login", login).maybeSingle()).data;
 
