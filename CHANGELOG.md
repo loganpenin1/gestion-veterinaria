@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.10.0 — 3 de diciembre de 2026
+- **Gestionar agendas** (botón chico en la Agenda y en Datos de la veterinaria): crear agendas de personas, servicios o lugares (Nutrición, Consultorio 2, Quirófano), renombrarlas, asignarles una persona a cargo, ocultarlas o borrarlas si nunca tuvieron turnos.
+- Al agregar un usuario de cualquier rol (veterinario, peluquero, nutricionista…) se elige con un tilde si tiene agenda de turnos; viene tildado salvo para Administración.
+
 ## 0.9.2 — 3 de diciembre de 2026
 - Panel de veterinarias (soporte y quien trabaja en varias): botón para pasar de modo claro a oscuro.
 
