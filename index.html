@@ -708,7 +708,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on});
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
-const APP_VER='3/12 14:10 · cuentas reales';
+const APP_VER='3/12 14:30 · cuentas reales';
 const brand=()=>Object.assign({logo:'',logoUrl:'',sub:'',email:'',web:''},(S&&S.settings&&S.settings.brand)||{});
 function brandMark(cls){const b=brand();return b.logo?`<img class="${cls} blogo" src="${esc(b.logo)}" alt="">`:`<span class="${cls} bini" aria-hidden="true">${esc(initials(P.clinic))}</span>`}
 const brandContact=br=>{const b=brand();br=br||brOf(BR());return[br.addr,br.tel?'Tel. '+br.tel:'',b.email||mailCfg().replyTo||'',b.web].filter(Boolean)};
@@ -811,8 +811,8 @@ function seed(){
   appts.forEach(a=>a.br='b1');
   appts.push(...[a2('n1',TODAY,'09:30','ben','p13','Vacunación',30,'sala'),a2('n2',TODAY,'11:00','ben','p14','Control cardiológico',30,'pedido'),a2('n3',TODAY,'15:00','pelu2','p13','Baño y corte',60,'confirmado'),a2('n4',D(1),'10:00','ben','p14','Videoconsulta',30,'confirmado')].map(a=>Object.assign(a,{br:'b2'})));
   appts.find(a=>a.id==='a7').online=true;appts.find(a=>a.id==='n2').online=true;
-  const queue=[[21,'p1','Control anual y vacunas','rios',26,'llamado','a1'],[22,'p7','Resultados de análisis','sosa',17,'espera','a6'],[23,'p10','Dolor en la rodilla','rios',14,'espera',''],[24,'p4','Corte de uñas','sosa',10,'espera',''],[25,'p8','Baño y corte','pelu',8,'espera','a5'],[26,'p2','Vacunación','rios',5,'espera','a2'],[27,'p9','Consulta','sosa',2,'espera','']].map(([n,petId,reason,col,m,status,apptId])=>({id:uid(),n,petId,reason,col,arrived:minsAgo(m),status,apptId,br:'b1'}));
-  queue.push({id:uid(),n:5,petId:'p13',reason:'Vacunación',col:'ben',arrived:minsAgo(6),status:'espera',apptId:'n1',br:'b2'});
+  const queue=[[21,'p1','Control anual y vacunas','rios',26,'llamado','a1'],[22,'p7','Resultados de análisis','sosa',17,'espera','a6'],[23,'p10','Dolor en la rodilla','rios',14,'espera',''],[24,'p4','Corte de uñas','sosa',10,'espera',''],[25,'p8','Baño y corte','pelu',8,'espera','a5'],[26,'p2','Vacunación','rios',5,'espera','a2'],[27,'p9','Consulta','sosa',2,'espera','']].map(([n,petId,reason,col,m,status,apptId])=>({id:uid(),n,date:TODAY,petId,reason,col,arrived:minsAgo(m),status,apptId,br:'b1'}));
+  queue.push({id:uid(),n:5,date:TODAY,petId:'p13',reason:'Vacunación',col:'ben',arrived:minsAgo(6),status:'espera',apptId:'n1',br:'b2'});
   const hosp=[{id:'h1',br:'b1',petId:'p3',cage:2,since:D(-1),reason:'Gastroenteritis aguda, deshidratación 7%',vet:'Dra. Paula Ríos',active:true,
     plan:[{id:'l1',drug:'Ringer lactato',dose:'60 ml/h IV continuo, control de bolsa',times:['08:00','14:00','20:00']},
           {id:'l2',drug:'Metoclopramida',dose:'0,5 mg/kg SC cada 8 h',times:['06:00','14:00','22:00']},
@@ -937,7 +937,10 @@ function petStatus(petId){const l=libreta(petId);if(!l.length)return['Sin vacuna
 function reminders(){const out=[];for(const p of S.pets.filter(x=>!x.dead))for(const a of libreta(p.id))if(a.days<=15&&a.days>=-180)out.push(a);return out.sort((x,y)=>x.days-y.days)}
 const pendRem=()=>reminders().filter(r=>!S.notified[r.id]);
 const vencidos=()=>B(S.appts).filter(a=>a.date<TODAY&&(a.status==='pedido'||a.status==='confirmado')).sort((a,b)=>b.date.localeCompare(a.date));
-const inQueue=()=>B(S.queue).filter(q=>q.status!=='atendido');
+const inQueue=()=>B(S.queue).filter(q=>q.date===TODAY&&q.status!=='atendido');
+/* la sala de espera es del día: los números arrancan de nuevo cada día y lo de días anteriores se descarta */
+function nextTicket(peek){const br=BR();S.ticketDay=S.ticketDay||{};const t=S.ticketDay[br]===TODAY?(S.ticket[br]||0):0;if(peek)return t+1;S.ticketDay[br]=TODAY;S.ticket[br]=t+1;return t+1}
+function dayClean(st){if(Array.isArray(st.queue)){const n=st.queue.length;st.queue=st.queue.filter(q=>q.date===TODAY);return n!==st.queue.length}return false}
 const pending=cid=>S.charges.filter(c=>c.clientId===cid&&!c.paid);
 const saldo=cid=>sum(pending(cid).map(c=>c.amount));
 const cajaHoy=()=>{const ms=B(S.cash).filter(m=>m.date===TODAY);const tin=sum(ms.filter(m=>m.type==='in').map(m=>m.amount)),tout=sum(ms.filter(m=>m.type==='out').map(m=>m.amount));const co=S.cajaOpen[BR()],open=co&&co.date===TODAY?co:null;return{ms,tin,tout,open,saldo:(open?open.amount:0)+tin-tout}};
@@ -2274,14 +2277,14 @@ async function cloudBoot(){
     if(!sd||!sd.session){let m='';try{m=sessionStorage.getItem('vete-msg')||'';sessionStorage.removeItem('vete-msg')}catch(e){}showLogin(m);return}
     await authAfterLogin(sd.session.user)}
   catch(e){cloudOffline(e)}}
-function cloudOffline(e){CL.on=false;CL.ready=false;A.user=null;cloudSetStatus('local');ensureLogins(S);save();startApp();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}
+function cloudOffline(e){CL.on=false;CL.ready=false;A.user=null;cloudSetStatus('local');ensureLogins(S);dayClean(S);save();startApp();toast('No se pudo conectar con la nube: se trabaja con los datos de este navegador');console.warn(e)}
 async function cloudOpen(){
   try{cloudSetStatus('saving');
     let st=await cloudLoadAll(),fresh=false;
     if(!st){const loc=!AUTH()&&S&&S.pets?S:null;const ch=await new Promise(res=>{$('#main').innerHTML=`<section class="panel firstc"><h1>${AUTH()?esc(vetName(A.vet))+': veterinaria nueva':'Primera conexión a la nube'}</h1><p>${AUTH()?'Todavía no tiene datos. ¿Cómo arrancamos?':'La base de datos de la veterinaria está vacía: sos la primera persona que se conecta. ¿Con qué datos arrancamos?'}</p><div class="fcopts">${AUTH()?`<button class="btn pri" id="fcEmpty">Vacía, para cargar sus datos<br><small>Sin clientes ni usuarios: después creás su administrador en Usuarios y permisos</small></button>`:''}${loc?`<button class="btn pri" id="fcLocal">Subir lo que tengo en este navegador<br><small>${loc.clients.length} clientes · ${loc.pets.length} mascotas · ${(loc.visits||[]).length} evoluciones</small></button>`:''}<button class="btn" id="fcSeed">Empezar con los datos de ejemplo</button></div><p class="small">Después, todos los que entren van a ver estos mismos datos.</p></section>`;const a=$('#fcLocal'),b2=$('#fcSeed'),c2=$('#fcEmpty');if(a)a.onclick=()=>res('local');if(c2)c2.onclick=()=>res('empty');b2.onclick=()=>res('seed')});
       if(ch==='local')st=loc;else if(ch==='empty')st=newVetState(vetName(A.vet));else{st=seed();migrate7(st);if(AUTH())st.settings.clinic=vetName(A.vet)}if(st.v===6)migrate7(st);fresh=true;$('#main').innerHTML=`<div class="cloudload"><div class="spin" aria-hidden="true"></div><p>Subiendo los datos…</p></div>`}
     else{if(st.v===5)up6(st);if(st.v===6)migrate7(st)}
-    if(!st.fx1)fixStudies(st);ensureLogins(st);
+    if(!st.fx1)fixStudies(st);ensureLogins(st);dayClean(st);
     S=st;if(AUTH()&&!linkMe()){CL.ready=false;return}
     if(!fresh){for(const[k,r]of cloudRows(S))if(CL.pos.has(k))CL.last.set(k,JSON.stringify(r.data))}
     CL.ready=true;
@@ -2422,7 +2425,7 @@ function addToCart(k){
   else if(t==='s'){const s=S.services.find(x=>x.id===id);U.cart.push({k,name:s.name,price:s.price,qty:1})}
   else{const ch=S.charges.find(x=>x.id===id);U.cart.push({k,name:ch.concept,price:ch.amount,qty:1})}
 }
-function toQueue(ap,reason){if(S.queue.some(q=>q.apptId===ap.id&&q.status!=='atendido'))return;S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:ap.petId,reason:reason||ap.type,col:ap.col,arrived:nowT(),status:'espera',apptId:ap.id})}
+function toQueue(ap,reason){if(S.queue.some(q=>q.apptId===ap.id&&q.date===TODAY&&q.status!=='atendido'))return;const n=nextTicket();S.queue.push({br:BR(),id:uid(),n,date:TODAY,petId:ap.petId,reason:reason||ap.type,col:ap.col,arrived:nowT(),status:'espera',apptId:ap.id})}
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',async e=>{
@@ -2458,7 +2461,7 @@ document.addEventListener('click',async e=>{
   case 'vencidos':vencModal();break;
   case 'reprog':{const ap=S.appts.find(x=>x.id===id);U.reprog=id;U.reprogType=ap.type;turnoModal(ap.col,ap.start,ap.petId,D(1),ap.dur);break}
   case 'abrircaja':abrirCaja();break;
-  case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick()}</label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${(S.ticket[BR()]||0)+1}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick()}</label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${nextTicket(true)}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'llamar':{const q=S.queue.find(x=>x.id===id);q.status='llamado';log(`Llamó a ${pet(q.petId).name} (Nº ${q.n})`);save();render();toast(`Número ${q.n}: ${pet(q.petId).name} al consultorio`);break}
   case 'qatender':{const q=S.queue.find(x=>x.id===id);U.fromQueue=id;U.fromAppt=q.apptId||null;const pid=q.petId;U.attend={petId:pid,reason:q.reason,label:`Nº ${q.n}`};openFicha(pid);startAttend((S.cols.find(c=>c.id===q.col)||{}).kind==='est'?'est':'evo');break}
   case 'qquitar':{const q=S.queue.find(x=>x.id===id);S.queue=S.queue.filter(x=>x.id!==id);if(q.apptId){const ap=S.appts.find(x=>x.id===q.apptId);if(ap&&ap.status==='sala')ap.status='confirmado'}save();render();toast('Quitado de la sala de espera');break}
@@ -2956,7 +2959,7 @@ document.addEventListener('submit',async e=>{
       if(r.ok||r.sim){S.messages.push({date:TODAY,time:t,clientId:nc.id,ch:'Email',text:tr.body,who});na.conf={date:TODAY,time:t,ch:['Email'],sim:!!r.sim};save()}
       toast(base+(r.ok?' · confirmación enviada por email':r.sim?' · confirmación registrada (simulada)':` · no salió el email: ${r.err}`))}
     else toast(base+(fd.avisar&&nc?' · el dueño no tiene email cargado':''));break}
-  case 'sala':{log(`Agregó a ${pet(fd.pet).name} a la sala de espera`);S.ticket[BR()]=(S.ticket[BR()]||0)+1;S.queue.push({br:BR(),id:uid(),n:S.ticket[BR()],petId:fd.pet,reason:fd.reason,col:fd.col,arrived:nowT(),status:'espera',apptId:''});save();closeModal();render();toast(`Número ${S.ticket[BR()]}: ${pet(fd.pet).name} en sala`);break}
+  case 'sala':{log(`Agregó a ${pet(fd.pet).name} a la sala de espera`);const n=nextTicket();S.queue.push({br:BR(),id:uid(),n,date:TODAY,petId:fd.pet,reason:fd.reason,col:fd.col,arrived:nowT(),status:'espera',apptId:''});save();closeModal();render();toast(`Número ${n}: ${pet(fd.pet).name} en sala`);break}
   case 'abrircaja':S.cajaOpen[BR()]={date:TODAY,amount:+fd.amount||0,time:nowT(),who};log(`Abrió la caja con ${money(+fd.amount||0)}`);save();closeModal();render();toast('Caja abierta');break;
   case 'nuevo':{const cid=uid(),pid=uid();let w=num(fd.weight);if(fd.sp==='Ave'&&!isNaN(w))w=w/1000;
     S.clients.push({id:cid,name:fd.name.trim(),tel:fd.tel.trim(),dni:fd.dni,email:fd.email,zona:''});
@@ -3085,7 +3088,7 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('hashchange',route);
 setInterval(()=>{if(U.view==='inicio'&&!$('#ov').classList.contains('open')&&!(document.activeElement&&document.activeElement.closest('main')))render()},60000);
-if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);save();startApp()}
+if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);dayClean(S);save();startApp()}
 }
 </script>
 </body>
