@@ -2,6 +2,12 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.11.0 — 3 de diciembre de 2026
+- Pantalla de veterinarias: íconos arriba a la derecha (claro/oscuro, panel y salir) en vez de botones con texto.
+- **Panel de soporte** (tuerca): emails del mes, espacio de la base y de los archivos contra el plan gratis, torta de quién usa más, veterinarias dormidas, datos y contacto de cada administrador, aviso para todas y copias de seguridad por veterinaria o de todas.
+- Las veterinarias sin uso hace más de 7 días se marcan en la pantalla de veterinarias.
+- Aviso de soporte: les aparece arriba a todos los usuarios al entrar, hasta que lo cierran.
+
 ## 0.10.0 — 3 de diciembre de 2026
 - **Gestionar agendas** (botón chico en la Agenda y en Datos de la veterinaria): crear agendas de personas, servicios o lugares (Nutrición, Consultorio 2, Quirófano), renombrarlas, asignarles una persona a cargo, ocultarlas o borrarlas si nunca tuvieron turnos.
 - Al agregar un usuario de cualquier rol (veterinario, peluquero, nutricionista…) se elige con un tilde si tiene agenda de turnos; viene tildado salvo para Administración.
