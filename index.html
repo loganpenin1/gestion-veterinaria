@@ -13,7 +13,7 @@
    COLOUR stone ground, one product accent (user-chosen), a set of tile colours; green/orange/red only for status
    TYPE Space Grotesk for titles and figures + Inter for everything else
    LAYOUT drawer menu (or fixed side bar) + work area in two columns; phone: one column, drawer menu */
-:root{color-scheme:light dark;--bg:light-dark(#ECEAE6,#141019);--panel:light-dark(#fff,#1E1828);--soft:light-dark(#F3F0EB,#2A2235);--ink:light-dark(#1E1530,#EEE9F5);--muted:light-dark(#5E5470,#B3A9C2);--line:light-dark(#DDD8D0,#382D46);--accent:#6B2FA3;--accent-ink:#fff;--ok:light-dark(#2B7A3E,#69DB7C);--warn:light-dark(#C2410C,#FF922B);--bad:light-dark(#C92A2A,#FF8787);--info:light-dark(#1864AB,#74C0FC);--pad:16px;--tileh:132px;--sidebg:var(--accent);--sidefg:var(--accent-ink)}
+:root{color-scheme:light dark;--bg:light-dark(#ECEAE6,#141019);--panel:light-dark(#fff,#1E1828);--soft:light-dark(#F3F0EB,#2A2235);--ink:light-dark(#1E1530,#EEE9F5);--muted:light-dark(#5E5470,#B3A9C2);--line:light-dark(#DDD8D0,#382D46);--accent:#6B2FA3;--accent-fg:light-dark(var(--accent),color-mix(in srgb,var(--accent) 50%,#fff));--accent-ink:#fff;--ok:light-dark(#2B7A3E,#69DB7C);--warn:light-dark(#C2410C,#FF922B);--bad:light-dark(#C92A2A,#FF8787);--info:light-dark(#1864AB,#74C0FC);--pad:16px;--tileh:132px;--sidebg:var(--accent);--sidefg:var(--accent-ink)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 :root[data-ap-theme=light]{color-scheme:light}
@@ -278,7 +278,7 @@ fieldset.chs .check .small{font-weight:400}
 .pcard label{font-size:13px}
 .ptabs{display:flex;border-top:1px solid var(--line);background:var(--panel)}
 .ptabs button{flex:1;min-height:60px;border:0;background:none;color:var(--muted);font:600 12px Inter,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.ptabs button.on{color:var(--accent)}
+.ptabs button.on{color:var(--accent-fg)}
 @media(max-width:600px){.phone{border-width:6px;border-radius:30px}.pscreen{height:700px;border-radius:24px}}
 .repgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
 .repcard{display:flex;flex-direction:column}
@@ -288,7 +288,7 @@ fieldset.chs .check .small{font-weight:400}
 .pav img{width:100%;height:100%;object-fit:cover;display:block}
 .photo{position:relative;display:grid;justify-items:center;gap:6px;cursor:pointer;font-weight:500}
 .photo .pav{box-shadow:0 0 0 4px var(--panel),0 0 0 5px var(--line)}
-.photobtn{font-size:13px;color:var(--accent);font-weight:600}
+.photobtn{font-size:13px;color:var(--accent-fg);font-weight:600}
 .photo:hover .pav{filter:brightness(.92)}
 .epwrap{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:16px;align-items:start}
 .eplist{display:flex;flex-direction:column;gap:6px;max-height:640px;overflow-y:auto;padding:2px}
@@ -350,7 +350,7 @@ fieldset.chs .check .small{font-weight:400}
 .palerts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.palerts .alert{margin:0;display:inline-flex;gap:4px;align-items:center}
 .ibs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .ib{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:600 12px/1.15 Inter,sans-serif;cursor:pointer;text-align:center}
-.ib:hover{border-color:var(--accent);color:var(--accent)}
+.ib:hover{border-color:var(--accent);color:var(--accent-fg)}
 .ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
 .btn .ic{margin-right:2px}
 .lnk{background:none;border:0;padding:0;font:600 16px Inter,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer;text-align:left}
@@ -361,7 +361,8 @@ fieldset.chs .check .small{font-weight:400}
 .tag.chron{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);margin:0 0 0 4px;font-size:11px}
 .tag.sm{font-size:11px;padding:1px 7px;margin:0}
 .resd summary{cursor:pointer;color:var(--muted);font-size:14px;padding:8px 0 2px;font-weight:600}
-.padd{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.padd input[name=name]{flex:1;min-width:140px}
+.padd{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}.padd .combo{flex:1;min-width:160px}
+.ppres{display:block;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}.ppres:hover,.ppres.on{background:var(--soft)}.padd input[name=name]{flex:1;min-width:140px}
 .hchead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.hchead h2{margin:0}
 .hcbtns{display:flex;gap:8px;flex-wrap:wrap}
 .hcbar{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
@@ -374,9 +375,29 @@ fieldset.chs .check .small{font-weight:400}
 .cmpmot{margin-bottom:8px}
 .composer textarea{min-height:140px;width:100%}
 .cmptpl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.cmptpl .lnkb{margin-left:auto;font-size:13.5px}
+.ctfilters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.ctfilters input{max-width:280px}.ctfilters .chips{margin:0}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctrow{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.ctrow:first-of-type{border-top:0}
+.ctrow .ctprev{margin:4px 0 0;color:var(--muted);font-size:14px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ctacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none}
+.tag.ct-control{background:color-mix(in srgb,#2B8A3E 16%,transparent);color:light-dark(#2B8A3E,#8CE99A)}.tag.ct-informe{background:color-mix(in srgb,#0B7285 18%,transparent);color:light-dark(#0B7285,#66D9E8)}.tag.ct-procedimiento{background:color-mix(in srgb,#C2255C 16%,transparent);color:light-dark(#C2255C,#FAA2C1)}
+.btn.dangero{color:var(--bad,#C92A2A)}
+.ctpk{max-height:min(60vh,520px);overflow:auto;margin:10px -4px 0;padding:0 4px}
+.ctpk .cgh{position:sticky;top:0;background:var(--panel)}
+.ctopt{display:block;width:100%;text-align:left;border:0;background:transparent;color:inherit;font:inherit;padding:10px;border-radius:10px;cursor:pointer}
+.ctopt:hover,.ctopt:focus-visible{background:var(--soft);outline:none}.ctopt .small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.probsug{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0;padding:7px 8px 7px 12px;border-radius:10px;font-size:14px;background:color-mix(in srgb,#C2255C 9%,transparent)}
+.probsug>svg{flex:none}.probsug>span{flex:1 1 200px;min-width:0}.probsug[hidden]{display:none}.probsug .btn{min-height:30px;padding:2px 10px;font-size:13.5px}.probsug .x{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer;line-height:1;padding:2px 6px}
+.prsel{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.prchip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:14px;font-weight:500}
+.prchip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px;line-height:1;padding:0 6px}
+.prchip.new{background:color-mix(in srgb,#C2255C 12%,transparent)}
+.ppick .ppres{display:flex;justify-content:space-between;gap:8px}.ppick .ppres .small{white-space:nowrap}
+.ppick input.okp{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
 .cmpopt{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 4px}
 .cmpopt details{min-width:0}.cmpopt details[open]{flex-basis:100%;padding:4px 0 6px}
-.cmpopt summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent);list-style:none;padding:4px 0}
+.cmpopt summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--accent-fg);list-style:none;padding:4px 0}
 .cmpopt summary::-webkit-details-marker{display:none}
 .cmpopt summary::before{content:'+ '}.cmpopt details[open] summary::before{content:'− '}
 .fdrop{display:flex;gap:12px;align-items:center;border:2px dashed var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;cursor:pointer;position:relative;text-align:left}
@@ -432,18 +453,18 @@ fieldset.chs .check .small{font-weight:400}
 .cgh{display:block;font:700 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 10px 4px}
 .copt{display:block;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--ink)}
 .copt:hover,.copt.on{background:var(--soft)}
-.copt.sel{font-weight:700;color:var(--accent)}
+.copt.sel{font-weight:700;color:var(--accent-fg)}
 .cnone{display:block;padding:10px;color:var(--muted);font-size:14px}
 .combolist.empty{pointer-events:none}
 .bellw{position:relative;display:flex;align-items:center}
 .bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-.bell:hover{border-color:var(--accent);color:var(--accent)}
+.bell:hover{border-color:var(--accent);color:var(--accent-fg)}
 .bdg{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#E03131;color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--panel)}
 .npanel{position:absolute;top:calc(100% + 8px);right:0;width:min(400px,calc(100vw - 24px));max-height:min(520px,calc(100vh - 90px));overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 48px rgba(0,0,0,.28);z-index:40;padding:6px}
 .npanel[hidden]{display:none}
 .nph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 8px;position:sticky;top:-6px;background:var(--panel)}
 .nph b{font:700 17px 'Space Grotesk',sans-serif}
-.lnkb{background:none;border:0;color:var(--accent);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px}
+.lnkb{background:none;border:0;color:var(--accent-fg);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px}
 .nit{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;background:none;border:0;border-radius:12px;padding:10px;cursor:pointer;color:var(--ink);font:14px Inter,sans-serif}
 .nit:hover{background:var(--soft)}
 .nit.un{background:color-mix(in srgb,var(--accent) 7%,transparent)}
@@ -455,8 +476,8 @@ fieldset.chs .check .small{font-weight:400}
 @media (max-width:640px){.npanel{position:fixed;top:64px;right:12px;left:12px;width:auto}}
 
 button.turn{width:100%;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px;padding:10px 6px}
-button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}button.turn:hover b{color:var(--accent)}
-.lnk.pn{font:700 16px Inter,sans-serif;text-decoration:none}.lnk.pn:hover{text-decoration:underline;color:var(--accent)}
+button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}button.turn:hover b{color:var(--accent-fg)}
+.lnk.pn{font:700 16px Inter,sans-serif;text-decoration:none}.lnk.pn:hover{text-decoration:underline;color:var(--accent-fg)}
 .datos .xrow{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .datos .xrow:first-of-type{border-top:0}.datos .xrow>div{flex:1 1 260px;min-width:0}.datos .xrow b{font-size:16px}.datos .xrow .small{margin-top:2px}
 .filebtn{position:relative;overflow:hidden;cursor:pointer}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
@@ -483,6 +504,8 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .evo.void{opacity:.62}.evo.void .evoh>b{text-decoration:line-through}
 .evvoid{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad,#C92A2A) 9%,transparent);color:var(--bad,#C92A2A);font-size:14px}
 .evmeta{margin:8px 0 0}
+.ibg{width:36px;height:36px;display:inline-grid;place-items:center;border:0;border-radius:9px;background:transparent;color:var(--muted);cursor:pointer;padding:0;flex:none}
+.ibg:hover{background:var(--soft);color:var(--ink)}.ibg:focus-visible{outline:2px solid var(--accent-fg);outline-offset:1px}
 .mailst{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--soft);margin:0 0 14px;font-weight:500}
 .mailst.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
 .steps{padding-left:20px;line-height:1.6;margin:8px 0}.steps li{margin-bottom:6px}.steps code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13.5px;white-space:nowrap}
@@ -518,7 +541,7 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 @media print{body.printing{background:#fff!important}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important;color:#000;font:13px/1.55 Arial,sans-serif}#printArea h1{font-size:20px;margin:0 0 4px}#printArea .pm{color:#444;margin:0 0 14px}#printArea .pb{white-space:pre-line;margin:12px 0}}
 
 .homeb{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;flex:none}
-.homeb:hover{border-color:var(--accent);color:var(--accent)}
+.homeb:hover{border-color:var(--accent);color:var(--accent-fg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .top .who{gap:6px}.top .who .uic{color:var(--muted)}.top .who select{border:0;background-color:transparent;font-weight:600;color:var(--ink);padding-left:4px;min-height:40px}
 .top .who select:hover{background-color:var(--soft)}
@@ -655,11 +678,26 @@ const TILES=[
   ['clientes','Clientes activos','#364152',true],['internados','Internados','#1F7A5C',false],['stock','Stock bajo','#A61E4D',false]
 ];
 const ACCENTS=[['Violeta','#6B2FA3'],['Azul','#1F5FBF'],['Verde azulado','#0F766E'],['Verde','#2B7A3E'],['Naranja','#C2410C'],['Frambuesa','#B5285A'],['Índigo','#4338CA'],['Grafito','#33363D']];
-const DEFAULT_P=()=>({theme:'auto',accent:'#6B2FA3',side:'color',menu:'desplegable',tileStyle:'colores',density:'comoda',font:'normal',tiles:TILES.map(([id,,color,on])=>({id,color,on})),product:'Nombre del sistema',clinic:'Veterinaria Ejemplo',branchId:''});
+const DEFAULT_P=()=>({theme:'light',accent:'#6B2FA3',side:'color',menu:'desplegable',tileStyle:'colores',density:'comoda',font:'normal',tiles:TILES.map(([id,,color,on])=>({id,color,on})),product:'Nombre del sistema',clinic:'Veterinaria Ejemplo',branchId:''});
 const PKEY='vete-apariencia-v1';
 let P=DEFAULT_P();
 try{const s=JSON.parse(localStorage.getItem(PKEY));if(s&&s.tiles){P=Object.assign(DEFAULT_P(),s);for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on})}}catch(e){}
-const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}};
+const USER_PK=['theme','accent','side','menu','tileStyle','density','font','tiles'];
+const pickP=()=>{const o={};for(const k of USER_PK)o[k]=JSON.parse(JSON.stringify(P[k]));return o};
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}
+  if(typeof ME==='function'&&S&&S.users&&U.uid){const u=ME();if(u){u.prefs=pickP();U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs);save()}}};
+/* preferencias de apariencia: cada usuario tiene las suyas (se guardan en su usuario, en la nube) */
+function prefsFromUser(u){if(!u)return;let src=u.prefs;
+  if(!src){const sess=typeof sessUser==='function'?sessUser():null;
+    if(sess&&sess.id===u.id){src=pickP();if(src.theme==='auto')src.theme='light';u.prefs=src;save()}else src=DEFAULT_P()}
+  const d=DEFAULT_P();for(const k of USER_PK)P[k]=src[k]!=null?JSON.parse(JSON.stringify(src[k])):d[k];
+  for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on});
+  U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
+/* nombre de la veterinaria y del sistema: iguales para todos */
+function syncNames(){if(!S||!S.settings)return;const st=S.settings;let ch=false;
+  if((!st.clinic||st.clinic==='Veterinaria Ejemplo')&&P.clinic&&P.clinic!=='Veterinaria Ejemplo'&&st.clinic!==P.clinic){st.clinic=P.clinic;ch=true}
+  if((!st.product||st.product==='Nombre del sistema')&&P.product&&P.product!=='Nombre del sistema'&&st.product!==P.product){st.product=P.product;ch=true}
+  if(st.clinic)P.clinic=st.clinic;if(st.product)P.product=st.product;if(ch)save()}
 function inkFor(hex){const h=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!h)return'#fff';const n=parseInt(h[1],16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});const L=.2126*c[0]+.7152*c[1]+.0722*c[2];return L>.36?'#1E1530':'#fff'}
 function applyP(){
   const r=document.documentElement;
@@ -938,6 +976,29 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clea
 function modal(html){$('#modal').innerHTML=html;$('#ov').classList.add('open');const f=$('#modal input:not([type=hidden]):not([type=checkbox]):not([type=radio]),#modal select,#modal textarea');if(f&&!$('#modal [data-nofocus]'))f.focus()}
 function closeModal(){$('#ov').classList.remove('open');$('#modal').innerHTML=''}
 const mh=t=>`<div class="mh"><h2 style="margin:0">${esc(t)}</h2><button class="x" type="button" data-act="close" aria-label="Cerrar">×</button></div>`;
+function petPick(sel){const p=sel?S.pets.find(x=>x.id===sel):null;
+  return `<span class="combo ppick"><input type="search" data-ppq value="${p?esc(p.name+' · '+client(p.clientId).name):''}" class="${p?'okp':''}" placeholder="Buscá por mascota, dueño, DNI o teléfono" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paciente"><input type="hidden" name="pet" value="${p?p.id:''}"><span class="combolist" hidden role="listbox"></span></span>`}
+function petSearch(q){const ws=norm(q).split(/\s+/).filter(Boolean);if(!ws.length)return[];const out=[];
+  for(const p of S.pets){if(p.dead)continue;const c=client(p.clientId),hay=norm(`${p.name} ${c.name} ${p.sp} ${p.breed||''}`),dg=String(c.dni||'').replace(/\D/g,'')+' '+String(c.tel||'').replace(/\D/g,'');
+    if(ws.every(w=>hay.includes(w)||(/^\d{3,}$/.test(w)&&dg.includes(w))))out.push(p)}
+  const w0=ws[0];return out.sort((a,b)=>(norm(b.name).startsWith(w0)-norm(a.name).startsWith(w0))||a.name.localeCompare(b.name))}
+function petRecent(){const seen=new Set(),out=[];const ev=[...S.appts.map(a=>[a.date+(a.start||''),a.petId]),...S.visits.map(v=>[v.date+(v.time||''),v.petId])].sort((a,b)=>b[0].localeCompare(a[0]));
+  for(const[,id]of ev){if(seen.has(id))continue;seen.add(id);const p=S.pets.find(x=>x.id===id&&!x.dead);if(p)out.push(p);if(out.length>=6)break}return out}
+function ppOpen(inp){const box=inp.parentNode.querySelector('.combolist'),q=inp.value.trim(),sel=inp.parentNode.querySelector('[name=pet]').value;
+  const res=q&&!sel?petSearch(q):[],list=q&&!sel?res.slice(0,8):petRecent();
+  const row=p=>{const c=client(p.clientId);return `<span class="ppres" role="option" data-pid="${p.id}"><span class="ppr1"><b>${esc(p.name)}</b> <span class="small">${esc(p.sp)}${p.breed?' · '+esc(p.breed):''}</span></span><span class="small" style="display:block">${esc(c.name)}${c.tel?' · '+esc(c.tel):''}${c.dni?' · DNI '+esc(c.dni):''}</span></span>`};
+  box.innerHTML=list.length?`<span class="cgh">${q&&!sel?(res.length>8?`${res.length} resultados: seguí escribiendo para achicar`:res.length===1?'1 resultado':`${res.length} resultados`):'Recientes · escribí para buscar'}</span>${list.map(row).join('')}`:`<span class="cnone">${q?`No encontré pacientes con «${esc(q)}». Cargá el cliente nuevo desde Clientes y mascotas.`:'Escribí el nombre de la mascota o del dueño.'}</span>`;
+  box.classList.toggle('empty',!list.length);box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i=list.length===1&&q?'0':'-1';box.querySelectorAll('.ppres').forEach((o,j)=>o.classList.toggle('on',String(j)===box.dataset.i))}
+function ppClose(inp){const box=inp.parentNode.querySelector('.combolist');if(box)box.hidden=true;inp.setAttribute('aria-expanded','false')}
+function ppPick(inp,pid){const p=S.pets.find(x=>x.id===pid);if(!p)return;const h=inp.parentNode.querySelector('[name=pet]');h.value=p.id;inp.value=`${p.name} · ${client(p.clientId).name}`;inp.classList.add('okp');ppClose(inp);h.dispatchEvent(new Event('input',{bubbles:true}))}
+document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&'ppq' in i.dataset))return;const h=i.parentNode.querySelector('[name=pet]');if(h.value){h.value='';i.classList.remove('okp')}ppOpen(i)});
+document.addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&'ppq' in i.dataset){if(i.parentNode.querySelector('[name=pet]').value)i.select();ppOpen(i)}});
+document.addEventListener('focusout',e=>{const i=e.target;if(i.dataset&&'ppq' in i.dataset)setTimeout(()=>{if(document.activeElement!==i)ppClose(i)},150)});
+document.addEventListener('mousedown',e=>{const o=e.target.closest&&e.target.closest('.ppres');if(!o)return;e.preventDefault();ppPick(o.closest('.ppick').querySelector('[data-ppq]'),o.dataset.pid)});
+document.addEventListener('keydown',e=>{const i=e.target;if(!(i.dataset&&'ppq' in i.dataset))return;const box=i.parentNode.querySelector('.combolist'),os=[...box.querySelectorAll('.ppres')];let k=+box.dataset.i;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden){ppOpen(i);return}k=e.key==='ArrowDown'?Math.min(os.length-1,k+1):Math.max(0,k-1);box.dataset.i=k;os.forEach((o,j)=>o.classList.toggle('on',j===k));if(os[k])os[k].scrollIntoView({block:'nearest'})}
+  else if(e.key==='Enter'){if(!box.hidden&&os[k]){e.preventDefault();ppPick(i,os[k].dataset.pid)}else if(!i.parentNode.querySelector('[name=pet]').value){e.preventDefault();if(os.length===1)ppPick(i,os[0].dataset.pid);else ppOpen(i)}}
+  else if(e.key==='Escape'&&!box.hidden){e.stopImmediatePropagation();ppClose(i)}},true);
 const petOpts=sel=>[...S.pets].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} · ${esc(client(p.clientId).name)}</option>`).join('');
 const longDate=()=>new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -1097,9 +1158,9 @@ V.ficha=()=>{
   <div class="hcol"><section class="panel hc">
     <div class="hchead"><h2>Historia clínica</h2>${canClin()?`<div class="hcbtns"><button class="btn pri" data-act="compose" data-k="evo">${ic('plus',18)} Nueva evolución</button><button class="btn estb" data-act="compose" data-k="est">${ic('flask',18)} Estudio complementario</button></div>`:''}</div>
     ${U.compose&&canClin()?composer(p,U.compose):''}
-    <div class="secbar" role="tablist" aria-label="Qué ver de la historia">${[['todo','Todo','all',all.length,'var(--ink)'],['evo','Evoluciones','pen',nE,'var(--accent)'],['est','Estudios','flask',nS,'#0B7285'],['vac','Vacunas','syringe',vacs.length,'#4C3BB0'],['des','Desparasitaciones','bug',dess.length,'#A61E4D'],['int','Internaciones','bed',hs.length,'#D9480F']].map(([k,t,i,n,col])=>`<button class="sec${hf===k?' on':''}" role="tab" aria-selected="${hf===k}" data-act="hcf" data-k="${k}" style="--c:${col}">${ic(i,18)}<span>${t}</span><b>${n}</b></button>`).join('')}</div>
-    ${['todo','evo','est'].includes(hf)?`<div class="hcbar"><span class="small">${hf==='todo'?'Evoluciones y estudios, de lo más nuevo a lo más viejo':hf==='evo'?'Solo evoluciones':'Solo estudios complementarios'}</span><button class="btn sm" data-act="evoall">${U.evoAll?'Plegar todas':'Desplegar todas'}</button></div>
-    <div class="evlist">${list.map((v,i)=>evoCard(v,p,U.evoAll||i===0||U.openEv===v.id)).join('')||`<p class="small">${all.length?'No hay registros de este tipo.':'Todavía no hay registros. Empezá con "Nueva evolución".'}</p>`}</div>`:hf==='int'?intSec(p,hs):appSec(p,hf==='vac'?vacs:dess,hf==='vac'?'vacuna':'antiparasitario')}
+    <div class="secbar" role="tablist" aria-label="Qué ver de la historia">${[['todo','Todo','all',all.length,'var(--ink)'],['evo','Evoluciones','pen',nE,'var(--accent-fg)'],['est','Estudios','flask',nS,'light-dark(#0B7285,#3BC9DB)'],['vac','Vacunas','syringe',vacs.length,'light-dark(#4C3BB0,#B197FC)'],['des','Desparasitaciones','bug',dess.length,'light-dark(#A61E4D,#F783AC)'],['int','Internaciones','bed',hs.length,'light-dark(#D9480F,#FFA94D)']].map(([k,t,i,n,col])=>`<button class="sec${hf===k?' on':''}" role="tab" aria-selected="${hf===k}" data-act="hcf" data-k="${k}" style="--c:${col}">${ic(i,18)}<span>${t}</span><b>${n}</b></button>`).join('')}</div>
+    ${['todo','evo','est'].includes(hf)?`<div class="hcbar"><span class="small">${hf==='todo'?'Evoluciones y estudios, de lo más nuevo a lo más viejo':hf==='evo'?'Solo evoluciones':'Solo estudios complementarios'}</span>${(()=>{const any=list.some((v,i)=>U.evoAll==='all'||U.openEv===v.id||(U.evoAll!=='none'&&i===0)),t=any?'Plegar todas':'Desplegar todas';return list.length>1?`<button type="button" class="ibg" id="evofold" data-act="evofold" aria-label="${t}" title="${t}">${ic(any?'fold':'unfold',20)}</button>`:''})()}</div>
+    <div class="evlist">${list.map((v,i)=>evoCard(v,p,U.evoAll==='all'||U.openEv===v.id||(U.evoAll!=='none'&&i===0))).join('')||`<p class="small">${all.length?'No hay registros de este tipo.':'Todavía no hay registros. Empezá con "Nueva evolución".'}</p>`}</div>`:hf==='int'?intSec(p,hs):appSec(p,hf==='vac'?vacs:dess,hf==='vac'?'vacuna':'antiparasitario')}
   </section></div>
   <aside class="tcol"><section class="panel tl"><h2>Línea de tiempo</h2><div class="tlw">${tlHTML(all)}</div></section></aside>
   </div></div>`;
@@ -1268,14 +1329,14 @@ V.avisos=()=>{
 };
 
 V.config=()=>{
-  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['com','Comunicaciones'],['tpl','Plantillas de mensajes'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
+  const tabs=[['ap','Apariencia'],...(canClin()?[['myct','Mis plantillas']]:[]),...(can('admin')?[['vet','Datos de la veterinaria'],['com','Comunicaciones'],['tpl','Plantillas de mensajes'],['genct','Plantillas generales'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
   if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
   const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const vis=P.tiles.filter(t=>t.on);
   const styleCard=(v,t,d)=>{const cols=P.tiles.slice(0,3);const sty=s=>v==='colores'?`background:${s.color}`:v==='acento'?'background:var(--accent)':v==='suaves'?`background:color-mix(in srgb,${s.color} 16%,var(--panel))`:'background:var(--panel);border:1px solid var(--line)';return `<button type="button" class="sc${P.tileStyle===v?' on':''}" data-act="ap" data-k="tileStyle" data-v="${v}" aria-pressed="${P.tileStyle===v}"><span class="mini">${cols.map(s=>`<span style="${sty(s)}"></span>`).join('')}</span>${t}<span class="small" style="display:block;font-weight:400">${d}</span></button>`};
-  const ap=`<section class="panel" style="margin-bottom:18px"><h2>Vista previa</h2>${tilesHTML(vis.slice(0,4),P.tileStyle)}<p class="note" style="margin-top:-8px">Los cambios se aplican al instante en todo el sistema.</p></section>
+  const ap=`<p class="note" style="margin:0 0 14px">Estas preferencias son tuyas, ${esc(ME().name)}: se guardan en tu usuario y te siguen en cualquier computadora o celular. Cada usuario tiene las suyas.</p><section class="panel" style="margin-bottom:18px"><h2>Vista previa</h2>${tilesHTML(vis.slice(0,4),P.tileStyle)}<p class="note" style="margin-top:-8px">Los cambios se aplican al instante en todo el sistema.</p></section>
   <section class="panel">
-    <div class="opt"><b>Tema</b>${seg('theme',[['auto','Automático'],['light','Claro'],['dark','Oscuro']])}</div>
+    <div class="opt"><b>Tema</b>${seg('theme',[['light','Claro'],['dark','Oscuro'],['auto','Como el dispositivo']])}</div>
     <div class="opt"><b>Color principal</b><span class="small">Botones, selección y barra del menú.</span><div class="swatches">${ACCENTS.map(([n,c])=>`<button type="button" class="sw${P.accent.toLowerCase()===c.toLowerCase()?' on':''}" style="background:${c}" data-act="ap" data-k="accent" data-v="${c}" aria-label="${n}" title="${n}"></button>`).join('')}<label style="display:flex;align-items:center;gap:8px;font-weight:500">Otro<input type="color" id="apcolor" value="${esc(P.accent)}"></label></div></div>
     <div class="opt"><b>Menú</b>${seg('menu',[['desplegable','Desplegable (☰)'],['fijo','Fijo a la izquierda']])}<span class="small">En el celular siempre es desplegable.</span></div>
     <div class="opt"><b>Color del menú</b>${seg('side',[['color','Color principal'],['oscura','Oscuro'],['clara','Claro']])}</div>
@@ -1305,9 +1366,9 @@ V.config=()=>{
   const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
   const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
     ${lg.map(l=>`<div class="row" style="align-items:flex-start"><div>${esc(l.what)}<div class="small">${esc(l.who)}</div></div><span class="small" style="white-space:nowrap">${l.date===TODAY?'Hoy':fmtS(l.date)} ${esc(l.time)}</span></div>`).join('')||'<p class="small">Sin actividad.</p>'}<p class="note">Cada acción queda registrada con quién la hizo y cuándo.</p></section>`;
-  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',com:'Cómo salen los emails y los mensajes a los dueños',tpl:'Los textos que reciben los dueños por email y WhatsApp',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
+  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',com:'Cómo salen los emails y los mensajes a los dueños',tpl:'Los textos que reciben los dueños por email y WhatsApp',myct:'Tus plantillas para evoluciones, informes y procedimientos',genct:'Plantillas para toda la veterinaria',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
   return `<div class="head"><div><h1>Configuración</h1><p class="sub">${subs[U.cfgTab]}</p></div></div>
-  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():U.cfgTab==='com'?comHTML():U.cfgTab==='tpl'?tplHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
+  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():U.cfgTab==='com'?comHTML():U.cfgTab==='tpl'?tplHTML():U.cfgTab==='myct'?ctHTML('own'):U.cfgTab==='genct'?ctHTML('gen'):{ap,vet,usr,log:logv}[U.cfgTab]}`;
 };
 
 /* ---------- App del dueño ---------- */
@@ -1410,12 +1471,52 @@ const EPCOL={Consulta:'#1864AB',Control:'#2B8A3E',Urgencia:'#C92A2A',Internació
 const epsOf=pid=>S.episodes.filter(e=>e.petId===pid).sort((a,b)=>(a.status===b.status?0:a.status==='abierto'?-1:1)||b.start.localeCompare(a.start));
 const evosOf=epId=>S.visits.filter(v=>v.episodeId===epId).sort((a,b)=>(b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
 const probsOf=p=>p.problems||(p.problems=[]);
+/* ---------- plantillas clínicas: generales (de la veterinaria) y de cada usuario ---------- */
+const CT_CATS={control:'Control',informe:'Informe',procedimiento:'Procedimiento'};
+const CT_DEFAULT=()=>[
+  {id:'ct-control',owner:'',cat:'control',name:'Control general',title:'Control',text:'Estado general bueno. Mucosas rosadas, TLLC < 2 s. Ganglios sin particularidades. Auscultación cardiopulmonar normal. Abdomen blando, no doloroso.'},
+  {id:'ct-vacuna',owner:'',cat:'control',name:'Control para vacunar',title:'Vacunación',text:'Estado general bueno. Mucosas rosadas. Auscultación normal. Temperatura normal. Apto para vacunar.'},
+  {id:'ct-urgencia',owner:'',cat:'control',name:'Urgencia: primer examen',title:'Urgencia',text:'Estado de conciencia:\nDeshidratación:\nMucosas y TLLC:\nTemperatura:\nDolor:\nConducta:'},
+  {id:'ct-postqx',owner:'',cat:'control',name:'Control post-quirúrgico',title:'Control post-quirúrgico',text:'Herida limpia, sin secreción ni inflamación. Puntos en su lugar.\nIndicaciones: mantener collar isabelino. Control en 7 días para retirar puntos.'},
+  {id:'ct-ovh',owner:'',cat:'procedimiento',name:'Castración (ovariohisterectomía)',title:'Ovariohisterectomía',text:'Premedicación:\nInducción:\nMantenimiento:\nTécnica: ovariohisterectomía por línea media. Ligadura de pedículos ováricos y cuerpo uterino. Cierre en tres planos.\nComplicaciones: sin complicaciones intraoperatorias.\nIndicaciones: analgesia, collar isabelino y reposo. Control en 7 a 10 días.'},
+  {id:'ct-dental',owner:'',cat:'procedimiento',name:'Profilaxis dental',title:'Profilaxis dental',text:'Bajo anestesia general. Destartraje ultrasónico supra y subgingival. Pulido.\nExtracciones:\nIndicaciones: dieta blanda 48 h. Control en 7 días.'},
+  {id:'ct-ecoabd',owner:'',cat:'informe',name:'Ecografía abdominal normal',title:'Ecografía abdominal',text:'Hígado de tamaño, contornos y ecogenicidad conservados. Vesícula biliar de contenido anecoico, pared fina.\nBazo de ecoestructura homogénea.\nRiñones de forma y tamaño conservados, con relación córtico-medular conservada. Sin dilatación pielocalicial.\nVejiga de contenido anecoico, pared regular.\nEstómago e intestino con estratificación parietal conservada y peristaltismo presente.\nNo se observa líquido libre.\n\nConclusión: estudio ecográfico abdominal dentro de parámetros normales.'},
+  {id:'ct-rxtorax',owner:'',cat:'informe',name:'Radiografía de tórax normal',title:'Radiografía de tórax',text:'Incidencias laterolateral y ventrodorsal.\nSilueta cardíaca de tamaño y forma conservados.\nCampos pulmonares sin infiltrados ni nódulos visibles.\nTráquea de calibre y trayecto conservados.\nEspacio pleural sin particularidades.\n\nConclusión: tórax sin hallazgos radiológicos patológicos.'}];
+function ensureCt(){if(S&&!Array.isArray(S.ctpl)){S.ctpl=CT_DEFAULT();save()}}
+const ctMine=()=>(S.ctpl||[]).filter(t=>t.owner&&t.owner===ME().id);
+const ctGen=()=>(S.ctpl||[]).filter(t=>!t.owner);
+const ctOrder=kind=>kind==='est'?['informe','procedimiento','control']:['control','procedimiento','informe'];
+const ctSort=(l,kind)=>l.slice().sort((a,b)=>ctOrder(kind).indexOf(a.cat)-ctOrder(kind).indexOf(b.cat)||a.name.localeCompare(b.name));
+function ctBar(kind){const q=[...ctSort(ctMine(),kind),...ctSort(ctGen(),kind)].slice(0,5);
+  return `<div class="cmptpl"><span class="small">Plantillas:</span>${q.map(t=>`<button type="button" class="chip sm" data-act="ctuse" data-id="${t.id}" title="${esc(CT_CATS[t.cat]+(t.owner?' · tuya':' · general'))}">${esc(t.name)}</button>`).join('')}<button type="button" class="chip sm" data-act="ctpick" data-k="${kind}">${ic('search',13)} Todas…</button><button type="button" class="lnkb" data-act="ctfromcmp" data-k="${kind}">Guardar como plantilla</button></div>`}
+function ctApply(f,t){if(!f||!t)return;const n=f.querySelector('[name=note]'),ti=f.querySelector(f.dataset.form==='estnew'?'[name=name]':'[name=motivo]');
+  n.value=n.value.trim()?n.value.replace(/\s+$/,'')+'\n\n'+t.text:t.text;if(ti&&!ti.value.trim()&&t.title)ti.value=t.title;
+  n.dispatchEvent(new Event('input',{bubbles:true}));if(ti)ti.dispatchEvent(new Event('input',{bubbles:true}));n.focus();n.setSelectionRange(n.value.length,n.value.length);n.scrollTop=n.scrollHeight}
+function ctPickModal(kind){const row=t=>`<button type="button" class="ctopt" data-act="ctpicked" data-id="${t.id}" data-s="${esc(norm(t.name+' '+(t.title||'')+' '+t.text))}"><b>${esc(t.name)}</b> <span class="tag sm ct-${t.cat}">${CT_CATS[t.cat]}</span><span class="small">${esc(t.text.replace(/\n/g,' · '))}</span></button>`;
+  const grp=(l,h)=>l.length?`<div class="ctgrp"><span class="cgh">${h}</span>${ctSort(l,kind).map(row).join('')}</div>`:'';
+  modal(`${mh('Elegir plantilla')}<input type="search" id="ctq" placeholder="Buscar: ecografía, castración, control…" aria-label="Buscar plantilla" autocomplete="off"><div class="ctpk">${grp(ctMine(),'Mis plantillas')}${grp(ctGen(),'Generales de la veterinaria')}<p class="small" id="ctnone" hidden>No hay plantillas con esa búsqueda.</p>${!ctMine().length&&!ctGen().length?'<p class="small">Todavía no hay plantillas.</p>':''}</div><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn" data-act="cfgmyct">Gestionar mis plantillas</button></div>`)}
+function ctModal(t,scope,pre){const x=t||pre||{},gen=scope==='gen';
+  modal(`${mh(t?'Editar plantilla':gen?'Nueva plantilla general':'Nueva plantilla')}<form data-form="ctsave" data-id="${t?t.id:''}" data-s="${scope}"><div class="fg">
+  <label>Nombre<input name="name" required value="${esc(x.name||'')}" placeholder="Ej.: Ecografía abdominal normal"></label>
+  <label>Tipo<select name="cat">${Object.entries(CT_CATS).map(([k,l])=>`<option value="${k}"${(x.cat||'control')===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="full">Título que completa <span class="small">(el motivo o el estudio; opcional)</span>${comboHTML('tipos',`name="title" value="${esc(x.title||'')}" placeholder="Ej.: Ecografía abdominal, Control post-quirúrgico"`)}</label>
+  <label class="full">Texto<textarea name="text" required style="min-height:240px">${esc(x.text||'')}</textarea></label></div>
+  <p class="note">${gen?'La ven todos los profesionales de la veterinaria.':'Solo la ves vos.'} Al usarla, el texto se pega en la evolución o el informe y se puede cambiar.</p>
+  <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar plantilla</button></div></form>`)}
+function ctHTML(scope){const gen=scope==='gen',list=gen?ctGen():ctMine(),cat=U.ctCat||'';
+  const row=(t,mode)=>`<div class="ctrow" data-s="${esc(norm(t.name+' '+(t.title||'')+' '+t.text))}"><div style="min-width:0"><b>${esc(t.name)}</b> <span class="tag sm ct-${t.cat}">${CT_CATS[t.cat]}</span>${t.title?` <span class="small">· ${esc(t.title)}</span>`:''}<p class="ctprev">${esc(t.text)}</p></div><div class="ctacts">${mode==='ro'?`<button class="btn sm" data-act="ctcopy" data-id="${t.id}">Copiar a mis plantillas</button>`:`<button class="btn sm" data-act="ctedit" data-id="${t.id}">Editar</button><button class="btn sm" data-act="ctcopy" data-id="${t.id}">Duplicar</button><button class="btn sm dangero" data-act="ctdel" data-id="${t.id}">Borrar</button>`}</div></div>`;
+  const rows=ctSort(list.filter(t=>!cat||t.cat===cat),'evo');
+  return `<section class="panel"><div class="ph" style="flex-wrap:wrap;gap:10px"><h2>${gen?'Plantillas generales':'Mis plantillas'}</h2><button class="btn pri" data-act="ctnew" data-s="${scope}">${ic('plus',16)} Nueva plantilla</button></div>
+   <p class="small" style="margin-top:-2px">${gen?'Textos para evoluciones, informes y procedimientos que ven todos los profesionales de la veterinaria.':'Tus textos para evoluciones, informes y procedimientos: solo los ves vos. En la evolución también te aparecen las generales de la veterinaria.'}</p>
+   <div class="ctfilters"><input type="search" placeholder="Buscar plantilla" data-ctq aria-label="Buscar plantilla"><div class="chips">${[['','Todas'],...Object.entries(CT_CATS)].map(([k,l])=>`<button type="button" class="chip sm${cat===k?' on':''}" data-act="ctcat" data-k="${k}" aria-pressed="${cat===k}">${l}</button>`).join('')}</div></div>
+   <div class="ctrows">${rows.map(t=>row(t,'own')).join('')}</div><p class="small ctnone" ${rows.length?'hidden':''}>${list.length?'No hay plantillas con ese filtro.':gen?'Todavía no hay plantillas generales.':'Todavía no tenés plantillas propias: creá una, o copiá una general para adaptarla.'}</p></section>
+  ${!gen&&ctGen().length?`<section class="panel" style="margin-top:18px"><h2>Generales de la veterinaria</h2><p class="small" style="margin-top:-2px">Las administra la veterinaria. Copiá una a tus plantillas si la querés adaptar.</p><div class="ctrows">${ctSort(ctGen().filter(t=>!cat||t.cat===cat),'evo').map(t=>row(t,'ro')).join('')}</div></section>`:''}`}
 const PSTAT={activo:['Activo','bad'],cronico:['Crónico','warn'],resuelto:['Resuelto','ok']};
 function avatar(p,size){size=size||40;const col={Perro:'#D9480F',Gato:'#6B2FA3',Conejo:'#2B8A3E',Ave:'#1864AB',Reptil:'#0B7285'}[p.sp]||'#5E5470';
   return p.photo?`<span class="pav" style="width:${size}px;height:${size}px"><img src="${esc(p.photo)}" alt=""></span>`:`<span class="pav" style="width:${size}px;height:${size}px;background:${col};font-size:${Math.round(size*.42)}px" aria-hidden="true">${esc(p.name.charAt(0).toUpperCase())}</span>`}
 const toSquare=file=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=320;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,320,320);let src='';try{src=c.toDataURL('image/jpeg',.8)}catch(e){}res(src)};im.onerror=()=>res('');im.src=fr.result};fr.onerror=()=>res('');fr.readAsDataURL(file)});
 /* ---------- íconos ---------- */
-const HICON={dots:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',note:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',cert:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',syringe:'<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>',bed:'<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 11H4M8 15H4M16 11h4M16 15h4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',all:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v5M9.5 12.5h5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',paw:'<circle cx="5.5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-5.5 3.5-5.5 6 0 1.6 1.3 2.5 2.8 2.5 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.9 2.8-2.5 0-2.5-2.5-6-5.5-6z"/>'};
+const HICON={fold:'<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>',unfold:'<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',dots:'<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',note:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',tag:'<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',cert:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/>',flask:'<path d="M9 3h6M10 3v6L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9V3"/><path d="M7.5 15h9"/>',ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',chat:'<path d="M21 12a8 8 0 0 1-11.7 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>',cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',syringe:'<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>',bed:'<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 11H4M8 15H4M16 11h4M16 15h4"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',all:'<path d="M4 6h16M4 12h16M4 18h16"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v5M9.5 12.5h5"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',login:'<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',paw:'<circle cx="5.5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-5.5 3.5-5.5 6 0 1.6 1.3 2.5 2.8 2.5 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.9 2.8-2.5 0-2.5-2.5-6-5.5-6z"/>'};
 const ic=(k,sz)=>`<svg class="ic" viewBox="0 0 24 24" width="${sz||20}" height="${sz||20}" aria-hidden="true">${HICON[k]||''}</svg>`;
 const isEst=v=>v.kind==='estudio';
 const STUDIES=['Hemograma y bioquímica','Hemograma','Bioquímica sanguínea','Perfil renal','Análisis de orina','Coproparasitológico','Radiografía de tórax','Radiografía','Ecografía abdominal','Ecocardiograma','Electrocardiograma','Citología','Histopatología','Test rápido'];
@@ -1467,6 +1568,8 @@ function evoCard(v,p,open){const est=isEst(v),vt=[v.peso?wfmt(Object.assign({},p
   <div class="evob">${v.note?`<p class="evotxt">${esc(v.note)}</p>`:''}${(v.anam||v.exam||v.dx||v.tx)?`<p class="evotxt">${esc([v.anam,v.exam,v.dx,v.tx].filter(Boolean).join('\n'))}</p>`:''}
   ${vt?`<div class="small" style="margin-top:6px">${vt}</div>`:''}${pr.length||(v.procs||[]).length?`<div style="margin-top:6px">${pr.map(x=>`<span class="tag prob">${esc(x)}</span>`).join('')}${(v.procs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>`:''}${filesHTML(v)}${evMeta(v)}</div></details>`}
 const whenTxt=r=>`${r.date===TODAY?'hoy':fmtS(r.date)}${r.time?' '+r.time:''}`;
+function updFold(){const b=$('#evofold');if(!b)return;const any=!!document.querySelector('.evlist details.evo[open]'),t=any?'Plegar todas':'Desplegar todas';if(b.getAttribute('aria-label')===t)return;b.setAttribute('aria-label',t);b.title=t;b.innerHTML=ic(any?'fold':'unfold',20)}
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.evo'))updFold()},true);
 function evMeta(v){const sh=(v.shared||[]).slice(-1)[0];
   return (v.void?`<p class="evvoid">Anulado ${whenTxt(v.void)} por ${esc(v.void.who)}${v.void.reason?`: ${esc(v.void.reason)}`:''}</p>`:'')+
   ((v.edited||sh)?`<p class="small evmeta">${[v.edited?`Editado ${whenTxt(v.edited)} por ${esc(v.edited.who)}`:'',sh?`Compartido con el dueño ${whenTxt(sh)} por ${esc((sh.ch||[]).join(' y '))}`:''].filter(Boolean).join(' · ')}</p>`:'')}
@@ -1482,7 +1585,7 @@ function shareText(v){return tplRender(isEst(v)?'informe':'consulta',evVars(v)).
 function openEvMenu(btn,id){closeEvMenu();const v=S.visits.find(x=>x.id===id);if(!v)return;
   const est=isEst(v),clin=canClin(),own=evOwn(v),vd=!!v.void;
   const it=(act,icon,txt,cls)=>`<button type="button" role="menuitem" class="emi${cls||''}" data-act="${act}" data-id="${v.id}">${ic(icon,18)}<span>${txt}</span></button>`;
-  const g1=[!vd&&(clin||can('avisos'))?it('evshare','share','Compartir con el dueño…'):'',!vd&&clin&&own?it('evedit','edit','Editar texto'):'',!vd&&clin?it('evattach','file','Adjuntar archivo'):'',!vd&&clin?it('evprobs','tag','Asociar a problemas'):'',!vd&&clin&&!isApl(v)&&!v.epi?it('reclass',est?'note':'flask',est?'Pasar a evoluciones':'Pasar a estudios complementarios'):''].join('');
+  const g1=[!vd&&(clin||can('avisos'))?it('evshare','share','Compartir con el dueño…'):'',!vd&&clin&&own?it('evedit','edit','Editar texto'):'',!vd&&clin?it('evattach','file','Adjuntar archivo'):'',!vd&&clin?it('evprobs','tag','Asociar a problemas'):'',!vd&&clin?it('evtpl','note','Guardar como plantilla'):'',!vd&&clin&&!isApl(v)&&!v.epi?it('reclass',est?'note':'flask',est?'Pasar a evoluciones':'Pasar a estudios complementarios'):''].join('');
   const g2=[it('evcopy','copy','Copiar texto'),it('evprint','print','Imprimir o guardar PDF'),(v.hist||[]).length?it('evhist','hist','Ver cambios'):''].join('');
   const g3=clin&&own?(vd?it('evunvoid','undo','Quitar anulación'):it('evvoid','ban','Anular registro',' danger')):'';
   const m=document.createElement('div');m.id='evmenu';m.className='evmenu';m.setAttribute('role','menu');m.setAttribute('aria-label','Opciones del registro');
@@ -1539,15 +1642,17 @@ function composer(p,k){const att=U.attend&&U.attend.petId===p.id?U.attend:null,d
     <input name="motivo" class="cmpmot" placeholder="Motivo (opcional): control, vómitos, vacuna…" value="${esc(d.motivo!==undefined?d.motivo:(U.composeMotivo||''))}" aria-label="Motivo">
     <textarea name="note" data-focus placeholder="Escribí la evolución…" aria-label="Evolución">${esc(d.evonew||'')}</textarea>
     <p class="dethint" hidden></p>
-    <div class="cmptpl"><span class="small">Plantillas:</span>${Object.keys(TPL).filter(x=>TPL[x]).map(x=>`<button type="button" class="chip sm" data-act="tpl" data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="probsug" hidden aria-live="polite"></div>
+    ${ctBar('evo')}
     <div class="cmpopt"><details><summary>Signos vitales</summary><div class="fg4"><label>Peso (${unit(p)})<input name="peso" inputmode="decimal" placeholder="${p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')}"></label><label>T° (°C)<input name="temp" inputmode="decimal" placeholder="38,5"></label><label>FC<input name="fc" inputmode="numeric" placeholder="lpm"></label><label>FR<input name="fr" inputmode="numeric" placeholder="rpm"></label></div></details>
-    <details><summary>Problemas</summary>${act.length?`<div class="chips" style="margin:6px 0 0">${act.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<input name="newprob" placeholder="Problema nuevo (opcional)" style="margin-top:8px"></details>
+    <details class="cmpprob"><summary>Problemas<span class="prcount"></span></summary>${act.length?`<div class="chips" style="margin:6px 0 0">${act.map(x=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="pr_${x.id}" data-pname="${esc(x.name)}" style="width:18px;height:18px;min-height:0">${esc(x.name)}</label>`).join('')}</div>`:''}<div class="prsel" hidden></div><input type="hidden" name="newprobs" value="[]">${comboHTML('prob','name="probq" placeholder="Buscar o escribir un problema: otitis, soplo…" aria-label="Buscar o agregar problema"')}</details>
     <details><summary>Adjuntar archivo</summary><label class="fdrop">${ic('file',20)}<span><b>Elegir fotos, PDF o documentos</b><span class="small fsel">Ningún archivo elegido</span></span><input type="file" name="files" multiple accept="image/*,.pdf,.doc,.docx,.txt"></label></details></div>
     <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar evolución</button></div></form>`}
   const nm=d.estname!==undefined?d.estname:(att?att.reason:''),sv=att&&estSvc(nm);
   return `<form class="composer est" data-form="estnew"><div class="cmph"><b>${ic('flask',18)} Estudio complementario</b><span class="cmpmeta">${prof}${att?`<span class="small">${esc(att.label)}</span>`:''}</span></div>
     <div class="fg"><label>Estudio${comboHTML('est',`name="name" data-focus required placeholder="Elegí o escribí: ecografía, hemograma…" value="${esc(nm)}"`)}</label><label>Fecha del estudio<input type="date" name="date" value="${TODAY}" max="${TODAY}"></label></div>
     <textarea name="note" placeholder="Informe o resultados: escribilo o pegalo acá…" aria-label="Informe" style="margin-top:10px">${esc(d.estnew||'')}</textarea>
+    ${ctBar('est')}
     <label class="fdrop">${ic('file',22)}<span><b>Adjuntar PDF, Word, imagen o texto</b><span class="small fsel">Los PDF se ven dentro de la historia. Los .txt se pegan en el informe.</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*"></label>
     <div class="mf"><button type="button" class="btn" data-act="cmpcancel">Cancelar</button><button class="btn pri">Guardar estudio</button></div></form>`}
 function hcHTML(p){const c=client(p.clientId),items=S.visits.filter(v=>v.petId===p.id).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
@@ -1564,7 +1669,7 @@ const TPL={Control:'Estado general bueno. Mucosas rosadas, TLLC < 2 s. Ganglios 
 function turnoModal(col,time,petId,date,dur){
   const d=date||(U.view==='agenda'?U.agDate:TODAY),dd=DURS.includes(+dur)?+dur:(U.lastDur||30);
   modal(`${mh(U.reprog?'Reprogramar turno':'Nuevo turno')}<form data-form="turno"><div class="fg">
-  <label class="full">Paciente<select name="pet" required>${petOpts(petId)}</select></label>
+  <label class="full">Paciente${petPick(petId)}</label>
   <label>Día<input type="date" name="date" value="${d}" required></label>
   <label>Hora<input type="time" name="start" value="${esc(time||'09:00')}" required></label>
   <label>Agenda<select name="col">${cols().map(c=>`<option value="${c.id}"${c.id===col?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label>
@@ -1603,7 +1708,7 @@ function menuHTML(){
   return `<div class="mbrand"><div class="pname"><span class="plogo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="14" cy="5" r="2"/><circle cx="18" cy="9" r="2"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5c0 2-1.5 3-4 3s-4-1-4-3z"/></svg></span>${esc(P.product)}</div>
   <button type="button" class="clinic" data-act="branchpick" aria-label="Cambiar de sucursal"><span class="ini">${esc(ini)}</span><span style="flex:1;min-width:0"><b>${esc(P.clinic)}</b><small>${esc(branch().name)}${S.branches.length>1?' · cambiar':''}</small></span></button></div>
   <nav class="menu">${MENU.map(m=>m.g?group(m.g,m.t,m.items):link(m.k,m.t)).join('')}</nav>
-  <div class="mfoot">${group('cuenta','Mi cuenta · '+ME().name,[['@cfgap','Apariencia'],...(can('admin')?[['@cfgvet','Datos de la veterinaria'],['@cfgusr','Usuarios y permisos'],['@cfglog','Actividad']]:[])])}<button type="button" class="mi" data-act="salir">Salir</button><div class="mnote">Prototipo con datos de ejemplo. <button type="button" data-act="reset" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Reiniciar datos</button></div></div>`;
+  <div class="mfoot">${group('cuenta','Mi cuenta · '+ME().name,[['@cfgap','Apariencia'],...(canClin()?[['@cfgmyct','Mis plantillas']]:[]),...(can('admin')?[['@cfgvet','Datos de la veterinaria'],['@cfgusr','Usuarios y permisos'],['@cfglog','Actividad']]:[])])}<button type="button" class="mi" data-act="salir">Salir</button><div class="mnote">Prototipo con datos de ejemplo. <button type="button" data-act="reset" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:0">Reiniciar datos</button></div></div>`;
 }
 function openMenu(){$('#drawer').classList.add('open');$('#scrim').classList.add('open');$('#drawer').setAttribute('aria-hidden','false');const f=$('#drawer .mi');if(f)f.focus()}
 function closeMenu(){$('#drawer').classList.remove('open');$('#scrim').classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')}
@@ -1649,7 +1754,7 @@ function showSearch(q){const s=$('#srch');q=norm(q.trim());if(q.length<2){hideSe
 /* ---------- Render ---------- */
 function askSave(f,fd,k){const p=pet(U.petId),att=U.attend&&U.attend.petId===p.id?U.attend:null,files=[...((f.querySelector('[name=files]')||{}).files||[])].map(x=>x.name),note=(fd.note||'').trim(),prof=fd.prof||ME().name;
   let rows,extra='';
-  if(k==='evo'){const probs=probsOf(p).filter(x=>fd['pr_'+x.id]).map(x=>x.name);if((fd.newprob||'').trim())probs.push(fd.newprob.trim()+' (nuevo)');
+  if(k==='evo'){const probs=probsOf(p).filter(x=>fd['pr_'+x.id]).map(x=>x.name);if((fd.newprob||'').trim())probs.push(fd.newprob.trim()+' (nuevo)');{let l=[];try{l=JSON.parse(fd.newprobs||'[]')}catch(_){}for(const n of l){const ex=probsOf(p).find(x=>norm(x.name)===norm(n));if(!probs.includes(ex?ex.name:n))probs.push(ex?ex.name+(ex.status==='resuelto'?' (se reactiva)':''):n+' (nuevo)')}if((fd.probq||'').trim()&&!l.some(x=>norm(x)===norm(fd.probq)))probs.push(fd.probq.trim()+' (nuevo)')}
     const vit=[fd.peso?'Peso '+fd.peso+' '+unit(p):'',fd.temp?'T° '+fd.temp+' °C':'',fd.fc?'FC '+fd.fc:'',fd.fr?'FR '+fd.fr:''].filter(Boolean);
     if(!note&&!vit.length&&!probs.length&&!files.length){toast('Escribí la evolución');const n=f.querySelector('[name=note]');if(n)n.focus();return}
     rows=[['Paciente',p.name],['Profesional',prof],['Fecha','Hoy, '+nowT()],['Motivo',(fd.motivo||'').trim()||'Evolución']];
@@ -1672,7 +1777,7 @@ function askSave(f,fd,k){const p=pet(U.petId),att=U.attend&&U.attend.petId===p.i
 function probManHTML(p){const probs=probsOf(p),act=probs.filter(x=>x.status!=='resuelto'),res=probs.filter(x=>x.status==='resuelto');
   return `${mh('Problemas de '+p.name)}<div class="pm"><p class="small" style="margin:0 0 6px"><span class="ptag act sm"><i></i>Activo</span> en curso · <span class="ptag chr sm"><i></i>Crónico</span> queda siempre a la vista · Resuelto: se archiva</p>
     ${act.map(x=>`<div class="pmrow"><button class="pname" data-act="probedit" data-id="${x.id}" title="Cambiar el nombre"><span><span class="ptag ${x.status==='cronico'?'chr':'act'}"><i></i>${esc(x.name)}</span></span><span class="small">desde ${fmtS(x.since)} · tocá para renombrar</span></button><span class="pmact"><label class="check" style="min-height:0"><input type="checkbox" data-act="probchron" data-id="${x.id}" ${x.status==='cronico'?'checked':''} style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto">${ic('check',16)} Resolver</button></span></div>`).join('')||'<p class="small">Sin problemas activos.</p>'}
-    <form data-form="probadd" class="padd"><input name="name" required placeholder="Agregar problema" aria-label="Agregar problema"><label class="check" style="min-height:0"><input type="checkbox" name="chron" style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm pri">Agregar</button></form>
+    <form data-form="probadd" class="padd">${comboHTML('prob','name="name" required placeholder="Agregar problema: buscá o escribí" aria-label="Agregar problema"')}<label class="check" style="min-height:0"><input type="checkbox" name="chron" style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm pri">Agregar</button></form>
     ${res.length?`<h3 style="margin:18px 0 4px;font-size:15px">Resueltos</h3>${res.map(x=>`<div class="pmrow done"><span class="pname"><span>${esc(x.name)}</span><span class="small">${fmtS(x.since)} al ${fmtS(x.resolved||x.since)}</span></span><button class="btn sm" data-act="probst" data-id="${x.id}" data-s="activo">Reactivar</button></div>`).join('')}`:''}
     </div><div class="mf"><button type="button" class="btn pri" data-act="close">Listo</button></div>`}
 function openProbMan(){const p=pet(U.petId);if(!p)return;modal(probManHTML(p));const i=$('#modal .padd input[name=name]');if(i&&!U.pmFocus)i.blur();U.pmFocus=false}
@@ -1681,20 +1786,25 @@ const pmOpen=()=>!!document.querySelector('#modal .pm');
 function startAttend(k){if(!canClin()||!U.attend)return;U.compose=k;U.composeMotivo=U.attend.reason;if(U.draft&&U.draft.pid===U.petId){delete U.draft.motivo;delete U.draft.estname}U.focusCmp=true;render()}
 
 /* ---------- desplegable con búsqueda y texto libre ---------- */
+const PROB_CAT=['Otitis externa','Dermatitis','Dermatitis atópica','Dermatitis alérgica por pulgas','Piodermia','Sarna','Pulgas o garrapatas','Gastroenteritis','Gastritis','Colitis','Pancreatitis','Parasitosis intestinal','Enfermedad periodontal','Gingivitis','Sobrepeso u obesidad','Enfermedad renal crónica','Insuficiencia renal aguda','Cistitis','Urolitiasis','Soplo cardíaco','Insuficiencia cardíaca','Enfermedad valvular mitral','Cardiomiopatía','Traqueobronquitis infecciosa (tos de las perreras)','Colapso traqueal','Conjuntivitis','Úlcera corneal','Artrosis','Luxación de rótula','Displasia de cadera','Ruptura de ligamento cruzado','Epilepsia','Convulsiones','Diabetes mellitus','Hipotiroidismo','Hipertiroidismo','Hiperadrenocorticismo (Cushing)','Anemia','Moquillo','Parvovirosis','Leishmaniasis','Masa a estudiar','Otohematoma','Fractura','Herida','Alergia alimentaria','Hepatopatía','Estreñimiento','Piometra','Criptorquidismo','Hernia umbilical'];
+const PROB_RX=[[/dermatitis at[oó]pica/,'Dermatitis atópica'],[/dermatitis al[eé]rgica por pulgas|\bdapp\b/,'Dermatitis alérgica por pulgas'],[/\bdermatitis\b/,'Dermatitis'],[/\botitis\b/,'Otitis externa'],[/piodermi/,'Piodermia'],[/\bsarna\b|demodex|sarcopt/,'Sarna'],[/\bpulgas\b|garrapata/,'Pulgas o garrapatas'],[/gastroenteritis/,'Gastroenteritis'],[/\bgastritis\b/,'Gastritis'],[/\bcolitis\b/,'Colitis'],[/pancreatitis/,'Pancreatitis'],[/enfermedad periodontal|periodont|\bsarro\b/,'Enfermedad periodontal'],[/gingivitis/,'Gingivitis'],[/sobrepeso|obesi/,'Sobrepeso u obesidad'],[/enfermedad renal|insuficiencia renal cr|\berc\b|\birc\b/,'Enfermedad renal crónica'],[/insuficiencia renal aguda|\bira\b/,'Insuficiencia renal aguda'],[/cistitis|infecci[oó]n urinaria/,'Cistitis'],[/urolit|c[aá]lculos? (urinari|vesical|renal)/,'Urolitiasis'],[/\bsoplo/,'Soplo cardíaco'],[/insuficiencia card/,'Insuficiencia cardíaca'],[/valvular mitral|endocardiosis/,'Enfermedad valvular mitral'],[/cardiomiopat/,'Cardiomiopatía'],[/tos de las perreras|traqueobronquitis/,'Traqueobronquitis infecciosa (tos de las perreras)'],[/colapso traqueal/,'Colapso traqueal'],[/conjuntivitis/,'Conjuntivitis'],[/[uú]lcera corneal/,'Úlcera corneal'],[/artrosis|osteoartr/,'Artrosis'],[/luxaci[oó]n (de )?r[oó]tula|luxaci[oó]n patelar/,'Luxación de rótula'],[/displasia de cadera/,'Displasia de cadera'],[/ligamento cruzado/,'Ruptura de ligamento cruzado'],[/epilep/,'Epilepsia'],[/convulsi/,'Convulsiones'],[/diabet/,'Diabetes mellitus'],[/hipotiroid/,'Hipotiroidismo'],[/hipertiroid/,'Hipertiroidismo'],[/cushing|hiperadrenocort/,'Hiperadrenocorticismo (Cushing)'],[/\banemia/,'Anemia'],[/moquillo|distemper/,'Moquillo'],[/parvovir|\bparvo\b/,'Parvovirosis'],[/leishmani/,'Leishmaniasis'],[/\bmasa\b|\btumor|neoplasi|\bnodulo\b/,'Masa a estudiar'],[/otohematoma/,'Otohematoma'],[/fractura/,'Fractura'],[/alergia alimentaria|intolerancia alimentaria/,'Alergia alimentaria'],[/hepatopat/,'Hepatopatía'],[/estre[nñ]imiento|constipaci/,'Estreñimiento'],[/piometra/,'Piometra'],[/criptorqu/,'Criptorquidismo'],[/hernia umbilical/,'Hernia umbilical']];
 const COMBOS={
   est:[['Laboratorio',['Hemograma y bioquímica','Hemograma','Bioquímica sanguínea','Perfil renal','Perfil hepático','Análisis de orina','Coproparasitológico','T4 total','Test rápido']],['Imágenes',['Radiografía de tórax','Radiografía','Ecografía abdominal','Ecografía']],['Cardiología',['Ecocardiograma','Electrocardiograma','Presión arterial']],['Patología',['Citología','Histopatología']]],
   tipos:[['Consultorio',['Consulta','Control','Vacunación','Urgencia','Videoconsulta','Castración']],['Estudios',['Ecografía abdominal','Radiografía','Ecocardiograma','Electrocardiograma','Extracción de sangre','Análisis de orina','Citología']],['Peluquería',['Baño y corte','Corte de uñas']]]};
+Object.defineProperty(COMBOS,'prob',{get(){const p=U.petId?pet(U.petId):null,mine=p?probsOf(p):[],mn=new Set(mine.map(x=>norm(x.name)));
+  return[...(mine.length?[[`Problemas de ${p.name}`,mine.map(x=>x.name+(x.status==='resuelto'?' (resuelto)':''))]]:[]),['Frecuentes',PROB_CAT.filter(x=>!mn.has(norm(x)))]]}});
 const comboHTML=(k,attrs)=>`<span class="combo"><input ${attrs} data-combo="${k}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><button type="button" class="combobtn" data-act="combo" tabindex="-1" aria-label="Ver opciones"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="combolist" role="listbox" hidden></span></span>`;
 function comboOpen(inp,all){const box=inp.parentNode.querySelector('.combolist'),q=all?'':norm(inp.value.trim()),cur=norm(inp.value.trim());let h='',n=0;
   for(const[g,opts]of COMBOS[inp.dataset.combo]||[]){const os=opts.filter(o=>!q||norm(o).includes(q));if(!os.length)continue;h+=`<span class="cgh">${esc(g)}</span>`+os.map(o=>{n++;return `<span class="copt${norm(o)===cur?' sel':''}" role="option" data-v="${esc(o)}">${esc(o)}</span>`}).join('')}
   box.innerHTML=n?h:`<span class="cnone">No está en la lista: se guarda como lo escribiste.</span>`;box.classList.toggle('empty',!n);box.hidden=false;inp.setAttribute('aria-expanded','true');box.dataset.i='-1'}
 function comboClose(inp){const box=inp&&inp.parentNode.querySelector('.combolist');if(box){box.hidden=true;inp.setAttribute('aria-expanded','false')}}
-function comboPick(inp,v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));comboClose(inp)}
+function comboPick(inp,v){if(inp.dataset.combo==='prob'&&inp.closest('form.composer')){comboClose(inp);probPicked(inp,v);return}inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));comboClose(inp)}
 document.addEventListener('click',e=>{const i=e.target.closest&&e.target.closest('input[data-combo]');if(i)comboOpen(i,true)});
 document.addEventListener('input',e=>{const i=e.target;if(!(i.dataset&&i.dataset.combo&&e.isTrusted))return;const v=norm(i.value.trim());if(v&&(COMBOS[i.dataset.combo]||[]).some(([,os])=>os.some(o=>norm(o)===v)))comboClose(i);else comboOpen(i,false)});
 document.addEventListener('mousedown',e=>{const o=e.target.closest&&e.target.closest('.copt,.combobtn');if(!o){if(!(e.target.closest&&e.target.closest('.combo')))document.querySelectorAll('.combolist:not([hidden])').forEach(bx=>comboClose(bx.parentNode.querySelector('input')));return}e.preventDefault();const inp=o.closest('.combo').querySelector('input');
   if(o.classList.contains('copt'))comboPick(inp,o.dataset.v);else{const box=inp.parentNode.querySelector('.combolist');if(box.hidden){inp.focus();comboOpen(inp,true)}else comboClose(inp)}});
 document.addEventListener('focusout',e=>{const i=e.target;if(i.dataset&&i.dataset.combo)setTimeout(()=>{if(document.activeElement!==i)comboClose(i)},120)});
+document.addEventListener('keydown',e=>{const i=e.target;if(e.key==='Enter'&&i.dataset&&i.dataset.combo==='prob'&&i.closest('form.composer')){const box=i.parentNode.querySelector('.combolist'),os=[...box.querySelectorAll('.copt')],k=+box.dataset.i;e.preventDefault();e.stopImmediatePropagation();if(!box.hidden&&k>=0&&os[k])comboPick(i,os[k].dataset.v);else if(i.value.trim()){comboClose(i);probPicked(i,i.value)}}},true);
 document.addEventListener('keydown',e=>{const i=e.target;if(!(i.dataset&&i.dataset.combo))return;const box=i.parentNode.querySelector('.combolist'),os=[...box.querySelectorAll('.copt')];let k=+box.dataset.i;
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(box.hidden){comboOpen(i,true);return}k=e.key==='ArrowDown'?Math.min(os.length-1,k+1):Math.max(0,k-1);box.dataset.i=k;os.forEach((o,j)=>o.classList.toggle('on',j===k));if(os[k])os[k].scrollIntoView({block:'nearest'})}
   else if(e.key==='Enter'&&!box.hidden&&k>=0&&os[k]){e.preventDefault();comboPick(i,os[k].dataset.v)}
@@ -1854,6 +1964,34 @@ function detectApps(p,motivo,note){const mo=norm(motivo),tx=norm(note),all=mo+'\
   const hit=x=>{const n=norm(x.name);return n.split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!STOP.has(w)).some(w=>all.includes(w.slice(0,Math.max(5,w.length-2))))||(/rabi/.test(all)&&/rabic/.test(n))||(/comprimido|via oral|oral\b/.test(all)&&/comprimido/.test(n))};
   return{kinds,prods,checked:sure?prods.filter(hit).map(x=>x.id):[]}}
 function fixStudies(d){for(const v of d.visits||[]){if(v.kind)continue;const st=detectStudy(v.motivo,'');if(st&&v.motivo&&norm(v.motivo)!=='evolucion'){v.kind='estudio';v.motivo=st.name}}d.fx1=1}
+/* problemas: agregar desde el buscador y sugerencias mientras se escribe */
+const npList=f=>{try{return JSON.parse(f.querySelector('[name=newprobs]').value||'[]')}catch(e){return[]}};
+function probRefresh(f){const l=npList(f),box=f.querySelector('.prsel'),cnt=f.querySelector('.prcount');
+  if(box){box.hidden=!l.length;box.innerHTML=l.map((n,i)=>`<span class="prchip new">${esc(n)}<button type="button" data-act="npdel" data-i="${i}" aria-label="Quitar ${esc(n)}">×</button></span>`).join('')}
+  const n=l.length+[...f.querySelectorAll('input[name^=pr_]')].filter(x=>x.checked).length;if(cnt)cnt.textContent=n?` (${n})`:''}
+function probAdd(f,name){name=String(name||'').replace(/ \(resuelto\)$/,'').trim();if(!name)return;const p=pet(U.petId);
+  const ck=[...f.querySelectorAll('input[name^=pr_]')].find(x=>norm(x.dataset.pname)===norm(name));
+  if(ck)ck.checked=true;else{const l=npList(f);if(!l.some(x=>norm(x)===norm(name)))l.push(name);f.querySelector('[name=newprobs]').value=JSON.stringify(l)}
+  const d=f.querySelector('details.cmpprob');if(d)d.open=true;probRefresh(f);updProbSug(f,true)}
+function probPicked(inp,v){const f=inp.closest('form');inp.value='';probAdd(f,v);inp.focus()}
+function probSugs(f){const p=pet(U.petId);if(!p)return[];const raw=((f.querySelector('[name=motivo]')||{}).value||'')+'\n'+((f.querySelector('[name=note]')||{}).value||''),t=norm(raw);if(t.trim().length<4)return[];
+  const neg=i=>/\b(sin|no|descart\w*|niega|negativ\w*)\b[^.\n]{0,25}$/.test(t.slice(Math.max(0,i-32),i));
+  const have=new Set([...f.querySelectorAll('input[name^=pr_]')].filter(x=>x.checked).map(x=>norm(x.dataset.pname)).concat(npList(f).map(norm)));
+  const no=U.psugNo||(U.psugNo=new Set()),out=[];
+  for(const x of probsOf(p).filter(x=>x.status!=='resuelto')){if(have.has(norm(x.name))||no.has(p.id+'|'+norm(x.name)))continue;
+    const ws=norm(x.name).split(/[^a-z0-9]+/).filter(w=>w.length>=5&&!/^(enfermedad|cronic|cronica|leve|grave|moderad\w*|problema|estudiar)$/.test(w));
+    const hit=ws.map(w=>t.indexOf(w)).find(i=>i>=0&&!neg(i));if(hit!==undefined)out.push({kind:'link',name:x.name})}
+  for(const[rx,name]of PROB_RX){const m=rx.exec(t);if(!m||neg(m.index))continue;const key=norm(name);
+    if(have.has(key)||no.has(p.id+'|'+key)||out.some(o=>norm(o.name)===key))continue;
+    const ex=probsOf(p).find(x=>norm(x.name)===key||norm(x.name).includes(key)||key.includes(norm(x.name)));
+    if(ex){if(!have.has(norm(ex.name))&&!no.has(p.id+'|'+norm(ex.name))&&!out.some(o=>o.name===ex.name))out.push({kind:ex.status==='resuelto'?'reopen':'link',name:ex.name,word:m[0]})}
+    else out.push({kind:'new',name,word:m[0]})}
+  return out}
+function updProbSug(f,now){if(!f)return;clearTimeout(U.psugT);const run=()=>{const box=f.querySelector('.probsug');if(!box)return;const l=probSugs(f),s=l[0];
+    if(!s){box.hidden=true;box.innerHTML='';return}
+    const more=l.length>1?` <span class="small">(+${l.length-1})</span>`:'';
+    box.innerHTML=`${ic('tag',15)}<span>${s.kind==='new'?`Mencionás «${esc(s.word)}»: ¿lo agregás como problema <b>${esc(s.name)}</b>?`:s.kind==='reopen'?`¿Vuelve <b>${esc(s.name)}</b>? Estaba como resuelto.`:`¿La vinculás al problema <b>${esc(s.name)}</b>?`}${more}</span><button type="button" class="btn sm" data-act="psug" data-n="${esc(s.name)}">${s.kind==='new'?'Agregar':s.kind==='reopen'?'Reactivar y vincular':'Vincular'}</button>${s.kind==='new'?`<button type="button" class="lnkb small" data-act="psugedit" data-n="${esc(s.name)}">Otro nombre</button>`:''}<button type="button" class="x" data-act="psugx" data-n="${esc(s.name)}" aria-label="No sugerir ${esc(s.name)}">×</button>`;box.hidden=false};
+  if(now)run();else U.psugT=setTimeout(run,900)}
 function updHint(f){const h=f&&f.querySelector('.dethint');if(!h)return;const mo=(f.querySelector('[name=motivo]')||{}).value||'',nt=(f.querySelector('[name=note]')||{}).value||'',st=detectStudy(mo,nt),ap=!st&&detectApps(pet(U.petId),mo,nt);
   h.innerHTML=st?`${ic('flask',15)} Parece un estudio complementario (${esc(st.name)}): al guardar va a <b>Estudios</b>.`:ap?`${ic('syringe',15)} Al guardar te ofrezco registrar ${ap.kinds.map(k=>k==='vacuna'?'la vacuna':'el antiparasitario').join(' y ')} en la libreta sanitaria.`:'';h.className='dethint'+(st?' est':'');h.hidden=!(st||ap)}
 
@@ -1990,7 +2128,7 @@ function finishAttend(){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromApp
 const DKEY='vete-borrador-v1';
 function saveDraft(){try{if(U.draft)localStorage.setItem(DKEY,JSON.stringify(Object.assign({},U.draft,{compose:U.compose})));else localStorage.removeItem(DKEY)}catch(e){}}
 
-function render(){if(U.evMenu)closeEvMenu();
+function render(){if(U.evMenu)closeEvMenu();{const me=U.uid?ME():null;if(me&&(U.prefUid!==me.id||JSON.stringify(me.prefs||null)!==U.prefSig))prefsFromUser(me);syncNames();ensureCt()}
   if(!allowed(U.view))U.view='inicio';
   applyP();
   $('#main').innerHTML=V[U.view]();
@@ -2028,6 +2166,7 @@ document.addEventListener('click',async e=>{
   case 'go':go(b.dataset.v);break;
   case 'gocfg':U.cfgTab=can('admin')?b.dataset.k:'ap';go('config');break;
   case 'cfgap':U.cfgTab='ap';go('config');break;
+  case 'cfgmyct':closeModal();U.cfgTab='myct';U.ctCat='';go('config');break;
   case 'cfgvet':U.cfgTab='vet';go('config');break;
   case 'cfgtab':U.cfgTab=b.dataset.k;render();break;
   case 'salir':closeMenu();modal(`${mh('Salir')}<p>En el prototipo no hay inicio de sesión: para probar otro usuario usá "Entrás como" arriba a la derecha.</p><div class="mf"><button class="btn pri" data-act="close">Entendido</button></div>`);break;
@@ -2044,7 +2183,7 @@ document.addEventListener('click',async e=>{
   case 'vencidos':vencModal();break;
   case 'reprog':{const ap=S.appts.find(x=>x.id===id);U.reprog=id;U.reprogType=ap.type;turnoModal(ap.col,ap.start,ap.petId,D(1),ap.dur);break}
   case 'abrircaja':abrirCaja();break;
-  case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts()}</select></label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${(S.ticket[BR()]||0)+1}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'sala':modal(`${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick()}</label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label></div><p class="note">Se le asigna el número ${(S.ticket[BR()]||0)+1}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
   case 'llamar':{const q=S.queue.find(x=>x.id===id);q.status='llamado';log(`Llamó a ${pet(q.petId).name} (Nº ${q.n})`);save();render();toast(`Número ${q.n}: ${pet(q.petId).name} al consultorio`);break}
   case 'qatender':{const q=S.queue.find(x=>x.id===id);U.fromQueue=id;U.fromAppt=q.apptId||null;const pid=q.petId;U.attend={petId:pid,reason:q.reason,label:`Nº ${q.n}`};openFicha(pid);startAttend((S.cols.find(c=>c.id===q.col)||{}).kind==='est'?'est':'evo');break}
   case 'qquitar':{const q=S.queue.find(x=>x.id===id);S.queue=S.queue.filter(x=>x.id!==id);if(q.apptId){const ap=S.appts.find(x=>x.id===q.apptId);if(ap&&ap.status==='sala')ap.status='confirmado'}save();render();toast('Quitado de la sala de espera');break}
@@ -2111,7 +2250,7 @@ document.addEventListener('click',async e=>{
   case 'evattach':{const v=S.visits.find(x=>x.id===id);if(!v)break;
     modal(`${mh('Adjuntar archivo')}<form class="fattach" data-form="evattach" data-id="${v.id}"><p style="margin-top:0" class="small">${esc(evTitle(v))} · ${esc(fmt(v.date))}</p><label class="fdrop">${ic('file',22)}<span><b>Elegir PDF, imagen o documento</b><span class="small fsel">Ningún archivo elegido</span></span><input type="file" name="files" multiple accept=".pdf,.doc,.docx,.txt,.rtf,image/*" required></label><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Adjuntar</button></div></form>`);break}
   case 'evprobs':{const v=S.visits.find(x=>x.id===id);if(!v)break;const p=pet(v.petId),ps=probsOf(p);
-    modal(`${mh('Asociar a problemas')}<form data-form="evprobs" data-id="${v.id}" data-nofocus>${ps.length?`<fieldset class="chs"><legend>Problemas de ${esc(p.name)}</legend>${ps.map(x=>`<label class="check"><input type="checkbox" name="p_${x.id}" ${(v.probs||[]).includes(x.name)?'checked':''}> ${esc(x.name)} <span class="small">${esc((PSTAT[x.status]||[''])[0])}</span></label>`).join('')}</fieldset>`:`<p class="small">${esc(p.name)} todavía no tiene problemas cargados.</p>`}<div class="fg"><label class="full">Agregar un problema nuevo<input name="np" placeholder="Ej.: otitis externa"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+    modal(`${mh('Asociar a problemas')}<form data-form="evprobs" data-id="${v.id}" data-nofocus>${ps.length?`<fieldset class="chs"><legend>Problemas de ${esc(p.name)}</legend>${ps.map(x=>`<label class="check"><input type="checkbox" name="p_${x.id}" ${(v.probs||[]).includes(x.name)?'checked':''}> ${esc(x.name)} <span class="small">${esc((PSTAT[x.status]||[''])[0])}</span></label>`).join('')}</fieldset>`:`<p class="small">${esc(p.name)} todavía no tiene problemas cargados.</p>`}<div class="fg"><label class="full">Buscar o agregar otro problema${comboHTML('prob','name="np" placeholder="Escribí: otitis, soplo, sobrepeso…"')}</label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'evcopy':{const v=S.visits.find(x=>x.id===id);if(!v)break;toast(await copyText(evPlain(v))?'Texto copiado':'No se pudo copiar');break}
   case 'evprint':{const v=S.visits.find(x=>x.id===id);if(v)printEv(v);break}
   case 'evhist':{const v=S.visits.find(x=>x.id===id);if(!v)break;const hs=(v.hist||[]).slice().reverse();
@@ -2130,7 +2269,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'probedit':{const x=probsOf(pet(U.petId)).find(q=>q.id===id);if(!x||!canClin())break;modal(`${mh('Editar problema')}<form data-form="probedit" data-id="${id}"><label>Nombre<input name="name" required value="${esc(x.name)}"></label><label class="check" style="margin-top:10px"><input type="checkbox" name="chron" ${x.status==='cronico'?'checked':''}> Es crónico (queda siempre a la vista)</label><p class="note">Desde ${fmt(x.since)}.</p><div class="mf"><button type="button" class="btn" data-act="probman">Volver</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'aplicar':{const p=pet(U.petId),okSp=x=>{const n=norm(x.name);return p.sp==='Gato'?!/canin|perro/.test(n):p.sp==='Perro'?!/felin|gato/.test(n):true},opts=S.products.filter(x=>x.kind&&(!b.dataset.k||x.kind===b.dataset.k)&&okSp(x));modal(`${mh('Aplicar vacuna o antiparasitario · '+p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x=>`<option value="${x.id}">${esc(x.name)}${x.lote?' · lote '+esc(x.lote):''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label></div><p class="note">Queda en la libreta y en la historia clínica, se programa el recordatorio de la próxima dosis y caja lo ve para cobrar.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`);break}
   case 'epsel':U.epSel=id;render();break;
-  case 'evoall':U.evoAll=!U.evoAll;render();break;
+  case 'evofold':{const any=!!document.querySelector('.evlist details.evo[open]');U.evoAll=any?'none':'all';if(any)U.openEv=null;render();const nb=$('#evofold');if(nb)nb.focus();break}
   case 'attcancel':U.attend=null;U.fromAppt=null;U.fromQueue=null;render();break;
   case 'tpl':{const f=b.closest('form'),t=TPL[b.dataset.k]||'',n=f.querySelector('[name=note]');n.value=n.value.trim()?n.value.trim()+'\n'+t:t;n.focus();break}
   case 'epclose':{const e=S.episodes.find(x=>x.id===id),pr=probsOf(pet(e.petId)).filter(x=>e.problems.includes(x.id)&&x.status==='activo');modal(`${mh('Cerrar episodio: '+e.title)}<form data-form="epclose" data-id="${id}"><label>Resumen del episodio (epicrisis)<textarea name="sum" style="min-height:110px" placeholder="Evolución, tratamiento realizado, estado al cierre e indicaciones"></textarea></label>${pr.length?`<p style="margin:12px 0 4px"><b style="font-size:14px">Problemas activos de este episodio</b></p>${pr.map(x=>`<label class="check"><input type="checkbox" name="res_${x.id}" checked> Marcar "${esc(x.name)}" como resuelto</label>`).join('')}`:''}<div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar episodio</button></div></form>`);break}
@@ -2147,7 +2286,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'copycert':if(navigator.clipboard)navigator.clipboard.writeText(U.certTxt||'').then(()=>toast('Texto copiado')).catch(()=>toast('No se pudo copiar'));else toast('No se pudo copiar');break;
   case 'dose':{if(!canClin()){toast('Solo el equipo clínico marca dosis');break}const h=S.hosp.find(x=>x.id===id),k=b.dataset.k;const ln=h.plan.find(l=>k.startsWith(l.id+'|'));if(h.given[k])delete h.given[k];else{h.given[k]=`${ME().name} ${nowT()}`;log(`Dio ${ln?ln.drug:'una dosis'} a ${pet(h.petId).name} (${k.split('|')[2]})`)}save();render();break}
   case 'indic':modal(`${mh('Agregar indicación')}<form data-form="indic" data-id="${id}"><div class="fg"><label class="full">Medicamento o control<input name="drug" required></label><label class="full">Dosis y vía<input name="dose" placeholder="Ej.: 0,2 mg/kg SC" required></label><label>Cada<select name="freq"><option value="6">6 h</option><option value="8" selected>8 h</option><option value="12">12 h</option><option value="24">24 h</option></select></label><label>Primera hora<select name="first">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===8?' selected':''}>${pad(i)}:00</option>`).join('')}</select></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
-  case 'internar':{const cg=b.dataset.cage,free=[1,2,3,4,5,6].filter(n=>!B(S.hosp).some(h=>h.active&&h.cage===n)),vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin')&&!/^enf/i.test(u.name));if(!cg&&!free.length){toast('No hay jaulas libres en esta sucursal');break}modal(`${mh(cg?'Internar en jaula '+cg:'Internar a '+pet(b.dataset.pet).name)}<form data-form="internar" data-cage="${cg||''}"><div class="fg"><label class="full">Paciente<select name="pet">${petOpts(b.dataset.pet)}</select></label><label class="full">Motivo<input name="reason" required placeholder="Ej.: gastroenteritis, deshidratación 7%"></label><label>Veterinario a cargo<select name="vet">${vets.map(u=>`<option${u.name===ME().name?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>${cg?'<span></span>':`<label>Jaula<select name="cage">${free.map(n=>`<option value="${n}">Jaula ${n}</option>`).join('')}</select></label>`}
+  case 'internar':{const cg=b.dataset.cage,free=[1,2,3,4,5,6].filter(n=>!B(S.hosp).some(h=>h.active&&h.cage===n)),vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin')&&!/^enf/i.test(u.name));if(!cg&&!free.length){toast('No hay jaulas libres en esta sucursal');break}modal(`${mh(cg?'Internar en jaula '+cg:'Internar a '+pet(b.dataset.pet).name)}<form data-form="internar" data-cage="${cg||''}"><div class="fg"><label class="full">Paciente${petPick(b.dataset.pet)}</label><label class="full">Motivo<input name="reason" required placeholder="Ej.: gastroenteritis, deshidratación 7%"></label><label>Veterinario a cargo<select name="vet">${vets.map(u=>`<option${u.name===ME().name?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>${cg?'<span></span>':`<label>Jaula<select name="cage">${free.map(n=>`<option value="${n}">Jaula ${n}</option>`).join('')}</select></label>`}
     <div class="full"><b>Primera indicación</b><div class="fg3" style="margin-top:6px"><input name="drug" placeholder="Medicamento" aria-label="Medicamento"><input name="dose" placeholder="Dosis y vía" aria-label="Dosis"><select name="freq" aria-label="Frecuencia"><option value="6">c/6 h</option><option value="8" selected>c/8 h</option><option value="12">c/12 h</option><option value="24">c/24 h</option></select><select name="first" aria-label="Primera hora">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===(new Date().getHours()+1)%24?' selected':''}>${pad(i)}:00</option>`).join('')}</select></div></div>
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Internar</button></div></form>`);break}
   case 'alta':{const h=S.hosp.find(x=>x.id===id);if(!h||!canClin())break;const days=diff(TODAY,h.since)+1,price=svc('Día de internación').price,p=pet(h.petId);
@@ -2163,6 +2302,21 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'mailtest':{const m=mailCfg(),to=m.replyTo||m.sender;if(!mailOn()){toast('Primero completá y guardá el servicio de envío');break}if(!to){toast('Poné un mail para respuestas para recibir la prueba');break}
     b.disabled=true;b.textContent='Enviando…';const r=await sendMail(to,`Prueba de envío · ${mailFrom()}`,`Hola,\n\nSi te llegó este email, los recordatorios de turno y lo que compartas con los dueños ya salen de verdad desde el sistema.\n\n${mailFrom()}`);b.disabled=false;b.textContent='Enviar email de prueba';
     if(r.ok){log('Mandó un email de prueba');toast(`Listo: revisá la bandeja de ${to}`)}else toast(`No salió: ${r.err}`);break}
+  case 'psug':{const f=b.closest('form');probAdd(f,b.dataset.n);toast(`Problema: ${b.dataset.n}`);break}
+  case 'psugx':{const f=b.closest('form');(U.psugNo||(U.psugNo=new Set())).add(U.petId+'|'+norm(b.dataset.n));updProbSug(f,true);break}
+  case 'psugedit':{const f=b.closest('form'),d=f.querySelector('details.cmpprob'),i=f.querySelector('[name=probq]');if(d)d.open=true;(U.psugNo||(U.psugNo=new Set())).add(U.petId+'|'+norm(b.dataset.n));updProbSug(f,true);i.value=b.dataset.n;i.focus();i.select();comboOpen(i);break}
+  case 'npdel':{const f=b.closest('form'),l=npList(f);l.splice(+b.dataset.i,1);f.querySelector('[name=newprobs]').value=JSON.stringify(l);probRefresh(f);updProbSug(f,true);break}
+  case 'ctuse':{const t=(S.ctpl||[]).find(x=>x.id===id);ctApply(b.closest('form'),t);break}
+  case 'ctpick':U.ctTarget=b.closest('form').dataset.form;ctPickModal(b.dataset.k);setTimeout(()=>{const q=$('#ctq');if(q)q.focus()},30);break;
+  case 'ctpicked':{const t=(S.ctpl||[]).find(x=>x.id===id);closeModal();ctApply($(`form[data-form=${U.ctTarget}]`),t);break}
+  case 'ctfromcmp':{const f=b.closest('form'),txt=f.querySelector('[name=note]').value.trim(),ti=(f.querySelector(f.dataset.form==='estnew'?'[name=name]':'[name=motivo]')||{}).value||'';if(!txt){toast('Escribí el texto primero y después guardalo como plantilla');break}ctModal(null,'own',{name:ti.trim(),title:ti.trim(),text:txt,cat:b.dataset.k==='est'?'informe':'control'});break}
+  case 'evtpl':{const v=S.visits.find(x=>x.id===id);if(!v)break;ctModal(null,'own',{name:evTitle(v),title:evTitle(v),text:evBody(v),cat:isEst(v)?'informe':'control'});break}
+  case 'ctnew':ctModal(null,b.dataset.s);break;
+  case 'ctcat':U.ctCat=b.dataset.k;render();break;
+  case 'ctedit':{const t=(S.ctpl||[]).find(x=>x.id===id);if(!t)break;if(!t.owner&&!can('admin')){toast('Las generales las edita un administrador');break}if(t.owner&&t.owner!==ME().id)break;ctModal(t,t.owner?'own':'gen');break}
+  case 'ctcopy':{const t=(S.ctpl||[]).find(x=>x.id===id);if(!t)break;const toMine=!t.owner||U.cfgTab==='myct';ctModal(null,toMine?'own':'gen',{name:t.owner?t.name+' (copia)':t.name,title:t.title,text:t.text,cat:t.cat});break}
+  case 'ctdel':{const t=(S.ctpl||[]).find(x=>x.id===id);if(!t)break;modal(`${mh('Borrar plantilla')}<p style="margin-top:0">¿Borrás «${esc(t.name)}»? Las evoluciones e informes que ya la usaron no cambian.</p><div class="mf"><button class="btn" data-act="close">Cancelar</button><button class="btn pri danger" data-act="ctdelok" data-id="${t.id}">Borrar</button></div>`);break}
+  case 'ctdelok':{const i=(S.ctpl||[]).findIndex(x=>x.id===id);if(i<0)break;const t=S.ctpl[i];if((!t.owner&&!can('admin'))||(t.owner&&t.owner!==ME().id))break;S.ctpl.splice(i,1);log(`Borró la plantilla «${t.name}»`);save();closeModal();render();toast('Plantilla borrada');break}
   case 'tplsel':{if(U.tplT){clearTimeout(U.tplT);U.tplT=null;tplStore()}U.tplK=b.dataset.k;render();break}
   case 'tplmode':U.tplMode=b.dataset.m;render();break;
   case 'tplcel':U.tplCel=b.dataset.v==='1';render();break;
@@ -2211,7 +2365,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'editcli':{const c=client(id);modal(`${mh('Editar cliente')}<form data-form="editcli" data-id="${id}"><div class="fg"><label class="full">Nombre y apellido<input name="name" value="${esc(c.name)}" required></label><label>Teléfono<input name="tel" value="${esc(c.tel)}" required inputmode="tel"></label><label>DNI<input name="dni" value="${esc(c.dni||'')}" inputmode="numeric"></label><label>Email<input name="email" type="email" value="${esc(c.email||'')}"></label><label>Barrio o localidad<input name="zona" value="${esc(c.zona||'')}"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'addpet':case 'editpet':{const p=a==='editpet'?pet(id):{name:'',sp:'Perro',breed:'',sex:'Macho',neut:false,birth:'',weight:''},cid=a==='addpet'?id:p.clientId;
     modal(`${mh(a==='editpet'?'Editar datos de '+p.name:'Agregar mascota')}<form data-form="pet" data-id="${a==='editpet'?id:''}" data-client="${cid}"><div class="fg"><label>Nombre<input name="name" value="${esc(p.name)}" required></label><label>Especie<select name="sp">${['Perro','Gato','Conejo','Ave','Reptil','Hurón','Roedor'].map(s=>`<option${s===p.sp?' selected':''}>${s}</option>`).join('')}</select></label><label>Raza<input name="breed" value="${esc(p.breed)}" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option${p.sex==='Macho'?' selected':''}>Macho</option><option${p.sex==='Hembra'?' selected':''}>Hembra</option></select></label><label>Fecha de nacimiento<input type="date" name="birth" value="${esc(p.birth)}" required></label><label>Peso (${p.sp==='Ave'?'g':'kg'})<input name="weight" inputmode="decimal" value="${p.weight?(p.sp==='Ave'?Math.round(p.weight*1000):String(p.weight).replace('.',',')):''}"></label><label class="check"><input type="checkbox" name="neut" ${p.neut?'checked':''}> Castrado/a</label>${a==='editpet'?`<label class="check"><input type="checkbox" name="dead" ${p.dead?'checked':''}> Fallecido/a (no recibe recordatorios)</label>${p.photo?'<label class="check"><input type="checkbox" name="nophoto"> Quitar la foto</label>':''}`:''}</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
-  case 'gnuevo':modal(`${mh('Nuevo ingreso a guardería')}<form data-form="guarderia"><div class="fg"><label class="full">Mascota<select name="pet">${petOpts()}</select></label><label>Retiran el día<input type="date" name="until" value="${D(2)}" required></label><label>Tarifa por noche<input type="number" name="rate" min="0" value="${(svc('Guardería (por noche)')||{price:22000}).price}" required></label><label class="full">Alimentación, medicación y cuidados<textarea name="notes" placeholder="Qué come y cuándo, medicación, miedos, a quién llamar…"></textarea></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar ingreso</button></div></form>`);break;
+  case 'gnuevo':modal(`${mh('Nuevo ingreso a guardería')}<form data-form="guarderia"><div class="fg"><label class="full">Mascota${petPick()}</label><label>Retiran el día<input type="date" name="until" value="${D(2)}" required></label><label>Tarifa por noche<input type="number" name="rate" min="0" value="${(svc('Guardería (por noche)')||{price:22000}).price}" required></label><label class="full">Alimentación, medicación y cuidados<textarea name="notes" placeholder="Qué come y cuándo, medicación, miedos, a quién llamar…"></textarea></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar ingreso</button></div></form>`);break;
   case 'gsalida':{const g=S.boarding.find(x=>x.id===id),n=Math.max(1,diff(TODAY,g.since));modal(`${mh('Salida de '+pet(g.petId).name)}<form data-form="gsalida" data-id="${id}"><p>${n} noche${n>1?'s':''} × ${money(g.rate)} = <b>${money(n*g.rate)}</b>. Se carga a la cuenta del dueño para cobrar en mostrador.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar salida</button></div></form>`);break}
   case 'editprod':prodModal(id);break;
   case 'editsvc':{const s=id?S.services.find(x=>x.id===id):{name:'',price:''};modal(`${mh(id?'Editar servicio':'Nuevo servicio')}<form data-form="svc" data-id="${id||''}"><div class="fg"><label class="full">Nombre<input name="name" value="${esc(s.name)}" required></label><label>Precio<input name="price" type="number" min="0" value="${s.price}" required></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
@@ -2260,7 +2414,7 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'avisado':{const r=reminders().find(x=>x.id===id);S.notified[id]={date:TODAY,ch:'WhatsApp'};if(r)log(`Avisó a ${client(pet(r.petId).clientId).name} por la ${prod(r.prod).name.toLowerCase()} de ${pet(r.petId).name}`);save();render();toast('Marcado como avisado');break}
   case 'ap':{const k=b.dataset.k;P[k]=b.dataset.v;saveP();render();break}
   case 'tmove':{const i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=P.tiles.length)break;const t=P.tiles[i];P.tiles[i]=P.tiles[j];P.tiles[j]=t;saveP();render();const nb=document.querySelector(`[data-act=tmove][data-i="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-act=tmove][data-i="${j}"]`);if(nb)nb.focus();break}
-  case 'apreset':{const keep={product:P.product,clinic:P.clinic,branchId:P.branchId};P=Object.assign(DEFAULT_P(),keep);saveP();render();toast('Apariencia restablecida');break}
+  case 'apreset':{const keep={product:P.product,clinic:P.clinic,branchId:P.branchId};P=Object.assign(DEFAULT_P(),keep);saveP();applyP();render();toast('Apariencia restablecida');break}
   case 'reset':closeMenu();modal(`${mh('Reiniciar datos de ejemplo')}<p>Elegí cómo arrancar. ${CL.on?'<b>Ojo: los datos están en la nube, así que esto cambia los datos de todos los que usan el sistema.</b>':'Se borra todo lo que cargaste en este navegador; tu apariencia se mantiene.'}</p><div style="display:grid;gap:8px;margin-top:10px"><button class="petcard" data-act="doreset"><b>Con datos de ejemplo</b><span class="small">Clientes, turnos, internados y 90 días de ventas inventados, para recorrer todo.</span></button><button class="petcard" data-act="doempty"><b>Vacío, para cargar mis datos</b><span class="small">Sin clientes ni movimientos. Quedan productos, servicios, proveedores y agendas de ejemplo para editar.</span></button></div><div class="mf"><button class="btn" data-act="close">Cancelar</button></div>`);break;
   case 'doempty':{S=seed();migrate7(S);for(const k of ['clients','pets','visits','apps','appts','queue','hosp','boarding','charges','cash','sales','purchases','messages','log'])S[k]=[];S.hist={b1:{},b2:{}};S.notified={};S.cajaOpen={};S.ticket={b1:0,b2:0};S.branches=S.branches.slice(0,1);S.cols=S.cols.filter(c=>(c.br||'b1')==='b1');S.settings.onlineCols=S.settings.onlineCols.filter(id=>S.cols.some(c=>c.id===id));P.branchId='';saveP();U.cart=[];U.saleClient='';U.appC='';U.petId=null;U.clientId=null;save();closeModal();go('inicio');toast('Listo: sistema vacío para cargar tus datos');break}
   case 'doreset':S=seed();migrate7(S);U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
@@ -2314,6 +2468,12 @@ function tplStore(){const f=$('form[data-form=tpl]');if(!f)return;const k=f.data
 document.addEventListener('input',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')){tplPreview();const sv=$('#tplsave');if(sv)sv.textContent='Guardando…';clearTimeout(U.tplT);U.tplT=setTimeout(tplStore,600)}
   if(t.matches&&t.matches('[data-tplfooter]')){S.settings.mailStyle=Object.assign({},S.settings.mailStyle,{footer:t.value});tplPreview();clearTimeout(U.tplT2);U.tplT2=setTimeout(save,600)}
   if(t.matches&&t.matches('[data-tplcolor]')){S.settings.mailStyle=Object.assign({},S.settings.mailStyle,{accent:t.value});document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('on',x.dataset.c.toLowerCase()===t.value.toLowerCase()));tplPreview();clearTimeout(U.tplT2);U.tplT2=setTimeout(save,600)}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.matches&&(t.matches('[data-ctq]')||t.id==='ctq')){const q=norm(t.value.trim()),root=t.id==='ctq'?$('#modal'):$('#main');let n=0;
+    root.querySelectorAll(t.id==='ctq'?'.ctopt':'.ctrow').forEach(r=>{const ok=!q||q.split(/\s+/).every(w=>r.dataset.s.includes(w));r.hidden=!ok;if(ok)n++});
+    if(t.id==='ctq'){root.querySelectorAll('.ctgrp').forEach(g=>g.hidden=![...g.querySelectorAll('.ctopt')].some(o=>!o.hidden));const no=$('#ctnone');if(no)no.hidden=!!n}
+    else{const no=$('#main .ctnone');if(no){no.hidden=!!n;if(!n)no.textContent='No hay plantillas con ese filtro.'}}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ctq'){const o=[...document.querySelectorAll('#modal .ctopt')].find(x=>!x.hidden);if(o){e.preventDefault();o.click()}}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')&&(t.name==='subject'||t.name==='body'))U.tplField=t.name});
 function remListModal(d){U.remFrom=d;const all=remAll(d),n=all.filter(a=>!a.rem).length;
   modal(`${mh('Recordar turnos '+diaDe(d))}<p class="small" style="margin-top:0">${all.length?`${n} sin recordar de ${all.length}. Tocá Recordar y elegí por dónde avisar.`:''}</p>${all.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${a.start} ${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${esc(colName(a.col))} · ${esc(c.name)}${c.tel?' · '+esc(c.tel):''}</div>${a.rem?`<div style="margin-top:4px">${pill([remTxt(a.rem),'ok'])}</div>`:''}</div><button class="btn sm${a.rem?'':' pri'}" data-act="recordar" data-id="${a.id}" data-from="list">${a.rem?'Otra vez':'Recordar'}</button></div>`}).join('')||'<p class="small">No hay turnos pendientes para recordar.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
@@ -2333,6 +2493,7 @@ function abrirCaja(){modal(`${mh('Abrir caja chica')}<form data-form="abrircaja"
 document.addEventListener('submit',async e=>{
   e.preventDefault();
   const f=e.target,fd=Object.fromEntries(new FormData(f)),who=ME().name;
+  {const pq=f.querySelector('[data-ppq]');if(pq&&!fd.pet){toast('Elegí el paciente de la lista');pq.focus();ppOpen(pq);return}}
   const num=s=>parseFloat(String(s||'').replace(',','.'));
   switch(f.dataset.form){
   case 'login':{const lg=norm((fd.u||'').trim()),u=S.users.find(x=>x.active&&(norm(x.login||'')===lg||(x.email&&norm(x.email)===lg))),er=f.querySelector('.lgerr');
@@ -2345,8 +2506,10 @@ document.addEventListener('submit',async e=>{
     const fl=await storeFiles(f.querySelector('[name=files]').files),text=[(fd.note||'').trim(),fl.text].filter(Boolean).join('\n\n');
     let w=num(fd.peso);const probs=probsOf(p);let np=null;
     const tagged=probs.filter(x=>fd['pr_'+x.id]);
-    if(!text&&isNaN(w)&&!fd.temp&&!fd.fc&&!fd.fr&&!tagged.length&&!(fd.newprob||'').trim()&&!fl.files.length){toast('Escribí la evolución');break}
-    if((fd.newprob||'').trim()){np={id:uid(),name:fd.newprob.trim(),status:'activo',since:TODAY,resolved:''};probs.push(np);tagged.push(np)}
+    let extra=[];try{extra=JSON.parse(fd.newprobs||'[]')}catch(_){}if((fd.newprob||'').trim())extra.push(fd.newprob.trim());if((fd.probq||'').trim()&&!extra.some(x=>norm(x)===norm(fd.probq)))extra.push(fd.probq.trim());
+    if(!text&&isNaN(w)&&!fd.temp&&!fd.fc&&!fd.fr&&!tagged.length&&!extra.length&&!fl.files.length){toast('Escribí la evolución');break}
+    for(const n of extra){const ex=probs.find(x=>norm(x.name)===norm(n));if(ex){if(ex.status==='resuelto'){ex.status='activo';ex.resolved=''}if(!tagged.includes(ex))tagged.push(ex)}else{np={id:uid(),name:n,status:'activo',since:TODAY,resolved:''};probs.push(np);tagged.push(np)}}
+    U.psugNo=null;
     if(!isNaN(w)){if(p.sp==='Ave')w=w/1000;p.weight=w}
     const v={br:BR(),id:uid(),petId:p.id,date:TODAY,time:nowT(),prof:fd.prof||who,motivo:(fd.motivo||'').trim()||'Evolución',note:text,files:fl.files,peso:isNaN(w)?null:w,temp:isNaN(num(fd.temp))?null:num(fd.temp),fc:fd.fc||null,fr:fd.fr||null,probs:tagged.map(x=>x.name)};
     const dst=f.dataset.asest==='1'?detectStudy(fd.motivo,text):null;if(dst){v.kind='estudio';if(!(fd.motivo||'').trim()||norm(fd.motivo)==='evolucion'||norm(fd.motivo)===norm(dst.name))v.motivo=dst.name}
@@ -2391,7 +2554,7 @@ document.addEventListener('submit',async e=>{
     U.attend=null;U.epSel=ep.id;log(`Cargó una evolución de ${p.name} (${ep.title})`);save();closeModal();render();toast(applied.length?`Guardado. Próxima dosis: ${fmt(addDays(TODAY,applied[0].every))}`:'Evolución guardada');break}
   case 'evoquick':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if(U.attend&&U.attend.petId===p.id){if(U.fromAppt){const ap=S.appts.find(x=>x.id===U.fromAppt);if(ap)ap.status='atendido'}if(U.fromQueue){const q=S.queue.find(x=>x.id===U.fromQueue);if(q)q.status='atendido'}U.fromAppt=U.fromQueue=null;U.attend=null}S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Evolución',note:fd.note.trim(),files:[]});log(`Evolucionó a ${p.name} (${e.title})`);save();render();toast('Evolución guardada');break}
   case 'epclose':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);if((fd.sum||'').trim())S.visits.push({br:BR(),id:uid(),petId:p.id,episodeId:e.id,date:TODAY,time:nowT(),prof:who,motivo:'Cierre',note:fd.sum.trim(),files:[]});for(const x of probsOf(p))if(fd['res_'+x.id]){x.status='resuelto';x.resolved=TODAY}e.status='cerrado';e.end=TODAY;log(`Cerró el episodio ${e.title} de ${p.name}`);save();closeModal();render();toast('Episodio cerrado');break}
-  case 'probadd':{const p=pet(U.petId),x={id:uid(),name:fd.name.trim(),status:fd.chron?'cronico':'activo',since:TODAY,resolved:''};probsOf(p).push(x);log(`Agregó el problema ${x.name} a ${p.name}`);const wasOpen=pmOpen();save();render();if(wasOpen){U.pmFocus=true;openProbMan()}toast('Problema agregado');break}
+  case 'probadd':{const p=pet(U.petId),nm0=fd.name.replace(/ \(resuelto\)$/,'').trim(),ex0=probsOf(p).find(x=>norm(x.name)===norm(nm0));if(ex0){if(ex0.status==='resuelto'){ex0.status=fd.chron?'cronico':'activo';ex0.resolved='';log(`Reactivó el problema ${ex0.name} de ${p.name}`);const wo=pmOpen();save();render();if(wo){U.pmFocus=true;openProbMan()}toast('Problema reactivado')}else toast(`${p.name} ya tiene ese problema`);break}const x={id:uid(),name:nm0,status:fd.chron?'cronico':'activo',since:TODAY,resolved:''};probsOf(p).push(x);log(`Agregó el problema ${x.name} a ${p.name}`);const wasOpen=pmOpen();save();render();if(wasOpen){U.pmFocus=true;openProbMan()}toast('Problema agregado');break}
   case 'proc':{const e=S.episodes.find(x=>x.id===f.dataset.id),p=pet(e.petId);S.procs.push({id:uid(),petId:p.id,episodeId:e.id,date:fd.date,type:fd.type,name:fd.name.trim(),detail:(fd.detail||'').trim()});log(`Registró ${fd.type.toLowerCase()} de ${p.name}: ${fd.name.trim()}`);save();closeModal();render();toast('Guardado');break}
   case 'evedit':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const nm=(fd.motivo||'').trim(),nn=(fd.note||'').trim();if(!nn){toast('El texto no puede quedar vacío');break}
     if(nm===(v.motivo||'')&&nn===evBody(v)){closeModal();break}
@@ -2399,7 +2562,7 @@ document.addEventListener('submit',async e=>{
     log(`Editó ${evTitle(v)} de ${pet(v.petId).name}`);U.openEv=v.id;save();closeModal();render();toast('Cambios guardados');break}
   case 'evattach':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const fl=await storeFiles(f.querySelector('[name=files]').files);if(!fl.files.length&&!fl.text){toast('Elegí un archivo');break}
     v.files=(v.files||[]).concat(fl.files);if(fl.text)v.note=[evBody(v),fl.text].filter(Boolean).join('\n\n');log(`Adjuntó ${fl.files.map(x=>x.name).join(', ')||'texto'} a ${evTitle(v)} de ${pet(v.petId).name}`);U.openEv=v.id;save();closeModal();render();hydrate();toast('Archivo adjuntado');break}
-  case 'evprobs':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const p=pet(v.petId),ps=probsOf(p),names=ps.filter(x=>fd['p_'+x.id]).map(x=>x.name),np=(fd.np||'').trim();
+  case 'evprobs':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;const p=pet(v.petId),ps=probsOf(p),names=ps.filter(x=>fd['p_'+x.id]).map(x=>x.name),np=(fd.np||'').replace(/ \(resuelto\)$/,'').trim();
     if(np){if(!ps.some(x=>norm(x.name)===norm(np)))ps.push({id:uid(),name:np,status:'activo',since:v.date,resolved:''});if(!names.some(x=>norm(x)===norm(np)))names.push(ps.find(x=>norm(x.name)===norm(np)).name)}
     v.probs=names;log(`Asoció ${evTitle(v)} de ${p.name} a: ${names.join(', ')||'ningún problema'}`);U.openEv=v.id;save();closeModal();render();toast('Problemas actualizados');break}
   case 'evvoid':{const v=S.visits.find(x=>x.id===f.dataset.id);if(!v)break;v.void={date:TODAY,time:nowT(),who,reason:(fd.reason||'').trim()};log(`Anuló ${evTitle(v)} de ${pet(v.petId).name}: ${v.void.reason}`);U.openEv=v.id;save();closeModal();render();toast('Registro anulado');break}
@@ -2475,13 +2638,19 @@ document.addEventListener('submit',async e=>{
     S.appts.push({id:uid(),br,date,start,col:col.id,petId:p.id,type:fd.type+(fd.note?' · '+fd.note.trim():''),dur:30,status:'pedido',online:true});
     log(`Pedido de turno desde la app: ${p.name} (${client(p.clientId).name}), ${fmtS(date)} ${start}`);U.appMsg=`¡Listo! Pediste turno para ${p.name} el ${fmtS(date)} a las ${start}. Te van a confirmar por WhatsApp.`;save();render();toast('Turno pedido desde la app');break}
   case 'egreso':S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:+fd.amount,pay:fd.pay,concept:fd.concept});log(`Registró un egreso de ${money(+fd.amount)}: ${fd.concept}`);save();closeModal();render();toast('Egreso registrado');break;
+  case 'ctsave':{const gen=f.dataset.s==='gen',id0=f.dataset.id,name=(fd.name||'').trim(),text=(fd.text||'').trim();if(!name||!text){toast('Completá el nombre y el texto');break}if(gen&&!can('admin'))break;
+    S.ctpl=S.ctpl||[];let t=id0?S.ctpl.find(x=>x.id===id0):null;
+    if(t){if((!t.owner&&!can('admin'))||(t.owner&&t.owner!==ME().id))break;Object.assign(t,{name,cat:fd.cat,title:(fd.title||'').trim(),text,by:who,updated:TODAY})}
+    else{t={id:uid(),owner:gen?'':ME().id,cat:fd.cat,name,title:(fd.title||'').trim(),text,by:who,updated:TODAY};S.ctpl.push(t)}
+    log(`${id0?'Editó':'Creó'} la plantilla ${gen?'general ':''}«${name}»`);save();closeModal();render();toast(id0?'Plantilla guardada':gen?'Plantilla general creada':'Plantilla guardada en «Mis plantillas»');break}
   case 'mailcfg':{const t=k=>(fd[k]||'').trim();S.settings.mail={fromName:t('fromName'),replyTo:t('replyTo'),sender:t('sender'),service:t('service'),template:t('template'),key:t('key')};log('Actualizó la configuración de email');save();render();toast(mailOn()?'Guardado: ya podés mandar un email de prueba':'Guardado. Falta completar el servicio de envío para que los emails salgan');break}
-  case 'clinica':P.clinic=fd.clinic.trim()||P.clinic;P.product=fd.product.trim()||P.product;saveP();log('Actualizó los datos de la veterinaria');save();render();toast('Datos guardados');break;
+  case 'clinica':P.clinic=fd.clinic.trim()||P.clinic;P.product=fd.product.trim()||P.product;S.settings.clinic=P.clinic;S.settings.product=P.product;saveP();log('Actualizó los datos de la veterinaria');save();render();toast('Datos guardados');break;
   }
 });
 
 document.addEventListener('input',e=>{
-  if(e.target.form&&e.target.form.dataset&&e.target.form.dataset.form==='evonew'&&['motivo','note'].includes(e.target.name))updHint(e.target.form);
+  if(e.target.form&&e.target.form.dataset&&e.target.form.dataset.form==='evonew'&&['motivo','note'].includes(e.target.name)){updHint(e.target.form);updProbSug(e.target.form)}
+  if(e.target.name&&/^pr_/.test(e.target.name)&&e.target.form)probRefresh(e.target.form);
   {const t=e.target;if(t.form&&t.form.classList&&t.form.classList.contains('composer')&&['note','motivo','name'].includes(t.name)){if(!U.draft||U.draft.pid!==U.petId)U.draft={pid:U.petId};const k=t.form.dataset.form;if(t.name==='note')U.draft[k]=t.value;if(t.name==='motivo')U.draft.motivo=t.value;if(t.name==='name')U.draft.estname=t.value;clearTimeout(U.dT);U.dT=setTimeout(saveDraft,400)}}
   const t=e.target;
   if(t.id==='q'){U.q=t.value;$('#plist').innerHTML=U.cliTab==='mascotas'?listPets():listClients()}
