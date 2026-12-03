@@ -560,7 +560,11 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .vhm{display:block;flex:none;color:var(--accent)}
 .vhw{font-weight:800;letter-spacing:-.4px;color:var(--ink)}
 .vhw span{color:var(--accent-fg)}
-.homeb.vhb{border:0;background:none;width:42px;height:42px;padding:0;border-radius:12px}
+.homeb.vhb{border:0;background:none;width:auto;height:42px;padding:0 4px 0 0;border-radius:12px;display:flex;align-items:center;gap:8px}
+.homeb.vhb .vhw{font:800 20px 'Space Grotesk',Inter,sans-serif;letter-spacing:-.4px}
+.tsep{width:1px;height:28px;background:var(--line);flex:none;margin:0 2px}
+:root[data-menu=fijo] .tsep{display:none}
+@media (max-width:720px){.homeb.vhb .vhw,.tsep{display:none}}
 .homeb.vhb:hover .vhm{transform:scale(1.06)}
 .homeb.vhb .vhm{transition:transform .15s}
 .mprod .vhw{font-size:16px}
@@ -674,7 +678,7 @@ body.locked{overflow:hidden}
   <aside class="side" id="side" aria-label="Menú principal"></aside>
   <div>
     <header class="top">
-      <button class="hamb" type="button" data-act="openmenu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="homeb vhb" type="button" data-act="go" data-v="inicio" aria-label="VetHub: ir al inicio" title="Inicio"><svg class="vhm" width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="currentColor"/><g style="fill:var(--vhfg,#fff)"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="currentColor"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g></svg></button>
+      <button class="hamb" type="button" data-act="openmenu" aria-label="Abrir menú"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="homeb vhb" type="button" data-act="go" data-v="inicio" aria-label="VetHub: ir al inicio" title="Inicio"><svg class="vhm" width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="currentColor"/><g style="fill:var(--vhfg,#fff)"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="currentColor"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g></svg><span class="vhw">Vet<span>Hub</span></span></button><span class="tsep" aria-hidden="true"></span>
       <span class="tbrand hamb-brand" id="tbrand"></span>
       <div class="gqw"><input id="gq" type="search" placeholder="Buscar mascota, dueño, DNI o teléfono" aria-label="Buscar en todo el sistema" autocomplete="off" aria-controls="srch"><div class="srch" id="srch" role="listbox"></div></div>
       <span class="cloudst" id="cloudst" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.5 4.5 0 0 0 7 18z"/></svg></span><span class="bellw"><button class="bell" type="button" data-act="notif" id="bell" aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden></span></button><div class="npanel" id="npanel" hidden role="dialog" aria-label="Notificaciones"></div></span>
@@ -749,7 +753,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   for(const[id,,color,on]of TILES)if(!P.tiles.some(t=>t.id===id))P.tiles.push({id,color,on});
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
-const APP_VER='3/12 18:40 · VetHub';
+const APP_VER='3/12 18:55 · VetHub';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
