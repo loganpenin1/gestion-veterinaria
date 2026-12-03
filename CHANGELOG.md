@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.9.2 — 3 de diciembre de 2026
+- Panel de veterinarias (soporte y quien trabaja en varias): botón para pasar de modo claro a oscuro.
+
 ## 0.9.1 — 3 de diciembre de 2026
 - Prefijo (Dr., Dra., Lic.) aparte del nombre: lo pone el administrador en Usuarios y permisos («editar» al lado de cada persona) y sale en historia clínica, agenda e informes. Se quitó «Nombre de pila».
 - Informes: «Firmado electrónicamente…» y el código de verificación pasan chiquitos al pie de la página; la firma queda limpia.
