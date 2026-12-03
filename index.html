@@ -483,6 +483,10 @@ button.turn:first-child{border-top:0}button.turn:hover{background:var(--soft)}bu
 .evo.void{opacity:.62}.evo.void .evoh>b{text-decoration:line-through}
 .evvoid{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--bad,#C92A2A) 9%,transparent);color:var(--bad,#C92A2A);font-size:14px}
 .evmeta{margin:8px 0 0}
+.mailst{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--soft);margin:0 0 14px;font-weight:500}
+.mailst.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.steps{padding-left:20px;line-height:1.6;margin:8px 0}.steps li{margin-bottom:6px}.steps code{background:var(--soft);padding:1px 6px;border-radius:6px;font-size:13.5px;white-space:nowrap}
+.cfgsub{font-size:15px;margin:16px 0 6px}
 .btn.pri.danger{background:var(--bad,#C92A2A);border-color:var(--bad,#C92A2A)}
 .hist{border-top:1px solid var(--line);padding:10px 0}.hist:first-of-type{border-top:0}.hist p{white-space:pre-line;margin:6px 0 0}
 #printArea{display:none}
@@ -860,6 +864,13 @@ const daysTxt=d=>d===0?'hoy':d<0?`hace ${-d} día${d===-1?'':'s'}`:`en ${d} día
 const waNum=t=>{let d=String(t||'').replace(/\D/g,'');if(d.startsWith('549'))return d;if(d.startsWith('54'))return '549'+d.slice(2);return '549'+d.replace(/^0/,'')};
 const waLink=(c,txt)=>`https://wa.me/${waNum(c.tel)}?text=${encodeURIComponent(txt)}`;
 const apBr=a=>S.branches.find(b=>b.id===(a.br||'b1'))||{};
+const mailCfg=()=>S.settings.mail||{};
+const mailOn=()=>{const m=mailCfg();return !!(m.service&&m.template&&m.key)};
+const mailFrom=()=>mailCfg().fromName||P.clinic||'Veterinaria';
+const mailNote=()=>{const m=mailCfg();return mailOn()?`El email sale${m.sender?' desde '+esc(m.sender):''} con el nombre «${esc(mailFrom())}»${m.replyTo?` y las respuestas llegan a ${esc(m.replyTo)}`:''}.`:`El email queda registrado pero todavía no sale${can('admin')?': se conecta en Configuración → Comunicaciones':''}.`};
+async function sendMail(to,subject,text){const m=mailCfg();if(!mailOn())return{ok:false,sim:true};
+  try{const r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject,message:text,message_html:esc(text).replace(/\n/g,'<br>'),from_name:mailFrom(),reply_to:m.replyTo||m.sender||''}})});
+    if(r.ok)return{ok:true};const t=(await r.text().catch(()=>''))||('error '+r.status);return{ok:false,err:t.slice(0,160)}}catch(e){return{ok:false,err:'no hubo conexión con el servicio de email'}}}
 const cuando=d=>d===TODAY?'hoy':d===D(1)?'mañana':'el '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
 const diaDe=d=>d===TODAY?'de hoy':d===D(1)?'de mañana':'del '+new Date(d+'T12:00:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'numeric'}).replace(',','');
 function remText(a){const p=pet(a.petId),c=client(p.clientId),col=S.cols.find(x=>x.id===a.col)||{name:''},en=col.kind||/pelu|quir|lab|imag/i.test(col.name),br=apBr(a),tp=(a.type||'turno').toLowerCase();
@@ -1202,7 +1213,7 @@ V.avisos=()=>{
 };
 
 V.config=()=>{
-  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
+  const tabs=[['ap','Apariencia'],...(can('admin')?[['vet','Datos de la veterinaria'],['com','Comunicaciones'],['usr','Usuarios y permisos'],['datos','Importar y exportar'],['log','Actividad']]:[])];
   if(!tabs.some(t=>t[0]===U.cfgTab))U.cfgTab='ap';
   const seg=(k,opts)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<button type="button" role="radio" aria-checked="${P[k]===v}" class="${P[k]===v?'on':''}" data-act="ap" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   const vis=P.tiles.filter(t=>t.on);
@@ -1239,9 +1250,9 @@ V.config=()=>{
   const lg=S.log.filter(l=>!U.logWho||l.who===U.logWho).slice().reverse().slice(0,150);
   const logv=`<section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Registro de actividad</h2><label style="display:flex;align-items:center;gap:8px">Persona<select id="logwho" style="width:auto"><option value="">Todas</option>${who.map(w=>`<option${w===U.logWho?' selected':''}>${esc(w)}</option>`).join('')}</select></label></div>
     ${lg.map(l=>`<div class="row" style="align-items:flex-start"><div>${esc(l.what)}<div class="small">${esc(l.who)}</div></div><span class="small" style="white-space:nowrap">${l.date===TODAY?'Hoy':fmtS(l.date)} ${esc(l.time)}</span></div>`).join('')||'<p class="small">Sin actividad.</p>'}<p class="note">Cada acción queda registrada con quién la hizo y cuándo.</p></section>`;
-  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
+  const subs={ap:'Apariencia: cada usuario arma el sistema a su gusto',vet:'Datos de la veterinaria',com:'Cómo salen los emails y los mensajes a los dueños',usr:'Quién entra al sistema y qué puede hacer',log:'Quién hizo qué y cuándo',datos:'Copias de seguridad, planillas y migración desde otro sistema'};
   return `<div class="head"><div><h1>Configuración</h1><p class="sub">${subs[U.cfgTab]}</p></div></div>
-  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
+  <div class="chips">${tabs.map(([k,t])=>`<button class="chip${U.cfgTab===k?' on':''}" data-act="cfgtab" data-k="${k}">${t}</button>`).join('')}</div>${U.cfgTab==='datos'?datosHTML():U.cfgTab==='com'?comHTML():{ap,vet,usr,log:logv}[U.cfgTab]}`;
 };
 
 /* ---------- App del dueño ---------- */
@@ -1442,7 +1453,7 @@ function shareModal(v){const p=pet(v.petId),c=client(p.clientId),hasM=!!(c.email
   </fieldset>
   ${fs.length?`<fieldset class="chs"><legend>Archivos</legend>${fs.map((f,i)=>`<label class="check"><input type="checkbox" name="f${i}" checked> ${ic('file',16)} ${esc(f.name||'archivo')}</label>`).join('')}<span class="small">${fileLink(fs[0])?'Van como link al final del mensaje: el dueño los abre desde el celu.':'Sin conexión a la nube no se pueden mandar como link.'}${canFile?` <button type="button" class="lnkb" data-act="shfile" data-id="${v.id}">Mandar el archivo en sí</button>`:''}</span></fieldset>`:''}
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(shareText(v))}</textarea></label></div>
-  <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. En este prototipo el email queda registrado pero todavía no sale de verdad.</p>
+  <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. ${mailNote()}</p>
   <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`)}
 function shareFull(v,fm){const fs=(v.files||[]).filter(f=>f&&f.fid),sel=fs.filter((f,i)=>{const x=fm.querySelector(`[name=f${i}]`);return x&&x.checked}),lk=sel.map(f=>[f,fileLink(f)]).filter(x=>x[1]);
   return fm.querySelector('[name=text]').value.trim()+(lk.length?'\n\n'+lk.map(([f,u])=>`${f.name||'Archivo'}: ${u}`).join('\n'):'')}
@@ -2027,9 +2038,10 @@ document.addEventListener('click',async e=>{
   case 'shsend':{const v=S.visits.find(x=>x.id===id),fm=$('#shf');if(!v||!fm)break;const c=client(pet(v.petId).clientId),wa=fm.querySelector('[name=wa]').checked,ml=fm.querySelector('[name=mail]').checked,text=shareFull(v,fm);
     if(!fm.querySelector('[name=text]').value.trim()){toast('Escribí el mensaje');break}if(!wa&&!ml){toast('Tildá WhatsApp, email o los dos');break}
     let waOff=false;if(wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true}
-    const chs=[wa?'WhatsApp':'',ml?'Email':''].filter(Boolean);markShared(v,chs,text);
+    let mailRes=null;if(ml&&mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,`${evTitle(v)} de ${pet(v.petId).name}`,text);b.disabled=false;b.textContent='Compartir'}
+    const chs=[wa?'WhatsApp':'',ml&&(!mailRes||mailRes.ok)?'Email':''].filter(Boolean);if(!chs.length){toast(`No se pudo mandar el email: ${mailRes.err}`);break}markShared(v,chs,text);
     if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="close">Cerrar</button><a class="btn pri" href="${waLink(c,text)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);else closeModal();
-    toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?'Email registrado (simulado)':''].filter(Boolean).join(' · '));break}
+    toast([wa?'WhatsApp abierto: tocá Enviar ahí':'',ml?(mailRes?(mailRes.ok?'Email enviado':`No se pudo mandar el email: ${mailRes.err}`):'Email registrado (simulado)'):''].filter(Boolean).join(' · '));break}
   case 'evedit':{const v=S.visits.find(x=>x.id===id);if(!v||!evOwn(v))break;
     modal(`${mh('Editar texto')}<form data-form="evedit" data-id="${v.id}"><div class="fg"><label class="full">Título<input name="motivo" value="${esc(v.motivo||'')}" placeholder="Evolución"></label><label class="full">Texto<textarea name="note" style="min-height:200px">${esc(evBody(v))}</textarea></label></div><p class="note">La versión anterior queda guardada y se puede ver desde el menú, en «Ver cambios».</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar cambios</button></div></form>`);break}
   case 'evattach':{const v=S.visits.find(x=>x.id===id);if(!v)break;
@@ -2084,6 +2096,9 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
       <p class="note" style="margin-top:0">En los dos casos queda en la historia clínica, se puede imprimir y después se puede corregir desde el menú ⋯ de la epicrisis.</p>
       <p class="note">Los ${days} día${days>1?'s':''} de internación quedan para cobrar en caja${can('venta')?` (${money(days*price)})`:''}.</p>
       <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Dar de alta</button></div></form>`);break}
+  case 'mailtest':{const m=mailCfg(),to=m.replyTo||m.sender;if(!mailOn()){toast('Primero completá y guardá el servicio de envío');break}if(!to){toast('Poné un mail para respuestas para recibir la prueba');break}
+    b.disabled=true;b.textContent='Enviando…';const r=await sendMail(to,`Prueba de envío · ${mailFrom()}`,`Hola,\n\nSi te llegó este email, los recordatorios de turno y lo que compartas con los dueños ya salen de verdad desde el sistema.\n\n${mailFrom()}`);b.disabled=false;b.textContent='Enviar email de prueba';
+    if(r.ok){log('Mandó un email de prueba');toast(`Listo: revisá la bandeja de ${to}`)}else toast(`No salió: ${r.err}`);break}
   case 'episeed':{const h=S.hosp.find(x=>x.id===id),fm=b.closest('form');if(!h||!fm)break;const ta=fm.querySelector('[name=epi]');
     if(ta.value.trim()&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Ya escribiste algo: tocá de nuevo para reemplazarlo';break}
     ta.value=epicrisisText(h,{estado:fm.querySelector('[name=estado]').value.trim()||'—',ind:fm.querySelector('[name=ind]').value.trim()||'—',control:fm.querySelector('[name=control]').value});b.dataset.armed='';b.textContent='Empezar desde el texto automático';ta.focus();ta.setSelectionRange(0,0);ta.scrollTop=0;break}
@@ -2157,14 +2172,14 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
     if(!text){toast('Escribí el mensaje');break}if(!fd.wa&&!fd.mail&&!fd.sms){toast('Tildá al menos una opción: WhatsApp, email o SMS');break}
     const chs=[];let waOff=false,smsNo=false;
     if(fd.wa){const w=window.open(waLink(c,text),'_blank');if(w){try{w.opener=null}catch(_){}}else waOff=true;chs.push('WhatsApp')}
-    if(fd.mail)chs.push('Email');
+    let mailRes=null;if(fd.mail){if(mailOn()){b.disabled=true;b.textContent='Enviando…';mailRes=await sendMail(c.email,`Recordatorio de turno de ${p.name}`,text);b.disabled=false;b.textContent='Enviar recordatorio'}if(!mailRes||mailRes.ok)chs.push('Email')}
     if(fd.sms){const parts=Math.max(1,Math.ceil(text.length/160));if(S.smsCredit<parts)smsNo=true;else{S.smsCredit-=parts;chs.push('SMS')}}
-    if(!chs.length){toast('No te alcanzan los SMS: cargá más en Configuración');break}
+    if(!chs.length){toast(mailRes&&!mailRes.ok?`No se pudo mandar el email: ${mailRes.err}`:'No te alcanzan los SMS: cargá más en Configuración');break}
     const t=nowT();chs.forEach(ch=>S.messages.push({date:TODAY,time:t,clientId:c.id,ch,text,who:ME().name}));
     ap.rem={date:TODAY,time:t,ch:chs,who:ME().name};log(`Recordó el turno de ${p.name} (${fmtS(ap.date)} ${ap.start}) por ${chs.join(', ')}`);save();render();
     if(waOff)modal(`${mh('Abrí WhatsApp')}<p>El navegador no dejó abrir la ventana sola. Tocá el botón y se abre el chat de ${esc(c.name)} con el mensaje listo.</p><div class="mf"><button class="btn" data-act="${U.remFrom?'remback':'close'}">${U.remFrom?'Volver':'Cerrar'}</button><a class="btn pri" href="${waLink(c,text)}" target="_blank" rel="noopener">Abrir WhatsApp</a></div>`);
     else if(U.remFrom)remListModal(U.remFrom);else closeModal();
-    const sim=chs.filter(x=>x!=='WhatsApp');toast([fd.wa?'WhatsApp abierto: tocá Enviar ahí':'',sim.length?`${sim.join(' y ')} registrado${sim.length>1?'s':''} (simulado)`:'',smsNo?'sin crédito de SMS':''].filter(Boolean).join(' · '));break}
+    const sim=chs.filter(x=>x==='SMS'||(x==='Email'&&!mailRes));toast([fd.wa?'WhatsApp abierto: tocá Enviar ahí':'',mailRes&&mailRes.ok?'Email enviado':'',mailRes&&!mailRes.ok?`No se pudo mandar el email: ${mailRes.err}`:'',sim.length?`${sim.join(' y ')} registrado${sim.length>1?'s':''} (simulado)`:'',smsNo?'sin crédito de SMS':''].filter(Boolean).join(' · '));break}
   case 'avisado':{const r=reminders().find(x=>x.id===id);S.notified[id]={date:TODAY,ch:'WhatsApp'};if(r)log(`Avisó a ${client(pet(r.petId).clientId).name} por la ${prod(r.prod).name.toLowerCase()} de ${pet(r.petId).name}`);save();render();toast('Marcado como avisado');break}
   case 'ap':{const k=b.dataset.k;P[k]=b.dataset.v;saveP();render();break}
   case 'tmove':{const i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=P.tiles.length)break;const t=P.tiles[i];P.tiles[i]=P.tiles[j];P.tiles[j]=t;saveP();render();const nb=document.querySelector(`[data-act=tmove][data-i="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-act=tmove][data-i="${j}"]`);if(nb)nb.focus();break}
@@ -2174,6 +2189,21 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
   case 'doreset':S=seed();migrate7(S);U.cart=[];U.saleClient='';save();closeModal();go('inicio');toast('Datos de ejemplo restaurados');break;
   }
 });
+function comHTML(){const m=mailCfg(),on=mailOn();
+  return `<section class="panel" style="margin-bottom:18px"><h2>Email</h2><p class="small" style="margin-top:-4px">El dueño ve el nombre de la veterinaria como remitente. Si responde, la respuesta llega al mail para respuestas.</p>
+  <div class="mailst${on?' ok':''}">${on?`${ic('check',18)} Conectado: los emails salen de verdad${m.sender?' desde '+esc(m.sender):''}.`:'Sin conectar: los emails quedan registrados pero no salen.'}</div>
+  <form data-form="mailcfg"><div class="fg"><label>Nombre que ve el dueño<input name="fromName" value="${esc(m.fromName||P.clinic||'')}" required></label><label>Mail para respuestas<input type="email" name="replyTo" value="${esc(m.replyTo||'')}" placeholder="contacto@tuveterinaria.com"></label></div>
+  <h3 class="cfgsub">Servicio de envío</h3><p class="small" style="margin-top:0">Para probar usamos EmailJS (gratis hasta 200 emails por mes): conectás una cuenta de Gmail y los emails salen desde ahí.</p>
+  <div class="fg"><label class="full">Cuenta que envía<input type="email" name="sender" value="${esc(m.sender||'')}" placeholder="El Gmail que conectaste en EmailJS"></label><label>Service ID<input name="service" value="${esc(m.service||'')}" placeholder="service_…" autocomplete="off" spellcheck="false"></label><label>Template ID<input name="template" value="${esc(m.template||'')}" placeholder="template_…" autocomplete="off" spellcheck="false"></label><label class="full">Public Key<input name="key" value="${esc(m.key||'')}" placeholder="Está en Account → General" autocomplete="off" spellcheck="false"></label></div>
+  <details class="resd"${on?'':' open'}><summary>Cómo conectarlo (una sola vez)</summary><ol class="steps">
+   <li>Entrá a <b>emailjs.com</b> y creá una cuenta gratis.</li>
+   <li><b>Email Services → Add New Service → Gmail → Connect Account</b>, elegí tu Gmail y aceptá el permiso para enviar. Tocá <b>Create Service</b> y copiá el <b>Service ID</b>.</li>
+   <li><b>Email Templates → Create New Template</b> y completá: Subject <code>{{subject}}</code> · To Email <code>{{to_email}}</code> · From Name <code>{{from_name}}</code> · Reply To <code>{{reply_to}}</code>. En el contenido borrá todo y poné <code>{{{message_html}}}</code> (con tres llaves). Guardá y copiá el <b>Template ID</b>.</li>
+   <li><b>Account → General</b>: copiá la <b>Public Key</b>.</li>
+   <li>Pegá los tres datos acá arriba, tocá <b>Guardar</b> y después <b>Enviar email de prueba</b>.</li></ol></details>
+  <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="mailtest"${on?'':' disabled'}>Enviar email de prueba</button></div></form></section>
+  <section class="panel" style="margin-bottom:18px"><h2>Email propio de la veterinaria</h2><p class="small" style="margin:0">Más adelante cada veterinaria va a poder vincular su propio email: que los avisos salgan desde su dominio (por ejemplo turnos@suveterinaria.com.ar) o desde su Gmail con un botón «Conectar con Google». Mientras tanto salen desde la cuenta de arriba, con el nombre de la veterinaria.</p></section>
+  <section class="panel"><h2>WhatsApp</h2><p style="margin-top:0">Manual: el sistema abre WhatsApp con el mensaje escrito y vos tocás Enviar. No tiene costo.</p><p class="small" style="margin:0">El envío automático, sin abrir WhatsApp, usa la API oficial de Meta y se paga por mensaje. Por ahora está apagado.</p></section>`}
 function remListModal(d){U.remFrom=d;const all=remAll(d),n=all.filter(a=>!a.rem).length;
   modal(`${mh('Recordar turnos '+diaDe(d))}<p class="small" style="margin-top:0">${all.length?`${n} sin recordar de ${all.length}. Tocá Recordar y elegí por dónde avisar.`:''}</p>${all.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${a.start} ${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${esc(colName(a.col))} · ${esc(c.name)}${c.tel?' · '+esc(c.tel):''}</div>${a.rem?`<div style="margin-top:4px">${pill([remTxt(a.rem),'ok'])}</div>`:''}</div><button class="btn sm${a.rem?'':' pri'}" data-act="recordar" data-id="${a.id}" data-from="list">${a.rem?'Otra vez':'Recordar'}</button></div>`}).join('')||'<p class="small">No hay turnos pendientes para recordar.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
 function remModal(ap){const p=pet(ap.petId),c=client(p.clientId),hasM=!!(c.email||'').trim(),hasT=!!String(c.tel||'').replace(/\D/g,''),txt=remText(ap);
@@ -2184,7 +2214,7 @@ function remModal(ap){const p=pet(ap.petId),c=client(p.clientId),hasM=!!(c.email
    <label class="check"><input type="checkbox" name="sms" ${hasT?'':'disabled'}> SMS <span class="small">${hasT?`te quedan ${S.smsCredit}`:'sin teléfono cargado'}</span></label>
   </fieldset>
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:130px">${esc(txt)}</textarea></label></div>
-  <p class="note">WhatsApp abre el chat con el mensaje escrito: solo tocás Enviar. En este prototipo el email y el SMS quedan registrados pero todavía no salen de verdad.</p>
+  <p class="note">WhatsApp abre el chat con el mensaje escrito: solo tocás Enviar. ${mailNote()} El SMS es simulado.</p>
   <div class="mf"><button type="button" class="btn" data-act="${U.remFrom?'remback':'close'}">${U.remFrom?'Volver':'Cancelar'}</button><button type="button" class="btn pri" data-act="remsend" data-id="${ap.id}">Enviar recordatorio</button></div></form>`)}
 function vencModal(){const ven=vencidos();modal(`${mh(`Turnos vencidos (${ven.length})`)}<p class="small">Tenían turno y no vinieron. Reprogramá o avisale al dueño.</p>${ven.map(a=>{const p=pet(a.petId),c=client(p.clientId);return `<div class="row"><div><b>${esc(p.name)}</b> · ${esc(a.type)}<div class="small">${fmtS(a.date)} ${a.start} · ${esc(c.name)} · ${esc(c.tel)}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><a class="btn sm" href="${waLink(c,`Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}: ${p.name} tenía turno el ${fmtS(a.date)} para ${a.type.toLowerCase()}. ¿Te damos uno nuevo?`)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn sm pri" data-act="reprog" data-id="${a.id}">Reprogramar</button></div></div>`}).join('')||'<p class="small">No hay turnos vencidos.</p>'}<div class="mf"><button class="btn" data-act="close">Cerrar</button></div>`)}
 function abrirCaja(){modal(`${mh('Abrir caja chica')}<form data-form="abrircaja"><label>Fondo inicial en efectivo<input name="amount" type="number" min="0" value="20000" required></label><p class="note">Queda registrado quién la abrió y a qué hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Abrir caja</button></div></form>`)}
@@ -2322,12 +2352,14 @@ document.addEventListener('submit',async e=>{
   case 'nutri':{const p=pet(U.petId);p.nutri={food:fd.food.trim(),grams:+fd.grams||0,meals:Math.max(1,+fd.meals||1),notes:fd.notes.trim(),by:ME().name,date:TODAY};log(`Cargó el plan de alimentación de ${p.name}`);save();closeModal();render();toast('Plan guardado: el dueño ya lo ve en la app');break}
   case 'msg':{const c=client(f.dataset.id),text=fd.text.trim(),parts=Math.max(1,Math.ceil(text.length/160));
     if(fd.ch==='SMS'){if(S.smsCredit<parts){toast('No te alcanzan los SMS: cargá más en Configuración');break}S.smsCredit-=parts}
-    S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(`${fd.ch} enviado (simulado)`);break}
+    let real=false;if(fd.ch==='Email'&&mailOn()){const bt=f.querySelector('.btn.pri');if(bt){bt.disabled=true;bt.textContent='Enviando…'}const r=await sendMail(c.email,`Mensaje de ${mailFrom()}`,text);if(bt){bt.disabled=false;bt.textContent='Enviar'}if(!r.ok){toast(`No se pudo mandar el email: ${r.err}`);break}real=true}
+    S.messages.push({date:TODAY,time:nowT(),clientId:c.id,ch:fd.ch,text,who:ME().name});log(`Mandó un ${fd.ch} a ${c.name}`);save();closeModal();render();toast(real?'Email enviado':`${fd.ch} enviado (simulado)`);break}
   case 'apptonline':{const p=pet(U.appPet),br=U.appBr,date=U.appDate,start=fd.start;if(!start)break;
     const col=S.cols.find(c=>(c.br||'b1')===br&&S.settings.onlineCols.includes(c.id)&&!overlapsOf(c.id,date,start,30).length);if(!col){toast('Ese horario se acaba de ocupar');render();break}
     S.appts.push({id:uid(),br,date,start,col:col.id,petId:p.id,type:fd.type+(fd.note?' · '+fd.note.trim():''),dur:30,status:'pedido',online:true});
     log(`Pedido de turno desde la app: ${p.name} (${client(p.clientId).name}), ${fmtS(date)} ${start}`);U.appMsg=`¡Listo! Pediste turno para ${p.name} el ${fmtS(date)} a las ${start}. Te van a confirmar por WhatsApp.`;save();render();toast('Turno pedido desde la app');break}
   case 'egreso':S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:+fd.amount,pay:fd.pay,concept:fd.concept});log(`Registró un egreso de ${money(+fd.amount)}: ${fd.concept}`);save();closeModal();render();toast('Egreso registrado');break;
+  case 'mailcfg':{const t=k=>(fd[k]||'').trim();S.settings.mail={fromName:t('fromName'),replyTo:t('replyTo'),sender:t('sender'),service:t('service'),template:t('template'),key:t('key')};log('Actualizó la configuración de email');save();render();toast(mailOn()?'Guardado: ya podés mandar un email de prueba':'Guardado. Falta completar el servicio de envío para que los emails salgan');break}
   case 'clinica':P.clinic=fd.clinic.trim()||P.clinic;P.product=fd.product.trim()||P.product;saveP();log('Actualizó los datos de la veterinaria');save();render();toast('Datos guardados');break;
   }
 });
