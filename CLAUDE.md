@@ -7,6 +7,9 @@ VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, v
 - Publicado en: https://loganpenin1.github.io/gestion-veterinaria/ (GitHub Pages, rama `main`; tarda 1–2 min en actualizarse tras el push).
 - **Uso real:** Veterinaria Paunero (piloto con una veterinaria usándolo de verdad). Demo: «Veterinaria Dr. Klapaucius» (id `ejemplo`).
 - Historial de cambios para humanos: `CHANGELOG.md`.
+- **Leé también `docs/CONTEXTO.md`**: decisiones de producto ya tomadas, estado del piloto, cosas que ya fallaron y pendientes.
+- Se trabaja en Windows (carpeta `E:\Claude\VetHub`). Usá `python` (no `python3`) en los comandos.
+- Supabase se conecta con `.mcp.json` (servidor oficial, limitado a este proyecto). La primera vez hay que autenticarse con `/mcp` → supabase → Authenticate (lo hace Lucas en el navegador).
 
 ## Reglas que no se rompen
 1. **No borrar ni modificar datos de la Veterinaria Paunero** (vet_id `paunero`) en la base real. Para probar, usá la base falsa de `tests/` o la vete `ejemplo`.
@@ -90,7 +93,7 @@ python tests/smoke_cloud.py      # login, guardar, recargar, aviso general, cont
 python tests/actividad_soporte.py # entrar como soporte no cambia la «Última actividad» de la vete
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.
-- Correr las dos pruebas antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.
+- Correr `smoke_local.py` y `smoke_cloud.py` antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.
 
 ## Flujo de trabajo sugerido
 1. Entender el pedido. Si es ambiguo, preguntar una cosa concreta.

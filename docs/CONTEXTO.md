@@ -1,0 +1,93 @@
+# VetHub: contexto y decisiones
+
+Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no deshacer decisiones que ya se tomaron con Lucas. Se escribió al mudar el proyecto del chat de Claude a Claude Code (diciembre de 2026, versión 0.12.6).
+
+## Cómo trabaja Lucas
+- **Perfil y estilo:**
+  - Es médico, no programador. Prueba todo él mismo, en la PC y en el celu, y manda capturas.
+  - Habla en rioplatense y le gusta la honestidad: si algo es mala idea o tiene un costo, decíselo.
+- **Cómo pide las cosas:**
+  - Pide cambios chicos y visuales, de a varios por mensaje. Hacelos todos y contestá con una lista corta de qué cambió.
+  - Cuando manda una captura con algo raro, primero averiguá la causa real (mirando código y, si hace falta, los datos de la demo en Supabase). Después arreglá, y contale la causa en una línea.
+- **Qué hacer en cada entrega:**
+  - Probar antes de decir «listo». Si es visual, sacar captura y mirarla.
+  - Subir la versión y escribir en el CHANGELOG, en lenguaje de usuario.
+  - Hacer push.
+  - Avisarle qué tiene que mirar.
+- **Le preocupa que algo se rompa.** Ante la duda, cambio mínimo y prueba.
+
+## Decisiones de producto (no cambiar sin hablarlo)
+### Usuarios, soporte y seguridad
+- **Usuario de soporte:**
+  - El soporte (`admin`, `sup:true`) entra a cualquier vete de dos formas. En «modo soporte» lo que hace no aparece en la actividad de la vete. En «control total» aparece como «Administración».
+  - El dueño de la vete no ve la actividad de soporte.
+  - Los guardados de soporte no cuentan como «Última actividad» (`updated_by='soporte~…'`).
+- **Sin 2FA** para usuarios: es molesto para una vete.
+- **Login:** usuario y contraseña, no email.
+  - Internamente cada usuario tiene un email ficticio `login@cuentas.…`.
+  - El email real de contacto va aparte, en `cuentas.email_contacto` / «Mi perfil».
+- **Olvidé mi contraseña:** manda un código al email de contacto (función `recupero`). Si el usuario no cargó email, tiene que pedirle al administrador.
+- **Prefijo (Dr./Dra./Lic./Enf./ninguno):**
+  - Se elige en la configuración de usuarios y se guarda aparte (`u.pre`, `u.nom`). El nombre visible es `withPre(pre, nom)`.
+  - En la firma, el prefijo sale siempre del perfil (`sigName`, `sigDisp`).
+  - Al renombrar, el nombre viejo queda en `u.alias` para que los registros viejos sigan encontrando a la persona (`userByName`).
+- **Firma electrónica:**
+  - Dibujo o foto, más nombre, matrícula y aclaración.
+  - Queda un hash del contenido para verificar que no cambió. No es firma digital con certificado, y así se le dice al usuario.
+  - En el PDF, «Firmado electrónicamente» va chiquito, casi al pie.
+### Agenda
+- **Agendas:** cada agenda es una columna. Puede ser una persona, un servicio o un lugar.
+  - Al crear un usuario se tilda si tiene agenda; viene tildado salvo para Administración.
+  - Días y horarios por agenda, con ausencias (vacaciones, congreso).
+- **Qué columnas se ven en el día:**
+  - No se muestran las agendas que ese día de la semana no atienden.
+  - Si atienden pero no vienen (ausencia), se ven en gris con el motivo.
+  - Si atienden, se ven aunque no tengan turnos.
+- **Guardias:** opcionales por vete (no todas tienen).
+  - Se activan con un tilde al pie de «Gestionar agendas».
+  - Tienen su propio botón «Gestionar guardias», su propia ventana y su propio color (`--guard`, azul), distinto del color de la vete.
+  - Hay columna «Guardia» en la agenda del día.
+- **Botón «Recordar (n)»:** naranja, a la izquierda de Día/Semana, para que las flechas de fecha no se muevan. Verde cuando ya se recordó a todos.
+### Avisos y emails
+- **Recordatorios por email:**
+  - Turnos, vacunas y desparasitaciones, el día anterior.
+  - Automáticos vienen desactivados por defecto; los activa cada vete.
+  - Salen todos los días a las 10:00 (cron).
+  - El email automático tiene que ser idéntico al manual: por eso `avisos/render.js` se genera desde `index.html` con `build.py`.
+- **Email del sistema:**
+  - Hay uno solo para todas las vetes. Cada vete pone su nombre y su email para respuestas.
+  - El email personal de Lucas nunca aparece en lo que reciben los dueños.
+- **WhatsApp:** se manda con link `wa.me`. No permite texto de link «lindo»; para links cortos haría falta un dominio propio (pendiente).
+### Otros
+- **Apariencia:** cada usuario puede elegir tema claro u oscuro, ordenar los cuadros del inicio arrastrando y ocultar la línea de la hora.
+- **Panel de soporte (tuerca):**
+  - Emails del mes y espacio de la base y de archivos contra el plan gratis.
+  - Quién usa más, vetes dormidas (más de 7 días sin uso) y aviso general para todas.
+  - Copias de seguridad.
+- **Versión** visible abajo a la derecha en la pantalla de veterinarias.
+
+## Estado del piloto (Paunero)
+- Usuaria real: una veterinaria con rol de administradora. **No tocar sus datos.**
+- **Pendiente de Lucas:** activar en EmailJS «Allow EmailJS API for non-browser applications». Sin eso no salen los emails automáticos ni los de «olvidé mi contraseña».
+- **Pendiente de la usuaria:** cargar su email en «Mi perfil».
+
+## Cosas que ya mordieron (para no repetir)
+- **Estilos y layout:**
+  - `.chip` está declarado después de otras reglas: un estilo nuevo para un chip necesita más especificidad (`.chip.miClase`). Lo mismo pasó con `.btn.remb`.
+  - En la barra de la agenda los controles van con `margin-left:auto` para no saltar de línea.
+- **Arrastrar para ordenar:** si se mueve el elemento en el DOM durante el arrastre, se pierde el «pointer capture». Los listeners van en `document`.
+- **Sincronización:**
+  - Si el orden de algo guardado cambia sin cambios reales (ej.: lista de colecciones), se suben cambios en loop y aparece el aviso de «cambios sin guardar» al cerrar. Ordenar antes de guardar.
+  - Después de un corte de conexión, el estado pasa a `ok` sin pasar por `error`: el pull se dispara si `CL.downAt` está seteado.
+- **Formularios:** leer los campos de un modal **antes** de `closeModal()`.
+- **Pruebas con `file://`:** el `localStorage` a veces se borra al recargar. Por eso las pruebas esperan a `CL.ready` y usan pausas.
+- **Supabase:**
+  - Los secretos de funciones edge no se pueden cargar desde el conector sin que Lucas los tipee; por eso la clave del cron vive en la tabla `config_privada` (sin políticas RLS).
+  - `execute_sql` con varias sentencias devuelve solo el resultado de la última.
+
+## Ideas y pendientes (por prioridad aproximada)
+1. Sync por partes y archivos a Supabase Storage (hoy todo en base64 dentro de `registros`): es lo que más va a limitar cuando haya muchas vetes o muchas fotos.
+2. Arranque sin conexión (service worker).
+3. Dominio propio (links cortos, emails desde el dominio).
+4. Facturación electrónica ARCA (se investigó cómo lo hace MyVete).
+5. Precios y planes. Hay borrador de términos y privacidad en un doc aparte.
