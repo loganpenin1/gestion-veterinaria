@@ -52,6 +52,13 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
   - Tienen su propio botón «Gestionar guardias», su propia ventana y su propio color (`--guard`, azul), distinto del color de la vete.
   - Hay columna «Guardia» en la agenda del día.
 - **Botón «Recordar (n)»:** naranja, a la izquierda de Día/Semana, para que las flechas de fecha no se muevan. Verde cuando ya se recordó a todos.
+### Internación
+- **Indicaciones por tipo** (`h.plan`, campo `k`): `int` cada X h, `once` dosis única, `prn` si hace falta, `cri` infusión continua, `flu` fluidoterapia, `ctl` control. Las viejas no tienen `k` (texto libre en `dose`, horarios fijos en `times`) y se siguen mostrando igual.
+  - Los horarios de cada día salen de `indSlots(l, fecha)` a partir de `start` y `every` (o `chk` para los controles de infusión y fluidos), cortando en `until` y `off.at`.
+  - Lo dado sigue en `h.given['id|fecha|hora']`.
+- **Nunca se borra una indicación que tuvo dosis:** se suspende (`off`, con quién, cuándo y motivo). «Cambiar» suspende la anterior y crea una nueva con `prev`. «Borrar» es solo para cargas por error sin dosis.
+- **Cálculos** (`indCalc`): con el peso del paciente y la concentración opcional. Comprimidos en cuartos. Goteo: macrogotero 20 gotas/mL, microgotero 60.
+
 ### Avisos y emails
 - **Recordatorios por email:**
   - Turnos, vacunas y desparasitaciones, el día anterior.

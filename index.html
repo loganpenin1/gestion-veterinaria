@@ -219,6 +219,22 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .dose.done{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
 .dose.late{border-color:var(--bad);color:var(--bad)}
 .dose.na{opacity:.45}
+.dose.prn{border-style:dashed;color:var(--accent-fg)}
+.drh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dra{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-left:auto}
+.dra .lnkb{margin:0;font-size:12.5px;padding:2px 4px}.dra .lnkb.danger{color:var(--bad)}
+.drug.off>.drh b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.7}.drug.off .doses{opacity:.6}
+.droff{color:var(--bad)}
+.ktag{display:inline-block;padding:1px 7px;border-radius:99px;font:700 10.5px Inter,sans-serif;letter-spacing:.02em;text-transform:uppercase;vertical-align:2px;background:color-mix(in srgb,var(--c,var(--muted)) 14%,transparent);color:var(--c,var(--muted))}
+.k-once{--c:light-dark(#4C3BB0,#B197FC)}.k-prn{--c:light-dark(#D9480F,#FFA94D)}.k-cri{--c:light-dark(#0B7285,#3BC9DB)}.k-flu{--c:light-dark(#1864AB,#74C0FC)}.k-ctl{--c:light-dark(#5C940D,#A9E34B)}
+.indf [hidden]{display:none!important}
+.kchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.kch{position:relative}.kch input{position:absolute;opacity:0;width:1px;height:1px}
+.kch span{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font:600 13.5px Inter,sans-serif;cursor:pointer}
+.kch input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.kch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.inu{display:flex;gap:6px;align-items:center}.inu>input{flex:1;min-width:0}.inu>select{flex:0 1 auto;width:auto;min-width:0}.inu>.btn{flex-shrink:0}.inu>input[type=date],.inu>input[type=time]{flex:0 1 auto;width:auto}
+.indcalc{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .pos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:1020px){.pos{grid-template-columns:minmax(0,1fr)}}
 .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:8px;margin-top:12px}
@@ -803,7 +819,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER='0.13.0';
+const APP_VER='0.14.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
@@ -1328,7 +1344,7 @@ V.internacion=()=>{
   const cage=n=>{const h=B(S.hosp).find(x=>x.active&&x.cage===n);if(!h)return `<div class="panel cage free"><b>Jaula ${n}</b><span>Libre</span>${canClin()?`<button class="btn sm" data-act="internar" data-cage="${n}">Internar paciente</button>`:''}</div>`;
     const p=pet(h.petId),day=diff(TODAY,h.since)+1,last=h.notes.slice(-2).reverse();
     return `<section class="panel hsec" id="h-${h.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="small">Jaula ${n} · día ${day}</span><h2 style="margin:2px 0 0"><button class="back" style="font:inherit;color:inherit;padding:0;margin:0" data-act="ficha" data-id="${p.id}">${esc(p.name)}</button></h2><div class="small">${esc(p.sp)} · ${wfmt(p)} · ${esc(h.reason)}<br>${esc(h.vet)}</div></div>${canClin()?`<button class="btn sm" data-act="alta" data-id="${h.id}">Dar de alta</button>`:''}</div>
-    <h3 style="margin-top:14px">Hoja de tratamiento de hoy</h3>${h.plan.map(l=>`<div class="drug"><b>${esc(l.drug)}</b> <span class="small">${esc(l.dose)}</span><div class="doses">${l.times.map(t=>{const k=`${l.id}|${TODAY}|${t}`,g=h.given[k],na=!g&&h.since===TODAY&&h.at&&t<h.at;return `<button class="dose${g?' done':na?' na':t<now?' late':''}" data-act="dose" data-id="${h.id}" data-k="${esc(k)}" title="${g?esc('Hecho: '+g):na?'Antes del ingreso':t<now?'Atrasada':'Pendiente'}">${g?'✓ ':''}${t}</button>`}).join('')}</div></div>`).join('')}
+    <h3 style="margin-top:14px">Hoja de tratamiento de hoy</h3>${indRows(h,p)}
     ${canClin()?`<button class="btn sm" style="margin-top:8px" data-act="indic" data-id="${h.id}">Agregar indicación</button>`:''}
     <h3 style="margin-top:16px">Evolución</h3>${last.map(nn=>`<div class="row" style="align-items:flex-start"><div>${esc(nn.text)}<div class="small">${fmtS(nn.date)} ${esc(nn.time)} · ${esc(nn.who)}</div></div></div>`).join('')}
     <form data-form="nota" data-id="${h.id}" style="display:flex;gap:8px;margin-top:8px"><input name="text" placeholder="Agregar evolución" aria-label="Agregar evolución" required><button class="btn">Guardar</button></form></section>`};
@@ -2157,7 +2173,7 @@ function notifsV(){const all=notifs(),me=ME().id,h=NHIST[me]||(NHIST[me]=[]);let
   if(ch){const lim=addDays(TODAY,-14);NHIST[me]=h.filter(y=>y.at.slice(0,10)>=lim).slice(0,150);saveNC()}
   const c=clrOf();return all.filter(x=>!c[x.id])}
 function myCol(){const me=ME(),sur=me.name.split(' ').pop();return S.cols.find(c=>c.user===me.id)||(me.role!=='admin'&&S.cols.find(c=>!c.kind&&c.name.includes(sur)))||null}
-function lateDoses(){const now=nowT(),out=[];for(const h of B(S.hosp).filter(x=>x.active))for(const l of h.plan)for(const t of l.times){const k=`${l.id}|${TODAY}|${t}`;if(!h.given[k]&&t<now&&!(h.since===TODAY&&h.at&&t<h.at))out.push({h,l,t,k})}return out}
+function lateDoses(){const now=nowT(),out=[];for(const h of B(S.hosp).filter(x=>x.active))for(const l of h.plan)for(const t of indSlots(l,TODAY)){const k=`${l.id}|${TODAY}|${t}`;if(!h.given[k]&&t<now&&!(h.since===TODAY&&h.at&&t<h.at))out.push({h,l,t,k})}return out}
 function notifs(){const me=ME(),col=myCol(),out=[],isRec=me.role==='rec'||can('admin');
   if(can('clin')){
     const q=inQueue().filter(x=>x.status==='espera'&&(!col||x.col===col.id)).sort((a,b)=>a.n-b.n);
@@ -2344,11 +2360,128 @@ function linkHosp(v,pid,fd){const h=fd.inthosp?activeHosp(pid):null;if(!h||v.dat
   h.notes.push({date:v.date,time:v.time||nowT(),who:v.prof,text:(v.motivo&&v.motivo!=='Evolución'?v.motivo+': ':'')+(String(v.note||'').trim()||'(sin texto)'),ev:v.id});return h}
 const hospChk=p=>{const h=activeHosp(p.id);return h?`<label class="check hospchk"><input type="checkbox" name="inthosp" checked> ${ic('bed',16)} Va a la hoja de internación${h.cage?` (jaula ${esc(h.cage)})`:''}</label>`:''};
 const hospEvs=h=>S.visits.filter(v=>(v.hosp===h.id)||(h.episodeId&&v.episodeId===h.episodeId&&v.date>=h.since&&(!h.out||v.date<=h.out))).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-function doseStats(h){const end=h.active?TODAY:(h.out||TODAY),now=nowT();return h.plan.map(l=>{let exp=0,giv=0;for(let d=h.since;d<=end;d=addDays(d,1))for(const t of l.times){if(d===h.since&&h.at&&t<h.at)continue;if(h.active&&d===TODAY&&t>now)continue;if(!h.active&&d===end&&h.outAt&&t>h.outAt)continue;exp++;if(h.given[`${l.id}|${d}|${t}`])giv++}return{l,exp,giv}})}
+function doseStats(h){const end=h.active?TODAY:(h.out||TODAY),now=nowT();return h.plan.map(l=>{let exp=0,giv=0;if(l.k==='prn'){giv=Object.keys(h.given).filter(k=>k.startsWith(l.id+'|')).length;return{l,exp:giv,giv}}
+  for(let d=h.since;d<=end;d=addDays(d,1))for(const t of indSlots(l,d)){if(d===h.since&&h.at&&t<h.at)continue;if(h.active&&d===TODAY&&t>now)continue;if(!h.active&&d===end&&h.outAt&&t>h.outAt)continue;exp++;if(h.given[`${l.id}|${d}|${t}`])giv++}return{l,exp,giv}})}
+const statTxt=x=>x.l.k==='prn'?`${x.giv} dosis dada${x.giv===1?'':'s'}`:`${x.giv} de ${x.exp} ${['cri','flu','ctl'].includes(x.l.k)?'controles':'dosis'}`;
+
+/* ---------- Indicaciones de internación ----------
+   k: int (cada X h) · once (dosis única) · prn (si hace falta) · cri (infusión continua) · flu (fluidoterapia) · ctl (control).
+   Sin k = indicación vieja: texto libre en dose y horarios fijos en times, iguales todos los días.
+   start/until/off.at son 'AAAA-MM-DDTHH:MM'. Lo dado queda en h.given['id|fecha|hora'] = 'quién hora'. */
+const IND_K=[['int','Cada X horas'],['once','Dosis única'],['prn','Si hace falta'],['cri','Infusión continua'],['flu','Fluidoterapia'],['ctl','Control']];
+const IND_TAG={once:'Única',prn:'SOS',cri:'Infusión',flu:'Fluidos',ctl:'Control'};
+const IND_PRES=['Inyectable','Comprimido','Cápsula','Suspensión o jarabe','Gotas orales','Pomada o crema','Colirio','Gotas óticas','Supositorio','Otra'];
+const IND_VIA=['IV','IV lenta','IM','SC','VO','Tópica','Oftálmica','Ótica','Rectal','Inhalatoria','Transdérmica','IO'];
+const IND_DU=['mg/kg','mcg/kg','UI/kg','mL/kg','mg','mL','comprimido','gotas','UI','aplicación'];
+const IND_CRI=['mcg/kg/min','mcg/kg/h','mg/kg/h','mL/h'],IND_FLU=['mL/kg/h','mL/h','mL/kg/día'];
+const IND_MEDS=['Ampicilina','Amoxicilina con clavulánico','Cefazolina','Ceftriaxona','Enrofloxacina','Metronidazol','Doxiciclina','Metoclopramida','Maropitant','Ondansetrón','Omeprazol','Ranitidina','Sucralfato','Meloxicam','Dipirona','Tramadol','Metadona','Buprenorfina','Fentanilo','Ketamina','Lidocaína','Dexmedetomidina','Dexametasona','Prednisolona','Furosemida','Diazepam','Midazolam','Insulina','Vitamina K','Complejo B','Glucosa 50 %','Cloruro de potasio','Lactulosa','Butilescopolamina'];
+const IND_SOL=['Ringer lactato','Solución fisiológica (NaCl 0,9 %)','Dextrosa 5 %','Dextrosa 2,5 % + NaCl 0,45 %','Plasma-Lyte o Normosol','Coloide'];
+const IND_CTL=['Temperatura','Frecuencia cardíaca y respiratoria','Signos vitales','Glucemia','Presión arterial','Diuresis','Peso','Hidratación','Dolor (escala)','Hematocrito y proteínas totales','Sacar a orinar','Ofrecer comida'];
+const num=s=>{const n=parseFloat(String(s==null?'':s).replace(',','.'));return isFinite(n)&&n>0?n:0};
+const numS=s=>{const n=num(s);return n?String(n):''};
+const nfmt=(n,d)=>n.toLocaleString('es-AR',{maximumFractionDigits:d==null?2:d});
+const solid=pr=>/Comprimido|Cápsula/.test(pr||'');
+const frac=n=>{const q=Math.round(n*4)/4;if(!q)return nfmt(n,2);const w=Math.floor(q),f={0:'',0.25:'¼',0.5:'½',0.75:'¾'}[q-w];return w?w+(f?' '+f:''):f};
+const nowDT=()=>TODAY+'T'+nowT();
+const indWhen=dt=>(dt.slice(0,10)===TODAY?'hoy':dt.slice(0,10)===addDays(TODAY,1)?'mañana':fmtS(dt.slice(0,10)))+' '+dt.slice(11,16);
+const indOn=(l,nd)=>!(l.off&&l.off.at<=nd)&&!(l.until&&l.until<=nd);
+const indUsed=(h,l)=>Object.keys(h.given).some(k=>k.startsWith(l.id+'|'));
+const concU=l=>(/UI/.test(l.du||'')?'UI':'mg')+(solid(l.pres)?' por '+(/Cápsula/.test(l.pres)?'cápsula':'comprimido'):'/mL');
+/* cuánto dar o a qué velocidad, con el peso del paciente; '' si no alcanzan los datos */
+function indCalc(l,kg){
+  if(l.k==='flu'){const r=num(l.rate),mlh=l.ru==='mL/h'?r:l.ru==='mL/kg/día'?r*kg/24:r*kg;if(!mlh)return '';const gt=+l.drip||20,gm=mlh*gt/60;
+    return `${nfmt(mlh,1)} mL/h · ${nfmt(gm,0)} gotas/min con ${gt===60?'microgotero':'macrogotero'}`+(gm>=1&&gm<=60?` (1 gota cada ${nfmt(60/gm,1)} s)`:'')}
+  if(l.k==='cri'){const r=num(l.rate),c=num(l.conc);if(!r||l.ru==='mL/h'||!c||!kg)return '';const mgh=l.ru==='mcg/kg/min'?r*kg*60/1000:l.ru==='mcg/kg/h'?r*kg/1000:r*kg;return `${nfmt(mgh/c,2)} mL/h`}
+  const d=num(l.dn);if(!d)return '';
+  if(l.du==='mL/kg')return kg?`${nfmt(d*kg,2)} mL`:'';
+  if(!['mg/kg','mcg/kg','UI/kg','mg','UI'].includes(l.du))return '';
+  const perkg=/\/kg$/.test(l.du);if(perkg&&!kg)return '';
+  const amt=d*(perkg?kg:1)/(l.du==='mcg/kg'?1000:1),u=/UI/.test(l.du)?'UI':'mg',c=num(l.conc);
+  if(!c)return perkg?`${nfmt(amt,2)} ${u}`:'';
+  if(solid(l.pres)){const q=amt/c,cp=/Cápsula/.test(l.pres)?'cápsula':'comprimido';return `${frac(q)} ${cp}${q>1.125?'s':''} (${nfmt(amt,2)} ${u})`}
+  return `${nfmt(amt/c,2)} mL (${nfmt(amt,2)} ${u})`}
+/* texto de la indicación sin el nombre; full agrega los horarios de las viejas */
+function indTxt(l,p,full){if(!l.k)return (l.dose||'')+(full&&l.times&&l.times.length?' · '+l.times.join(', '):'');
+  const c=indCalc(l,(p&&p.weight)||0),cx=c?` → ${c}`:'',dz=l.dn?`${nfmt(num(l.dn),3)} ${l.du}`:'',rv=[dz,l.route].filter(Boolean).join(' ')+(dz?cx:''),pr=l.pres&&!/Inyectable|Otra/.test(l.pres)?l.pres.toLowerCase():'';
+  const s=l.k==='int'?[rv,pr,`cada ${l.every} h`]:l.k==='once'?[rv,pr,'dosis única'+(l.start?' '+indWhen(l.start):'')]:l.k==='prn'?[rv,pr,'si hace falta'+(l.cond?': '+l.cond:''),l.minh?`mínimo cada ${l.minh} h`:'']
+    :l.k==='cri'?[`${nfmt(num(l.rate),3)} ${l.ru} ${l.route||'IV'}${cx}`,'infusión continua',l.conc?`preparación ${nfmt(num(l.conc),3)} mg/mL`:'',l.chk?`control cada ${l.chk} h`:'']
+    :l.k==='flu'?[l.add||'',`${nfmt(num(l.rate),2)} ${l.ru} ${l.route||'IV'}${cx}`,l.chk?`control cada ${l.chk} h`:'']:[`cada ${l.every} h`];
+  return [...s,l.until?'hasta '+indWhen(l.until):'',l.note||''].filter(Boolean).join(' · ')}
+/* horarios esperados ese día (dosis o controles) */
+function indSlots(l,d){let ts;
+  if(!l.k)ts=l.times||[];
+  else if(l.k==='prn'||!l.start)return [];
+  else if(l.k==='once')ts=l.start.slice(0,10)===d?[l.start.slice(11,16)]:[];
+  else{const ev=l.k==='int'||l.k==='ctl'?+l.every:+l.chk;if(!ev)return [];const st=new Date(l.start).getTime(),d0=new Date(d+'T00:00').getTime(),step=ev*36e5;ts=[];
+    for(let t=st+Math.max(0,Math.ceil((d0-st)/step))*step;t<d0+864e5;t+=step)ts.push(hm(new Date(t)))}
+  return [...new Set(ts)].filter(t=>{const dt=d+'T'+t;return (!l.start||dt>=l.start)&&(!l.until||dt<l.until)&&(!l.off||dt<l.off.at)}).sort()}
+/* próximo horario después de ahora (para que una indicación cambiada siga el mismo esquema) */
+function indNext(l){const nd=nowDT();for(const d of [TODAY,addDays(TODAY,1),addDays(TODAY,2)])for(const t of indSlots(Object.assign({},l,{off:null,until:''}),d))if(d+'T'+t>nd)return d+'T'+t;return ''}
+function indFromForm(fd){const k=fd.k||'int',l={id:uid(),k,drug:(fd.drug||'').trim(),note:(fd.note||'').trim(),by:ME().name,at:nowDT()};
+  if(['int','once','prn'].includes(k))Object.assign(l,{pres:fd.pres||'',route:fd.route||'',dn:numS(fd.dn),du:fd.du||'mg/kg',conc:numS(fd.conc)});
+  if(k==='cri')Object.assign(l,{route:fd.route||'IV',rate:numS(fd.rate),ru:fd.ru||IND_CRI[0],conc:numS(fd.conc),chk:+fd.chk||0});
+  if(k==='flu')Object.assign(l,{route:fd.route||'IV',rate:numS(fd.rate),ru:fd.ru||IND_FLU[0],drip:+fd.drip||20,add:(fd.add||'').trim(),chk:+fd.chk||0});
+  if(k==='int'||k==='ctl')l.every=+fd.every||8;
+  if(k==='prn')Object.assign(l,{cond:(fd.cond||'').trim(),minh:+fd.minh||0,start:nowDT()});
+  else l.start=fd.sd&&fd.stime?fd.sd+'T'+fd.stime:nowDT();
+  if((k==='int'||k==='ctl')&&+fd.days){const d=new Date(l.start);d.setHours(d.getHours()+24*fd.days);l.until=iso(d)+'T'+hm(d)}
+  return l}
+const indOpts=(arr,v)=>arr.map(o=>{const [val,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}"${String(val)===String(v==null?'':v)?' selected':''}>${esc(t)}</option>`}).join('');
+/* indicación vieja (texto libre) → campos, para precargar «Cambiar» */
+function indLegacy(l){let t=String(l.dose||'');const e={k:/^control/i.test(l.drug||'')?'ctl':'int',drug:l.drug,every:l.times&&l.times.length?Math.max(1,Math.round(24/l.times.length)):8,du:'mg/kg'};
+  const take=(rx,f)=>{const m=t.match(rx);if(m){f(m);t=t.replace(m[0],' ')}};
+  take(/cada\s*(\d+)\s*h(s|oras)?/i,m=>e.every=+m[1]);
+  take(/([\d.,]+)\s*ml\s*\/\s*h\b/i,m=>Object.assign(e,{k:'flu',rate:numS(m[1]),ru:'mL/h'}));
+  if(e.k!=='flu')take(/([\d.,]+)\s*(mg\/kg|mcg\/kg|ui\/kg|ml\/kg|mg|ml|ui)\b/i,m=>Object.assign(e,{dn:numS(m[1]),du:IND_DU.find(u=>u.toLowerCase()===m[2].toLowerCase())||'mg/kg'}));
+  take(/\b(IV|SC|IM|VO|IO)\b/i,m=>e.route=m[1].toUpperCase());
+  e.note=t.replace(/\s+/g,' ').replace(/^[\s,.;·-]+|[\s,.;·-]+$/g,'');return e}
+function indForm(h,l){const e=l?(l.k?l:indLegacy(l)):{k:'int',every:8,du:'mg/kg'};
+  const nx=(()=>{const d=new Date();d.setMinutes(0,0,0);d.setHours(d.getHours()+1);return iso(d)+'T'+hm(d)})(),st=l?(indNext(l)||nowDT()):nx;
+  const hrs=a=>a.map(n=>[n,n+' h']);
+  return `${mh(l?'Cambiar '+l.drug:'Agregar indicación')}<form class="indf" data-form="indic" data-id="${h.id}"${l?` data-edit="${l.id}"`:''}>
+  <div class="kchips" role="radiogroup" aria-label="Tipo de indicación">${IND_K.map(([v,t])=>`<label class="kch"><input type="radio" name="k" value="${v}"${v===e.k?' checked':''}><span>${t}</span></label>`).join('')}</div>
+  <div class="fg">
+   <label class="full"><span data-dl>Medicamento</span><input name="drug" value="${esc(e.drug||'')}" list="indmeds" required autocomplete="off"></label>
+   <label data-in="int once prn">Presentación<select name="pres">${indOpts(IND_PRES,e.pres)}</select></label>
+   <label data-in="int once prn cri flu">Vía<select name="route">${indOpts(IND_VIA,e.route)}</select></label>
+   <label data-in="int once prn">Dosis<span class="inu"><input name="dn" inputmode="decimal" value="${esc(e.dn||'')}" placeholder="Ej.: 0,5" aria-label="Dosis"><select name="du" aria-label="Unidad de la dosis">${indOpts(IND_DU,e.du)}</select></span></label>
+   <label data-in="int once prn"><span><span data-cl>Concentración (mg/mL)</span> <span class="small" style="font-weight:400">opcional</span></span><input name="conc" inputmode="decimal" value="${esc(e.k!=='cri'&&e.conc||'')}" placeholder="Para calcular cuánto dar"></label>
+   <label data-in="cri">Dosis<span class="inu"><input name="rate" inputmode="decimal" value="${esc(e.k==='cri'&&e.rate||'')}" placeholder="Ej.: 2" aria-label="Dosis de la infusión"><select name="ru" aria-label="Unidad">${indOpts(IND_CRI,e.k==='cri'?e.ru:'')}</select></span></label>
+   <label data-in="cri"><span>Preparación (mg/mL) <span class="small" style="font-weight:400">opcional</span></span><input name="conc" inputmode="decimal" value="${esc(e.k==='cri'&&e.conc||'')}" placeholder="Para calcular los mL/h"></label>
+   <label data-in="flu">Velocidad<span class="inu"><input name="rate" inputmode="decimal" value="${esc(e.k==='flu'&&e.rate||'')}" placeholder="Ej.: 5" aria-label="Velocidad"><select name="ru" aria-label="Unidad">${indOpts(IND_FLU,e.k==='flu'?e.ru:'')}</select></span></label>
+   <label data-in="flu">Gotero<select name="drip">${indOpts([[20,'Macrogotero (20 gotas/mL)'],[60,'Microgotero (60 gotas/mL)']],e.drip||20)}</select></label>
+   <label class="full" data-in="flu"><span>Aditivos <span class="small" style="font-weight:400">opcional</span></span><input name="add" value="${esc(e.add||'')}" placeholder="Ej.: KCl 20 mEq/L"></label>
+   <label class="full" data-in="prn">Si<input name="cond" value="${esc(e.cond||'')}" placeholder="Ej.: vómitos, dolor 4/10 o más, temperatura mayor a 39,5 °C"></label>
+   <label data-in="prn">Mínimo entre dosis<select name="minh">${indOpts([['','Sin mínimo'],...hrs([2,4,6,8,12,24])],e.minh||'')}</select></label>
+   <label data-in="int ctl">Cada<select name="every">${indOpts(hrs([1,2,3,4,6,8,12,24,48]),e.every||8)}</select></label>
+   <label data-in="cri flu">Controlar cada<select name="chk">${indOpts([['','Sin control'],...hrs([1,2,4,6,8,12])],e.chk||'')}</select></label>
+   <label class="full" data-in="int once cri flu ctl"><span data-sl>Empieza</span><span class="inu"><input type="date" name="sd" value="${st.slice(0,10)}" aria-label="Día"><input type="time" name="stime" value="${st.slice(11,16)}" aria-label="Hora"><button type="button" class="btn sm" data-indnow>Ahora</button></span></label>
+   <label data-in="int ctl">Durante<select name="days">${indOpts([['','Hasta que se suspenda'],[1,'1 día'],...[2,3,5,7,10,14].map(n=>[n,n+' días'])],'')}</select></label>
+   <label class="full"><span>Aclaración <span class="small" style="font-weight:400">opcional</span></span><input name="note" value="${esc(e.note||'')}" placeholder="Ej.: diluir en 10 mL de fisiológico, dar con comida"></label>
+  </div>
+  <p class="indcalc" aria-live="polite" hidden></p>
+  ${l?'<p class="note">La indicación anterior queda suspendida ahora y en el historial; la nueva arranca en el horario que elijas.</p>':''}
+  <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${l?'Guardar cambio':'Agregar'}</button></div>
+  <datalist id="indmeds">${indOpts(IND_MEDS)}</datalist><datalist id="indsol">${indOpts(IND_SOL)}</datalist><datalist id="indctl">${indOpts(IND_CTL)}</datalist></form>`}
+/* muestra los campos del tipo elegido y el cálculo; los ocultos se deshabilitan para que no se manden */
+function indUpd(f){const k=(f.querySelector('[name=k]:checked')||{}).value||'int',h=S.hosp.find(x=>x.id===f.dataset.id),p=h&&pet(h.petId);
+  f.querySelectorAll('[data-in]').forEach(el=>{const on=el.dataset.in.split(' ').includes(k);el.hidden=!on;el.querySelectorAll('input,select,button').forEach(i=>i.disabled=!on)});
+  const dr=f.querySelector('[name=drug]');dr.setAttribute('list',k==='flu'?'indsol':k==='ctl'?'indctl':'indmeds');f.querySelector('[data-dl]').textContent=k==='flu'?'Solución':k==='ctl'?'Qué controlar':'Medicamento';
+  f.querySelector('[data-sl]').textContent=k==='once'?'Cuándo':'Empieza';
+  const fd=Object.fromEntries(new FormData(f)),l=indFromForm(fd);f.querySelector('[data-cl]').textContent='Concentración ('+concU(l)+')';
+  const c=p?indCalc(l,p.weight||0):'',o=f.querySelector('.indcalc');o.hidden=!c;o.innerHTML=c?`<b>${k==='flu'||k==='cri'?'Velocidad':'Dar'}: ${esc(c)}</b> <span class="small">para ${esc(wfmt(p))}</span>`:''}
+function indRows(h,p){const nd=nowDT(),now=nowT(),cl=canClin();
+  const vis=h.plan.filter(l=>indOn(l,nd)||(l.off&&l.off.at.slice(0,10)===TODAY)||(l.until&&l.until.slice(0,10)===TODAY)||indSlots(l,TODAY).length).sort((a,b)=>indOn(b,nd)-indOn(a,nd));
+  return vis.map(l=>{const on=indOn(l,nd),ts=indSlots(l,TODAY);
+    const chip=(t,k,prn)=>{const g=h.given[k],na=!prn&&!g&&h.since===TODAY&&h.at&&t<h.at;return `<button class="dose${g?' done':na?' na':t<now?' late':''}" data-act="dose" data-id="${h.id}" data-k="${esc(k)}" title="${g?esc('Hecho: '+g):na?'Antes del ingreso':t<now?'Atrasada':'Pendiente'}">${g?'✓ ':''}${t}</button>`};
+    const doses=l.k==='prn'?Object.keys(h.given).filter(k=>k.startsWith(`${l.id}|${TODAY}|`)).sort().map(k=>chip(k.split('|')[2],k,1)).join('')+(on&&cl?`<button class="dose prn" data-act="prngive" data-id="${h.id}" data-k="${l.id}">+ Dar ahora</button>`:'')
+      :ts.map(t=>chip(t,`${l.id}|${TODAY}|${t}`)).join('')+(on&&l.start&&l.start>nd&&!ts.some(t=>TODAY+'T'+t>nd)?`<span class="small">Empieza ${esc(indWhen(l.start))}</span>`:'');
+    return `<div class="drug${on?'':' off'}"><div class="drh"><div><b>${IND_TAG[l.k]?`<span class="ktag k-${l.k}">${IND_TAG[l.k]}</span> `:''}${esc(l.drug)}</b> <span class="small">${esc(indTxt(l,p))}</span>${on?'':`<div class="small droff">${l.off?`Suspendida ${esc(indWhen(l.off.at))}${l.off.who?' · '+esc(l.off.who):''}${l.off.why?' · '+esc(l.off.why):''}`:'Terminó '+esc(indWhen(l.until))}</div>`}</div></div>
+      ${doses||(cl&&on)?`<div class="doses">${doses}${cl&&on?`<div class="dra"><button type="button" class="lnkb" data-act="indedit" data-id="${h.id}" data-k="${l.id}">Cambiar</button><button type="button" class="lnkb" data-act="indoff" data-id="${h.id}" data-k="${l.id}">Suspender</button>${indUsed(h,l)?'':`<button type="button" class="lnkb danger" data-act="inddel" data-id="${h.id}" data-k="${l.id}">Borrar</button>`}</div>`:''}</div>`:''}</div>`}).join('')||'<p class="small" style="margin:6px 0 0">Sin indicaciones activas.</p>'}
 function epicrisisText(h,o){const p=pet(h.petId),c=client(p.clientId),out=o.out||TODAY,days=diff(out,h.since)+1,evs=hospEvs(h).filter(v=>!v.epi),ds=doseStats(h);
   return ['EPICRISIS DE INTERNACIÓN',`Paciente: ${p.name} · ${p.sp} · ${p.breed} · ${sexTxt(p)} · ${age(p.birth)} · ${wfmt(p)}`,`Propietario: ${c.name} · ${c.tel}`,`Ingreso: ${fmt(h.since)}${h.at?' '+h.at:''} · Alta: ${fmt(out)} ${o.time||nowT()} · ${days} día${days>1?'s':''} · Jaula ${h.cage}`,`Motivo de internación: ${h.reason}`,`Veterinario a cargo: ${h.vet}`,'',
     'Evolución durante la internación:',...(evs.length?evs.map(v=>`- ${fmtS(v.date)} ${v.time||''} (${v.prof||''}): ${String(v.note||'').replace(/\s+/g,' ').trim()}`):['- Sin evoluciones registradas.']),'',
-    'Tratamiento realizado:',...(ds.length?ds.map(x=>`- ${x.l.drug}, ${x.l.dose}: ${x.giv} de ${x.exp} dosis registradas`):['- Sin indicaciones cargadas.']),'',
+    'Tratamiento realizado:',...(ds.length?ds.map(x=>`- ${x.l.drug}, ${indTxt(x.l,p)}: ${statTxt(x)}${x.l.k==='prn'?'':' registradas'}${x.l.off?` (suspendida ${fmtS(x.l.off.at.slice(0,10))} ${x.l.off.at.slice(11,16)}${x.l.off.why?': '+x.l.off.why:''})`:''}`):['- Sin indicaciones cargadas.']),'',
     `Estado al alta: ${o.estado||'—'}`,`Indicaciones al alta: ${o.ind||'—'}`,...(o.control?[`Control: ${fmt(o.control)}`]:[])].join('\n')}
 function epiHTML(v){const p=pet(v.petId);return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Epicrisis · ${esc(p.name)}</title><style>body{font:14px/1.55 Arial,sans-serif;margin:36px;color:#111;max-width:780px}h1{font-size:20px;margin:0 0 4px}pre{white-space:pre-wrap;font:inherit}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body><h1>${esc(P.clinic)}</h1><button onclick="print()">Imprimir o guardar como PDF</button><pre>${esc(v.note)}</pre><p style="margin-top:40px">${esc(v.prof||'')}<br>Firma y sello</p></body></html>`}
 
@@ -2360,7 +2493,7 @@ function intSec(p,hs){
   ${hs.map((h,i)=>{const out=h.active?null:(h.out||h.since),days=diff(out||TODAY,h.since)+1,evs=hospEvs(h),epi=evs.find(v=>v.epi),ds=doseStats(h);
     return `<details class="evo intc${h.active?' act':''}"${i===0?' open':''}><summary><span class="evod"><b>${new Date(h.since+'T12:00:00').getDate()} ${esc(new Date(h.since+'T12:00:00').toLocaleDateString('es-AR',{month:'short'}).replace('.',''))}</b><small>${h.since.slice(0,4)}</small></span><span class="evom"><span class="evoh"><span class="kind" style="color:#D9480F">${ic('bed',14)}${h.active?'En curso':'Alta '+fmtS(out)}</span><b>${esc(h.reason)}</b><span class="small">${days} día${days>1?'s':''} · jaula ${h.cage} · ${esc(h.vet)}</span></span></span><span class="evoc" aria-hidden="true">›</span></summary>
     <div class="evob"><h4 class="ih">Evolución</h4>${evs.filter(v=>!v.epi).map(v=>`<div class="ievo"><span class="small">${fmtS(v.date)} ${esc(v.time||'')} · ${esc(v.prof||'')}</span><p class="evotxt" style="margin:2px 0 0">${esc(v.note||'')}</p></div>`).join('')||'<p class="small">Sin evoluciones.</p>'}
-    <h4 class="ih">Tratamiento</h4>${ds.map(x=>`<div class="row"><div><b>${esc(x.l.drug)}</b><div class="small">${esc(x.l.dose)} · ${x.l.times.join(', ')}</div></div><span class="small">${x.giv} de ${x.exp} dosis</span></div>`).join('')||'<p class="small">Sin indicaciones.</p>'}
+    <h4 class="ih">Tratamiento</h4>${ds.map(x=>`<div class="row"><div><b${x.l.off?' style="text-decoration:line-through;text-decoration-thickness:1px"':''}>${esc(x.l.drug)}</b><div class="small">${esc(indTxt(x.l,p,1))}${x.l.off?` · suspendida ${esc(indWhen(x.l.off.at))}`:''}</div></div><span class="small">${statTxt(x)}</span></div>`).join('')||'<p class="small">Sin indicaciones.</p>'}
     ${epi?`<h4 class="ih">Epicrisis</h4><p class="evotxt epit">${esc(epi.note)}</p>`:''}
     <div class="inbtns" style="margin-top:12px">${h.active?`<button class="btn sm" data-act="hoja" data-id="${h.id}">Hoja de internación</button>${canClin()?`<button class="btn sm pri" data-act="alta" data-id="${h.id}">Dar de alta</button>`:''}`:epi?`<button class="btn sm" data-act="epiprint" data-id="${epi.id}">${ic('print',16)} Imprimir epicrisis</button>`:''}</div></div></details>`}).join('')||`<p class="small">${esc(p.name)} nunca estuvo internado.</p>`}`}
 
@@ -3000,7 +3133,17 @@ ${esc(h.note||'')}</p></div>`).join('')}<div class="mf"><button class="btn" data
     modal(`${mh('Certificado de vacunación')}<div class="cert"><b>${esc(P.clinic)}</b><div class="small">${esc(branch().addr)}${branch().tel?' · '+esc(branch().tel):''}</div><div class="small">Certificado de vacunación · ${fmt(TODAY)}</div><p>Se certifica que <b>${esc(p.name)}</b>, ${esc(p.sp.toLowerCase())} ${esc(p.breed)}, ${esc(sexTxt(p).toLowerCase())}, de ${age(p.birth)}, propiedad de ${esc(c.name)} (DNI ${esc(c.dni)}), recibió:</p>${lib.length?`<div class="scroll"><table class="tbl"><thead><tr><th>Vacuna</th><th>Aplicada</th><th>Lote</th><th>Próxima</th></tr></thead><tbody>${lib.map(x=>`<tr><td>${esc(prod(x.prod).name)}</td><td>${fmtS(x.date)}</td><td>${esc(x.lote||'—')}</td><td>${fmtS(x.next)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="small">No hay vacunas registradas.</p>'}<p style="margin-top:24px">Dra. Paula Ríos · MP 0000 (ejemplo)</p></div><p class="note">En el sistema real se descarga en PDF con el logo y la firma de la veterinaria.</p><div class="mf"><button class="btn" data-act="copycert">Copiar texto</button><button class="btn pri" data-act="close">Listo</button></div>`);break}
   case 'copycert':if(navigator.clipboard)navigator.clipboard.writeText(U.certTxt||'').then(()=>toast('Texto copiado')).catch(()=>toast('No se pudo copiar'));else toast('No se pudo copiar');break;
   case 'dose':{if(!canClin()){toast('Solo el equipo clínico marca dosis');break}const h=S.hosp.find(x=>x.id===id),k=b.dataset.k;const ln=h.plan.find(l=>k.startsWith(l.id+'|'));if(h.given[k])delete h.given[k];else{h.given[k]=`${ME().name} ${nowT()}`;log(`Dio ${ln?ln.drug:'una dosis'} a ${pet(h.petId).name} (${k.split('|')[2]})`)}save();render();break}
-  case 'indic':modal(`${mh('Agregar indicación')}<form data-form="indic" data-id="${id}"><div class="fg"><label class="full">Medicamento o control<input name="drug" required></label><label class="full">Dosis y vía<input name="dose" placeholder="Ej.: 0,2 mg/kg SC" required></label><label>Cada<select name="freq"><option value="6">6 h</option><option value="8" selected>8 h</option><option value="12">12 h</option><option value="24">24 h</option></select></label><label>Primera hora<select name="first">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===8?' selected':''}>${pad(i)}:00</option>`).join('')}</select></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`);break;
+  case 'indic':case 'indedit':{const h=S.hosp.find(x=>x.id===id);if(!h||!canClin())break;const l=a==='indedit'?h.plan.find(x=>x.id===b.dataset.k):null;if(a==='indedit'&&!l)break;
+    modal(indForm(h,l));indUpd($('#modal form.indf'));break}
+  case 'indoff':{const h=S.hosp.find(x=>x.id===id),l=h&&h.plan.find(x=>x.id===b.dataset.k);if(!l||!canClin())break;
+    modal(`${mh('Suspender '+l.drug)}<form data-form="indoff" data-id="${h.id}" data-k="${l.id}"><p style="margin-top:0">Deja de aparecer en la hoja desde ahora (${nowT()}). Lo que ya se dio queda en el historial y en la epicrisis.</p><label class="full">Motivo <span class="small">(opcional)</span><input name="why" list="indwhy" placeholder="Ej.: fin del tratamiento"></label><datalist id="indwhy">${indOpts(['Fin del tratamiento','Mejoró','Efecto adverso','No lo tolera','Cambio de tratamiento','Indicado por error'])}</datalist><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Suspender</button></div></form>`);break}
+  case 'inddel':{const h=S.hosp.find(x=>x.id===id),l=h&&h.plan.find(x=>x.id===b.dataset.k);if(!l||!canClin())break;
+    modal(`${mh('Borrar '+l.drug)}<p style="margin-top:0">Usalo solo si la cargaste por error: desaparece sin dejar rastro. Si la indicación existió y ya no va, usá <b>Suspender</b> para que quede en el historial.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn dangero" data-act="inddelok" data-id="${h.id}" data-k="${l.id}">Borrar</button></div>`);break}
+  case 'inddelok':{const h=S.hosp.find(x=>x.id===id),l=h&&h.plan.find(x=>x.id===b.dataset.k);if(!l||!canClin()||indUsed(h,l))break;h.plan=h.plan.filter(x=>x!==l);log(`Borró la indicación ${l.drug} de ${pet(h.petId).name} (cargada por error)`);save();closeModal();render();toast('Indicación borrada');break}
+  case 'prngive':case 'prngo':{const h=S.hosp.find(x=>x.id===id),l=h&&h.plan.find(x=>x.id===b.dataset.k);if(!l||!canClin())break;
+    const last=Object.keys(h.given).filter(k=>k.startsWith(l.id+'|')).map(k=>k.split('|').slice(1).join('T')).sort().pop(),hs=last?(Date.now()-new Date(last).getTime())/36e5:99;
+    if(a==='prngive'&&l.minh&&hs<l.minh){modal(`${mh('¿Dar '+l.drug+'?')}<p style="margin-top:0">La última dosis fue ${esc(indWhen(last))} (hace ${hs<1?Math.max(1,Math.round(hs*60))+' min':nfmt(hs,1)+' h'}). La indicación dice mínimo cada ${l.minh} h.</p><div class="mf"><button type="button" class="btn" data-act="close">No dar</button><button type="button" class="btn pri" data-act="prngo" data-id="${h.id}" data-k="${l.id}">Dar igual</button></div>`);break}
+    const k=`${l.id}|${TODAY}|${nowT()}`;if(h.given[k]){toast('Ya está registrada a esta hora');break}h.given[k]=`${ME().name} ${nowT()}`;log(`Dio ${l.drug} a ${pet(h.petId).name} (si hace falta, ${nowT()})`);save();closeModal();render();toast(`${l.drug}: dosis registrada`);break}
   case 'internar':{const cg=b.dataset.cage,free=[1,2,3,4,5,6].filter(n=>!B(S.hosp).some(h=>h.active&&h.cage===n)),vets=S.users.filter(u=>u.active&&u.role!=='admin'&&permsOf(u).includes('clin')&&!/^enf/i.test(u.name));if(!cg&&!free.length){toast('No hay jaulas libres en esta sucursal');break}modal(`${mh(cg?'Internar en jaula '+cg:'Internar a '+pet(b.dataset.pet).name)}<form data-form="internar" data-cage="${cg||''}"><div class="fg"><label class="full">Paciente${petPick(b.dataset.pet)}</label><label class="full">Motivo<input name="reason" required placeholder="Ej.: gastroenteritis, deshidratación 7%"></label><label>Veterinario a cargo<select name="vet">${vets.map(u=>`<option${u.name===ME().name?' selected':''}>${esc(u.name)}</option>`).join('')}</select></label>${cg?'<span></span>':`<label>Jaula<select name="cage">${free.map(n=>`<option value="${n}">Jaula ${n}</option>`).join('')}</select></label>`}
     <div class="full"><b>Primera indicación</b><div class="fg3" style="margin-top:6px"><input name="drug" placeholder="Medicamento" aria-label="Medicamento"><input name="dose" placeholder="Dosis y vía" aria-label="Dosis"><select name="freq" aria-label="Frecuencia"><option value="6">c/6 h</option><option value="8" selected>c/8 h</option><option value="12">c/12 h</option><option value="24">c/24 h</option></select><select name="first" aria-label="Primera hora">${Array.from({length:24},(_,i)=>`<option value="${i}"${i===(new Date().getHours()+1)%24?' selected':''}>${pad(i)}:00</option>`).join('')}</select></div></div>
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Internar</button></div></form>`);break}
@@ -3246,6 +3389,9 @@ document.addEventListener('input',e=>{const t=e.target;
     else{const no=$('#main .ctnone');if(no){no.hidden=!!n;if(!n)no.textContent='No hay plantillas con ese filtro.'}}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ctq'){const o=[...document.querySelectorAll('#modal .ctopt')].find(x=>!x.hidden);if(o){e.preventDefault();o.click()}}});
 document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('input[data-mat]'))t.value=matFmt(t.value)});
+/* ventana de indicación: campos según el tipo y cálculo en vivo; «Ahora» pone la fecha y hora actuales */
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('form.indf');if(f)indUpd(f)}));
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-indnow]');if(!b)return;const f=b.closest('form');f.sd.value=TODAY;f.stime.value=nowT();indUpd(f)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')&&(t.name==='subject'||t.name==='body'))U.tplField=t.name});
 /* ---------- Mi perfil ---------- */
 function perfilHTML(){const u=ME(),cl=canClin();
@@ -3463,10 +3609,14 @@ document.addEventListener('submit',async e=>{
     log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);save();openFicha(pid);if(fd.startnow){U.attend={petId:pid,reason:'Primera consulta',label:'Primera consulta'};U.fromAppt=null;U.fromQueue=null;U.compose='evo';U.composeMotivo='Primera consulta';U.focusCmp=true;render()}toast('Paciente creado');break}
   case 'alerta':pet(U.petId).alerts.push(fd.text.trim());save();closeModal();render();break;
   case 'nota':{const h=S.hosp.find(x=>x.id===f.dataset.id);h.notes.push({date:TODAY,time:nowT(),who,text:fd.text.trim()});hospEpisode(h);S.visits.push({br:BR(),id:uid(),petId:h.petId,episodeId:h.episodeId,hosp:h.id,date:TODAY,time:nowT(),prof:who,motivo:'Evolución',note:fd.text.trim(),files:[]});log(`Cargó evolución de ${pet(h.petId).name}`);save();render();toast('Evolución guardada');break}
-  case 'indic':{const h=S.hosp.find(x=>x.id===f.dataset.id),fr=+fd.freq,fi=+fd.first;h.plan.push({id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()});save();closeModal();render();break}
-  case 'internar':{const cageN=f.dataset.cage||fd.cage;const fr=+fd.freq,fi=+fd.first,plan=fd.drug?[{id:uid(),drug:fd.drug,dose:fd.dose,times:Array.from({length:24/fr},(_,i)=>pad((fi+i*fr)%24)+':00').sort()}]:[];
+  case 'indic':{const h=S.hosp.find(x=>x.id===f.dataset.id);if(!h||!canClin())break;const l=indFromForm(fd),nd=nowDT();if(!l.drug){toast('Escribí qué se indica');break}
+    if(['cri','flu'].includes(l.k)&&!l.rate){toast(l.k==='flu'?'Poné la velocidad':'Poné la dosis de la infusión');break}
+    const old=f.dataset.edit&&h.plan.find(x=>x.id===f.dataset.edit);if(old){old.off={at:nd,who,why:'Se cambió la indicación'};l.prev=old.id}
+    h.plan.push(l);log(`${old?'Cambió la indicación de':'Indicó'} ${l.drug} a ${pet(h.petId).name}: ${indTxt(l,pet(h.petId))}`);save();closeModal();render();toast(old?'Indicación cambiada':'Indicación agregada');break}
+  case 'indoff':{const h=S.hosp.find(x=>x.id===f.dataset.id),l=h&&h.plan.find(x=>x.id===f.dataset.k);if(!l||!canClin())break;l.off={at:nowDT(),who,why:(fd.why||'').trim()};log(`Suspendió ${l.drug} de ${pet(h.petId).name}${l.off.why?' ('+l.off.why+')':''}`);save();closeModal();render();toast(`${l.drug} suspendida`);break}
+  case 'internar':{const cageN=f.dataset.cage||fd.cage;const fr=+fd.freq,fi=+fd.first,plan=fd.drug?[{id:uid(),k:'int',drug:fd.drug.trim(),note:(fd.dose||'').trim(),every:fr,start:TODAY+'T'+pad(fi)+':00',by:who,at:nowDT()}]:[];
     if(S.hosp.some(h=>h.active&&h.petId===fd.pet)){toast('Ese paciente ya está internado');break}
-    const ie={id:uid(),petId:fd.pet,br:BR(),type:'Internación',title:fd.reason,start:TODAY,end:null,status:'abierto',problems:[]};S.episodes.push(ie);S.visits.push({br:BR(),id:uid(),petId:fd.pet,episodeId:ie.id,date:TODAY,time:nowT(),prof:fd.vet,motivo:'Ingreso',note:'Ingresa a internación (jaula '+cageN+'): '+fd.reason+(plan.length?'. Indicación: '+plan[0].drug+' '+plan[0].dose:''),files:[]});
+    const ie={id:uid(),petId:fd.pet,br:BR(),type:'Internación',title:fd.reason,start:TODAY,end:null,status:'abierto',problems:[]};S.episodes.push(ie);S.visits.push({br:BR(),id:uid(),petId:fd.pet,episodeId:ie.id,date:TODAY,time:nowT(),prof:fd.vet,motivo:'Ingreso',note:'Ingresa a internación (jaula '+cageN+'): '+fd.reason+(plan.length?'. Indicación: '+plan[0].drug+' '+indTxt(plan[0]):''),files:[]});
     S.hosp.push({br:BR(),id:uid(),petId:fd.pet,cage:+cageN,since:TODAY,at:nowT(),reason:fd.reason,vet:fd.vet,active:true,plan,given:{},episodeId:ie.id,notes:[{date:TODAY,time:nowT(),who,text:'Ingreso: '+fd.reason}]});log(`Internó a ${pet(fd.pet).name} en la jaula ${cageN}`);save();closeModal();if(U.view==='ficha')U.hcf='int';render();toast(`${pet(fd.pet).name} internado en la jaula ${cageN}`);break}
   case 'alta':{const h=S.hosp.find(x=>x.id===f.dataset.id),p=pet(h.petId),days=diff(TODAY,h.since)+1,price=svc('Día de internación').price,tm=nowT();
     const man=fd.epimode==='manual',mt=(fd.epi||'').trim();if(man&&!mt){toast('Escribí la epicrisis o elegí la automática');break}

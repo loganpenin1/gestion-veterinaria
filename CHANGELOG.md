@@ -2,6 +2,14 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.14.0 — 3 de diciembre de 2026
+- **Indicaciones de internación por tipo:** cada X horas (con duración opcional: se corta sola), dosis única, si hace falta (con condición y mínimo entre dosis), infusión continua, fluidoterapia y control.
+- **Presentación, vía y concentración:** con la concentración, el sistema calcula con el peso del paciente cuánto dar (ej.: «0,5 mg/kg SC → 3,15 mL» o «1 ½ comprimidos»).
+- **Fluidoterapia:** solución, aditivos, velocidad en mL/kg/h, mL/h o mL/kg/día y gotero; calcula los mL/h y las gotas por minuto. Infusión continua en mcg/kg/min, mcg/kg/h o mg/kg/h, con los mL/h si se carga la preparación.
+- **Gestionar indicaciones:** «Cambiar» (para cambiar la dosis, la frecuencia o rotar un medicamento: la anterior queda suspendida en el historial), «Suspender» con motivo, y «Borrar» solo para las cargadas por error que todavía no tienen dosis.
+- «Si hace falta»: botón «Dar ahora»; avisa si no pasó el mínimo entre dosis.
+- La epicrisis y el historial de la internación muestran el tratamiento completo, con las suspendidas. Las indicaciones que ya estaban cargadas siguen andando igual.
+
 ## 0.13.0 — 3 de diciembre de 2026
 - **Matrícula nacional (MN) y provincial (MP)** en dos campos separados, los dos opcionales. Se escribe solo el número, con o sin puntos (152152 o 152.152), y el sistema le pone los puntos. En la firma de los informes sale «Dr. Nombre · MN 152.152 · MP 4.321», o solo la que tenga.
 - La matrícula se carga en un solo lugar, el perfil; «Mi firma» la toma de ahí.
