@@ -5982,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.17.2';
+const APP_VER = '0.18.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -7519,6 +7519,7 @@ const vencidos = () =>
     .filter(a => a.date < TODAY && (a.status === 'pedido' || a.status === 'confirmado'))
     .sort((a, b) => b.date.localeCompare(a.date));
 const inQueue = () => B(S.queue).filter(q => q.date === TODAY && q.status !== 'atendido');
+const enSala = petId => inQueue().find(q => q.petId === petId);
 /* la sala de espera es del día: los números arrancan de nuevo cada día y lo de días anteriores se descarta */
 function nextTicket(peek) {
   const br = BR();
@@ -7912,6 +7913,13 @@ function closeModal() {
 }
 const mh = t =>
   `<div class="mh"><h2 style="margin:0">${esc(t)}</h2><button class="x" type="button" data-act="close" aria-label="Cerrar">×</button></div>`;
+/* abre «Agregar a la sala» con la mascota ya elegida */
+function aSala(petId, reason) {
+  const b = document.createElement('button');
+  b.dataset.pet = petId;
+  if (reason) b.dataset.reason = reason;
+  ACT.sala(b);
+}
 function petPick(sel) {
   const p = sel ? S.pets.find(x => x.id === sel) : null;
   return `<span class="combo ppick"${p ? ' data-nofocus' : ''}><button type="button" class="ppsearch" tabindex="-1" aria-label="Buscar paciente" title="Escribí para buscar">${ic('search', 18)}</button><input type="search" data-ppq value="${p ? esc(p.name + ' · ' + client(p.clientId).name) : ''}" class="${p ? 'okp' : ''}" placeholder="Buscá por mascota, dueño, DNI o teléfono" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Paciente"><input type="hidden" name="pet" value="${p ? p.id : ''}"><span class="combolist" hidden role="listbox"></span></span>`;
@@ -8747,7 +8755,7 @@ V.ficha = () => {
       ${p.alerts.length ? `<div class="palerts">${p.alerts.map(a => `<span class="alert">${ic('alert', 14)} ${esc(a)}</span>`).join('')}</div>` : ''}
       ${hA ? `<div class="inbox"><b>${ic('bed', 18)} Internado</b><span>Jaula ${hA.cage} · día ${diff(TODAY, hA.since) + 1} · ${esc(hA.reason)}</span><span class="small">A cargo: ${esc(hA.vet)}</span><div class="inbtns"><button class="btn sm" data-act="hoja" data-id="${hA.id}">Hoja de internación</button>${canClin() ? `<button class="btn sm" data-act="alta" data-id="${hA.id}">Dar de alta</button>` : ''}</div></div>` : ''}
       <div class="pprobs"><div class="pplab">Problemas</div>${act.length ? `<div class="ptags">${act.map(x => `<span class="ptag ${probCls(x)}" title="${isCtl(x.name) ? 'Control' : x.status === 'cronico' ? 'Crónico' : 'Activo'} desde ${fmtS(x.since)}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '<p class="small" style="margin:2px 0 0">Sin problemas activos.</p>'}${canClin() ? `<button class="btn sm pmbtn" data-act="probman">Gestionar problemas${res.length ? ` <span class="small">· ${res.length} resuelto${res.length === 1 ? '' : 's'}</span>` : ''}</button>` : ''}</div>
-      <div class="ibs">${ib('newappt', 'cal', 'Dar turno', `data-pet="${p.id}"`)}${canClin() ? (hA ? ib('alta', 'bed', 'Dar de alta', `data-id="${hA.id}"`) : ib('internar', 'bed', 'Internar', `data-pet="${p.id}"`)) : FEAT.sms || (c.email && mailAvail()) ? ib('msg', 'chat', 'Mensaje', `data-id="${c.id}"`) : `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>`}${canClin() ? ib('aplicar', 'syringe', 'Vacunar o desparasitar') : FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : ''}${ib('cert', 'cert', 'Certificado')}${ib('hcprint', 'print', 'Imprimir HC')}${ib('editpet', 'edit', 'Editar datos', `data-id="${p.id}"`)}${canClin() ? (FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : '') + ib('alerta', 'alert', 'Alerta') + `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>` : ''}</div></section>
+      <div class="ibs">${p.dead || hA ? '' : ib('sala', 'sala', enSala(p.id) ? 'En sala' : 'Sala de espera', `data-pet="${p.id}"`)}${ib('newappt', 'cal', 'Dar turno', `data-pet="${p.id}"`)}${canClin() ? (hA ? ib('alta', 'bed', 'Dar de alta', `data-id="${hA.id}"`) : ib('internar', 'bed', 'Internar', `data-pet="${p.id}"`)) : FEAT.sms || (c.email && mailAvail()) ? ib('msg', 'chat', 'Mensaje', `data-id="${c.id}"`) : `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>`}${canClin() ? ib('aplicar', 'syringe', 'Vacunar o desparasitar') : FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : ''}${ib('cert', 'cert', 'Certificado')}${ib('hcprint', 'print', 'Imprimir HC')}${ib('editpet', 'edit', 'Editar datos', `data-id="${p.id}"`)}${canClin() ? (FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : '') + ib('alerta', 'alert', 'Alerta') + `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>` : ''}</div></section>
     <section class="panel"><div class="ph"><h2>Libreta sanitaria</h2>${canClin() ? `<button class="btn sm" data-act="aplicar">${ic('syringe', 16)} Aplicar</button>` : ''}</div>${lib.map(a => `<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmtS(a.date)}${a.lote ? ' · lote ' + esc(a.lote) : ''}<br>Próxima ${fmtS(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('') || '<p class="small" style="margin:0">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
     <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin() ? `<button class="btn sm" data-act="nutri">${p.nutri ? 'Editar' : 'Cargar plan'}</button>` : ''}</div>${p.nutri ? `<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes ? `<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>` : ''}` : '<p class="small" style="margin:0">Sin plan cargado.</p>'}</section>
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni || '—')}${c.zona ? ' · ' + esc(c.zona) : ''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email ? `<div class="small">${esc(c.email)}</div>` : ''}</div>
@@ -10131,6 +10139,7 @@ const HICON = {
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/>',
   syringe: '<path d="M18 2l4 4M15 5l4 4M17 7L8 16l-3-3 9-9M6.5 14.5L3 18M10 10l2 2M12.5 7.5l2 2"/>',
   bed: '<path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>',
+  sala: '<path d="M5 20v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6"/><path d="M3 20h18"/><circle cx="12" cy="6" r="3"/>',
   bug: '<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M8 11H4M8 15H4M16 11h4M16 15h4"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
   all: '<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -16873,8 +16882,11 @@ Object.assign(ACT, {
     turnoModal(ap.col, ap.start, ap.petId, D(1), ap.dur);
   },
   sala(b, id, e, a) {
+    const pp = b && b.dataset.pet,
+      ya = pp && enSala(pp);
+    if (ya) return toast(`${pet(pp).name} ya está en la sala con el número ${ya.n}`);
     modal(
-      `${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick()}</label><label>Motivo<input name="reason" required placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols()
+      `${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick(pp)}</label><label>Motivo<input name="reason" required value="${esc((b && b.dataset.reason) || '')}" placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols()
         .map(c => `<option value="${c.id}">${esc(c.name)}</option>`)
         .join(
           ''
@@ -17520,7 +17532,7 @@ Object.assign(ACT, {
             },
       cid = a === 'addpet' ? id : p.clientId;
     modal(
-      `${mh(a === 'editpet' ? 'Editar datos de ' + p.name : 'Agregar mascota')}<form data-form="pet" data-id="${a === 'editpet' ? id : ''}" data-client="${cid}"><div class="fg"><label>Nombre<input name="name" value="${esc(p.name)}" required></label><label>Especie<select name="sp">${['Perro', 'Gato', 'Conejo', 'Ave', 'Reptil', 'Hurón', 'Roedor'].map(s => `<option${s === p.sp ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label>Raza<input name="breed" value="${esc(p.breed)}" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option${p.sex === 'Macho' ? ' selected' : ''}>Macho</option><option${p.sex === 'Hembra' ? ' selected' : ''}>Hembra</option></select></label><label>Fecha de nacimiento<input type="date" name="birth" value="${esc(p.birth)}" required></label><label>Peso (${p.sp === 'Ave' ? 'g' : 'kg'})<input name="weight" inputmode="decimal" value="${p.weight ? (p.sp === 'Ave' ? Math.round(p.weight * 1000) : String(p.weight).replace('.', ',')) : ''}"></label><label class="check"><input type="checkbox" name="neut" ${p.neut ? 'checked' : ''}> Castrado/a</label>${a === 'editpet' ? `<label class="check"><input type="checkbox" name="dead" ${p.dead ? 'checked' : ''}> Fallecido/a (no recibe recordatorios)</label>${p.photo ? '<label class="check"><input type="checkbox" name="nophoto"> Quitar la foto</label>' : ''}` : ''}</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
+      `${mh(a === 'editpet' ? 'Editar datos de ' + p.name : 'Agregar mascota')}<form data-form="pet" data-id="${a === 'editpet' ? id : ''}" data-client="${cid}"><div class="fg"><label>Nombre<input name="name" value="${esc(p.name)}" required></label><label>Especie<select name="sp">${['Perro', 'Gato', 'Conejo', 'Ave', 'Reptil', 'Hurón', 'Roedor'].map(s => `<option${s === p.sp ? ' selected' : ''}>${s}</option>`).join('')}</select></label><label>Raza<input name="breed" value="${esc(p.breed)}" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option${p.sex === 'Macho' ? ' selected' : ''}>Macho</option><option${p.sex === 'Hembra' ? ' selected' : ''}>Hembra</option></select></label><label>Fecha de nacimiento<input type="date" name="birth" value="${esc(p.birth)}" required></label><label>Peso (${p.sp === 'Ave' ? 'g' : 'kg'})<input name="weight" inputmode="decimal" value="${p.weight ? (p.sp === 'Ave' ? Math.round(p.weight * 1000) : String(p.weight).replace('.', ',')) : ''}"></label><label class="check"><input type="checkbox" name="neut" ${p.neut ? 'checked' : ''}> Castrado/a</label>${a === 'editpet' ? `<label class="check"><input type="checkbox" name="dead" ${p.dead ? 'checked' : ''}> Fallecido/a (no recibe recordatorios)</label>${p.photo ? '<label class="check"><input type="checkbox" name="nophoto"> Quitar la foto</label>' : ''}` : '<label class="check full"><input type="checkbox" name="tosala"> Pasar a la sala de espera</label>'}</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
     );
   },
   gnuevo(b, id, e, a) {
@@ -17559,7 +17571,8 @@ Object.assign(ACT, {
     <label>Nombre de la mascota<input name="pname" required></label><label>Especie<select name="sp"><option>Perro</option><option>Gato</option><option>Conejo</option><option>Ave</option><option>Reptil</option><option>Hurón</option><option>Roedor</option></select></label>
     <label>Raza<input name="breed" placeholder="Mestizo"></label><label>Sexo<select name="sex"><option>Macho</option><option>Hembra</option></select></label>
     <label>Fecha de nacimiento<input type="date" name="birth" required></label><label>Peso<input name="weight" inputmode="decimal" placeholder="kg (aves en g)"></label>
-    ${canClin() ? '<label class="check full"><input type="checkbox" name="startnow" checked> Empezar la consulta ahora</label>' : ''}
+    ${canClin() ? '<label class="check full"><input type="checkbox" name="startnow" checked onchange="if(this.checked)this.form.tosala.checked=false"> Empezar la consulta ahora</label>' : ''}
+    <label class="check full"><input type="checkbox" name="tosala" onchange="if(this.checked&&this.form.startnow)this.form.startnow.checked=false"> Pasar a la sala de espera</label>
     </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar paciente</button></div></form>`);
   },
   compose(b, id, e, a) {
@@ -21245,6 +21258,9 @@ document.addEventListener('submit', async e => {
       break;
     }
     case 'sala': {
+      if (!fd.pet) return toast('Elegí el paciente');
+      const ya = enSala(fd.pet);
+      if (ya) return toast(`${pet(fd.pet).name} ya está en la sala con el número ${ya.n}`);
       log(`Agregó a ${pet(fd.pet).name} a la sala de espera`);
       const n = nextTicket();
       S.queue.push({
@@ -21301,7 +21317,8 @@ document.addEventListener('submit', async e => {
       log(`Creó el cliente ${fd.name.trim()} con ${fd.pname.trim()}`);
       save();
       openFicha(pid);
-      if (fd.startnow) {
+      if (fd.tosala) aSala(pid, 'Primera consulta');
+      else if (fd.startnow) {
         U.attend = { petId: pid, reason: 'Primera consulta', label: 'Primera consulta' };
         U.fromAppt = null;
         U.fromQueue = null;
@@ -21630,6 +21647,7 @@ document.addEventListener('submit', async e => {
         log(`Agregó a ${data.name} a ${client(f.dataset.client).name}`);
         save();
         openFicha(id);
+        if (fd.tosala) aSala(id, 'Primera consulta');
         toast('Mascota agregada');
       }
       break;

@@ -112,6 +112,7 @@ python tests/instalar.py         # app de escritorio: botón «Instalar» solo e
 python tests/escritorio.py       # programa para Windows (desktop/): pantalla completa y links de afuera (necesita cd desktop && npm install)
 python tests/afuera.py           # login y veterinarias: pestaña «VetHub» y tema propio, no los de la última vete abierta
 python tests/guardia.py          # agenda: tocar el nombre de la guardia muestra su teléfono, email y «Editar sus datos»
+python tests/sala.py           # sala de espera: botón en la ficha y «Pasar a la sala de espera» al crear paciente
 python tests/formato.py --revisar # index.html en renglones cortos (sin --revisar, los reacomoda)
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.

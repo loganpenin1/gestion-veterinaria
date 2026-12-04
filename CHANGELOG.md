@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.18.0 — 4 de diciembre de 2026
+- **Sala de espera desde la ficha:** la ficha de la mascota tiene un botón «Sala de espera» que abre «Agregar a la sala» con la mascota ya elegida. Si ya está esperando, dice «En sala» y no la repite. No aparece si está internada.
+- **Al cargar un paciente nuevo:** «Nuevo cliente y mascota» y «Agregar mascota» tienen la opción «Pasar a la sala de espera». Al guardar se abre directamente «Agregar a la sala», con motivo «Primera consulta».
+
 ## 0.17.2 — 4 de diciembre de 2026
 - Textos más cortos: se sacaron las aclaraciones que explicaban qué tocar. Ahora dicen solo lo que pasa, por ejemplo «Nadie esperando.» en la sala de espera, «No hay prestaciones pendientes.» en el mostrador o «No hay coincidencias.» al buscar.
 - Lo mismo en «Para resolver hoy», agenda, internación, recordatorios, ficha de la mascota y las ventanas de WhatsApp. La configuración y la ayuda siguen explicando cada cosa.
