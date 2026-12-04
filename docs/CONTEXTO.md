@@ -100,5 +100,8 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 1. Sync por partes y archivos a Supabase Storage (hoy todo en base64 dentro de `registros`): es lo que más va a limitar cuando haya muchas vetes o muchas fotos.
 2. Arranque sin conexión (service worker).
 3. Dominio propio (links cortos, emails desde el dominio).
+   - **Plan para los emails** (decidido con Lucas, diciembre de 2026): (1) por ahora sigue EmailJS con el Gmail del sistema, para probar con el piloto; (2) después, botón «Conectar con Gmail» para que cada vete mande desde su propia cuenta (OAuth con permiso `gmail.send`, cuando Google verifique la app); (3) más adelante, emails desde el dominio propio con un servicio de envío (Resend, Brevo o similar), con el nombre de la vete y respuesta a su email.
+   - El paso 2 también necesita dominio propio, o al menos un sitio verificable con política de privacidad: Google lo pide para verificar la app. Mientras no está verificada, solo anda con hasta 100 usuarios de prueba y el permiso vence cada 7 días.
+   - Ninguna opción le pide al dueño manejar APIs. La contraseña de aplicación de Gmail se descartó: da acceso a todo su correo.
 4. Facturación electrónica ARCA (se investigó cómo lo hace MyVete).
 5. Precios y planes. Hay borrador de términos y privacidad en un doc aparte.
