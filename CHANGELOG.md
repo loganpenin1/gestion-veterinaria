@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.12.3 — 3 de diciembre de 2026
+- Agenda: «Gestionar guardias» es un botón aparte, al lado de «Gestionar agendas», y abre su propia ventana. Aparece solo si la veterinaria hace guardias (se activa al pie de «Gestionar agendas»).
+- Todo lo de guardias (botón, columna y bloques) tiene un color azul propio para no confundirse con las agendas.
+
 ## 0.12.2 — 3 de diciembre de 2026
 - Agenda: si alguien no viene un día que normalmente atiende (vacaciones, congreso), su columna queda en gris con el motivo. Las que no atienden ese día de la semana siguen sin aparecer, y las que atienden aparecen aunque no tengan turnos.
 
