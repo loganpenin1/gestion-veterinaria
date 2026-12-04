@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.17.1 — 4 de diciembre de 2026
+- Inicio de sesión y pantalla de veterinarias: la pestaña del navegador dice «VetHub» y ya no el nombre de la última veterinaria que se abrió en esa compu.
+- Esas pantallas tampoco toman el modo claro u oscuro ni el color de la última veterinaria: siguen el modo de Windows hasta que se elige uno con el botón luna/sol, y queda guardado. Adentro de cada veterinaria, cada persona sigue con su propia apariencia.
+
 ## 0.17.0 — 4 de diciembre de 2026
 - **Programa para Windows (experimental, solo soporte):** en el Panel de soporte, la sección «App de escritorio» ahora tiene dos opciones: instalarla desde el navegador, como antes, o bajar un instalador .exe para pasarle al cliente («Copiar link para mandar»).
   - El programa abre VetHub en su propia ventana, con ícono en el escritorio y en el menú Inicio, y se actualiza solo porque adentro está siempre la página publicada.

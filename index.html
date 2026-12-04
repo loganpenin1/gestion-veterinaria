@@ -5982,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.17.0';
+const APP_VER = '0.17.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -15483,7 +15483,22 @@ async function authAfterLogin(user) {
   if (rem && mine.includes(rem) && !pick) return enterVet(rem);
   vetChooser(mine);
 }
+/* Pantallas de afuera (login, veterinarias, panel): título y apariencia propios del equipo, no los de la
+   última veterinaria que se abrió en este navegador. El tema se elige con el botón luna/sol y queda guardado aparte. */
+const OUT_THEME = 'vethub-tema-afuera';
+function outLook() {
+  let t = null;
+  try {
+    t = localStorage.getItem(OUT_THEME);
+  } catch (e) {}
+  P.theme = t === 'dark' || t === 'light' ? t : 'auto';
+  P.accent = DEFAULT_P().accent;
+  U.prefUid = null; // al entrar a una vete vuelven las preferencias de esa persona
+  applyP();
+  document.title = PRODUCT;
+}
 function vetScreen(html) {
+  outLook();
   document.body.classList.add('locked');
   let o = $('#login');
   if (!o) {
@@ -16433,6 +16448,7 @@ function startApp() {
 const lgLogo = () =>
   `<div class="lglogo">${CL.on ? `${vhMark(48)}<span><b class="vhw" style="font-size:22px">Vet<span>Hub</span></b><small>Gestión veterinaria</small></span>` : `${brand().logo ? `<img class="lgimg" src="${esc(brand().logo)}" alt="">` : `<span class="lgmark">${ic('heart', 26)}</span>`}<span><b>${esc(P.clinic || '')}</b><small>${PRODUCT}</small></span>`}</div>`;
 function showLogin(msg, user) {
+  outLook();
   document.body.classList.add('locked');
   let o = $('#login');
   if (!o) {
@@ -19157,7 +19173,9 @@ Object.assign(ACT, {
 Object.assign(ACT, {
   sptheme(b, id, e, a) {
     P.theme = isDark() ? 'light' : 'dark';
-    saveP();
+    try {
+      localStorage.setItem(OUT_THEME, P.theme);
+    } catch (e) {}
     applyP();
     b.outerHTML = themeBtn();
   },
