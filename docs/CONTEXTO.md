@@ -63,6 +63,7 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - **Proveedores de cada producto:** `p.provs` es una lista de ids de proveedor. Vacía significa que se le puede comprar a cualquiera; es lo de siempre y no hay que forzar a cargarla.
   - Se tilda desde Proveedores → «Productos (n)» o desde Editar producto.
   - En Nueva compra la lista se agrupa según el proveedor elegido: los suyos, los sin proveedor fijo y los de otros. No se esconde nada.
+- **Borrar vs. archivar:** un producto o proveedor con historial (compras, aplicaciones en pacientes) no se borra: se archiva (`off: true`) para que el historial siga encontrándolo con `prod(id)` / `prov(id)`. Las listas para elegir usan `PR()` / `PV()`, que dejan afuera los archivados. Un proveedor con deuda no se archiva.
 - **Nueva compra:** arranca con una fila y se suman con «+ Agregar producto», hasta 60 (`CP_MAX`).
 
 ### Avisos y emails

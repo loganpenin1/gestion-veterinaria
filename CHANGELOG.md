@@ -2,6 +2,12 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.1 — 3 de diciembre de 2026
+- **Borrar o archivar productos y proveedores**, desde «Editar»:
+  - Si nunca se usó (un producto sin compras ni aplicaciones, un proveedor sin compras), se **borra**.
+  - Si tiene historial, se **archiva**: deja de aparecer en las listas, el mostrador, las compras y las vacunas, pero el historial lo sigue mostrando. Se restaura desde «Ver archivados», al pie de la lista.
+  - Un proveedor al que todavía se le debe no se puede archivar hasta registrar el pago.
+
 ## 0.15.0 — 3 de diciembre de 2026
 - **Productos por proveedor:** en Proveedores, el botón «Productos (n)» abre la lista para tildar lo que vende cada uno (con buscador). También se puede tildar desde el producto, en «Editar producto». Un producto puede tener varios proveedores; si no tiene ninguno, se le puede comprar a cualquiera, como hasta ahora.
 - Nueva compra: al elegir el proveedor, la lista muestra primero sus productos, después los que no tienen proveedor fijo y al final los de otros proveedores.
