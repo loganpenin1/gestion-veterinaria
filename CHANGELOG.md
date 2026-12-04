@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.14.1 — 3 de diciembre de 2026
+- Barra de arriba: el menú (☰) y el botón de salir quedan pegados a los bordes de la pantalla, en vez de dejar un margen grande a los costados.
+
 ## 0.14.0 — 3 de diciembre de 2026
 - **Indicaciones de internación por tipo:** cada X horas (con duración opcional: se corta sola), dosis única, si hace falta (con condición y mínimo entre dosis), infusión continua, fluidoterapia y control.
 - **Presentación, vía y concentración:** con la concentración, el sistema calcula con el peso del paciente cuánto dar (ej.: «0,5 mg/kg SC → 3,15 mL» o «1 ½ comprimidos»).
