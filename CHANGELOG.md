@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.14.2 — 3 de diciembre de 2026
+- Las ventanas ya no se cierran por un clic afuera ni al seleccionar texto y soltar el mouse fuera del recuadro. Se cierran con la ×, con «Cancelar» o con la tecla Esc.
+
 ## 0.14.1 — 3 de diciembre de 2026
 - Barra de arriba: el menú (☰) y el botón de salir quedan pegados a los bordes de la pantalla, en vez de dejar un margen grande a los costados.
 
