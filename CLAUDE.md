@@ -93,6 +93,7 @@ python tests/smoke_cloud.py      # login, guardar, recargar, aviso general, cont
 python tests/actividad_soporte.py # entrar como soporte no cambia la «Última actividad» de la vete
 python tests/matriculas.py       # MN y MP: se guardan sin puntos, la firma sale «MN 152.152 · MP 4.321»
 python tests/indicaciones.py     # internación: tipos de indicación, cálculos, cambiar, suspender y borrar
+python tests/compras.py          # nueva compra: filas que se suman y se quitan, total y stock
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.
 - Correr `smoke_local.py` y `smoke_cloud.py` antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.

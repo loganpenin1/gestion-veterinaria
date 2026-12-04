@@ -234,6 +234,7 @@ label{display:grid;gap:4px;font-size:14px;font-weight:500}
 .kch input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
 .kch input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .inu{display:flex;gap:6px;align-items:center}.inu>input{flex:1;min-width:0}.inu>select{flex:0 1 auto;width:auto;min-width:0}.inu>.btn{flex-shrink:0}.inu>input[type=date],.inu>input[type=time]{flex:0 1 auto;width:auto}
+.cprows{display:grid;gap:8px;margin-top:6px}.cprow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,1fr) 36px;gap:8px;align-items:center}.cprow .cpdel{width:36px;height:36px}.cprow .cpdel[hidden]{display:block!important;visibility:hidden}.cpbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}@media(max-width:600px){.cprow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}.cprow select{grid-column:1/-1}.cprow+.cprow{padding-top:10px;border-top:1px dashed var(--line)}}
 .indcalc{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 9%,var(--panel))}
 .pos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:1020px){.pos{grid-template-columns:minmax(0,1fr)}}
@@ -819,7 +820,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER='0.14.2';
+const APP_VER='0.14.3';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
@@ -2062,16 +2063,29 @@ function fileList(v){const fs=v.files||[];const imgs=fs.map((f,i)=>[f,i]).filter
   return (imgs.length?`<div class="thumbs">${imgs.map(([f,i])=>`<button class="thumb" data-act="img" data-id="${v.id}" data-i="${i}" aria-label="Ver ${esc(f.name)}"><img src="${esc(f.src)}" alt="${esc(f.name)}"></button>`).join('')}</div>`:'')+others.map(f=>`<span class="file">${esc(typeof f==='string'?f:f.name)}</span>`).join('')}
 const toThumb=file=>new Promise(res=>{if(!file.type||!file.type.startsWith('image/')){res({name:file.name});return}const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let src='';try{src=c.toDataURL('image/jpeg',.72)}catch(e){}res(src?{name:file.name,src}:{name:file.name})};im.onerror=()=>res({name:file.name});im.src=fr.result};fr.onerror=()=>res({name:file.name});fr.readAsDataURL(file)});
 function openCliente(id){const g=$('#gq');if(g)g.value='';U.clientId=id;U.view='cliente';closeModal();closeMenu();hideSearch();if(location.hash!=='#pacientes'){try{history.replaceState(null,'','#pacientes')}catch(e){}}render();window.scrollTo(0,0)}
+/* filas de productos de una compra: arranca con una y se suman con «+ Agregar producto» (hasta CP_MAX) */
+const CP_MAX=60;
+function cpRow(i,first){const opts=`<option value="">Elegí un producto</option>`+[...S.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${first&&p.id===first.id?' selected':''}>${esc(p.name)} (${p.stock} u.)</option>`).join('');
+  return `<div class="cprow"><select name="p${i}" aria-label="Producto">${opts}</select><input name="q${i}" type="number" min="1" placeholder="Cant." aria-label="Cantidad" value="${first?Math.max(1,first.min*2-first.stock):''}"><input name="c${i}" type="number" min="0" placeholder="Costo unit." aria-label="Costo unitario" value="${first?first.cost:''}"><button type="button" class="x cpdel" data-cpdel aria-label="Quitar este producto" title="Quitar">×</button></div>`}
+function cpUpd(f){const rows=[...f.querySelectorAll('.cprow')],n=rows.length;rows.forEach(r=>r.querySelector('[data-cpdel]').hidden=n<2);
+  const add=f.querySelector('[data-cpadd]');add.hidden=n>=CP_MAX;
+  const tot=rows.reduce((s,r)=>s+(+r.querySelector('[name^=q]').value||0)*(+r.querySelector('[name^=c]').value||0),0),o=f.querySelector('.cptot');
+  o.textContent=tot?`${n} producto${n===1?'':'s'} · Total ${money(tot)}`:n>=CP_MAX?`Máximo ${CP_MAX} productos por compra`:''}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-cpadd],[data-cpdel]');if(!t)return;const f=t.closest('form[data-form=compra]'),box=f.querySelector('.cprows');
+  if('cpadd' in t.dataset){if(box.children.length>=CP_MAX)return;const i=+box.dataset.n||box.children.length;box.dataset.n=i+1;box.insertAdjacentHTML('beforeend',cpRow(i));box.lastElementChild.querySelector('select').focus()}
+  else{t.closest('.cprow').remove();const s=box.querySelector('select');if(s)s.focus()}cpUpd(f)});
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const f=e.target.closest&&e.target.closest('form[data-form=compra]');if(!f)return;
+  if(ev==='change'&&e.target.matches('.cprow select')){const p=prod(e.target.value),c=e.target.closest('.cprow').querySelector('[name^=c]');if(p&&!c.value)c.value=p.cost}cpUpd(f)}));
 function compraModal(prodId){
-  const opts=sel=>`<option value="">Elegí un producto</option>`+[...S.products].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}"${p.id===sel?' selected':''}>${esc(p.name)} (${p.stock} u.)</option>`).join('');
   const first=prodId?prod(prodId):null;
   modal(`${mh('Nueva compra')}<form data-form="compra"><div class="fg">
     <label>Proveedor<select name="prov">${S.providers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>
     <label>Comprobante del proveedor<input name="doc" placeholder="A 0001-00001234"></label>
-    <div class="full"><b>Productos</b><div style="display:grid;gap:8px;margin-top:6px">${[0,1,2,3].map(i=>`<div class="fg3" style="grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,1fr)"><select name="p${i}" aria-label="Producto ${i+1}">${opts(i===0&&first?first.id:'')}</select><input name="q${i}" type="number" min="1" placeholder="Cant." aria-label="Cantidad ${i+1}" value="${i===0&&first?Math.max(1,first.min*2-first.stock):''}"><input name="c${i}" type="number" min="0" placeholder="Costo unit." aria-label="Costo unitario ${i+1}" value="${i===0&&first?first.cost:''}"></div>`).join('')}</div></div>
+    <div class="full"><b>Productos</b><div class="cprows" data-n="1">${cpRow(0,first)}</div><div class="cpbar"><button type="button" class="btn sm" data-cpadd>${ic('plus',16)} Agregar producto</button><span class="small cptot" aria-live="polite"></span></div></div>
     <label class="check full"><input type="checkbox" name="pagada" checked> Pagada hoy (si no, queda como deuda con el proveedor)</label>
     <label>Medio de pago<select name="pay">${PAYS.slice(0,5).map(p=>`<option${p==='Transferencia'?' selected':''}>${p}</option>`).join('')}</select></label>
   </div><p class="note">Al guardar se suma al stock y se actualiza el costo de cada producto.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Registrar compra</button></div></form>`);
+  cpUpd($('#modal form[data-form=compra]'));
 }
 function prodModal(id){const p=id?prod(id):{name:'',cat:'',code:'',cost:'',price:'',stock:0,min:5,lote:'',venc:'',kind:'',every:0};
   modal(`${mh(id?'Editar producto':'Nuevo producto')}<form data-form="prod" data-id="${id||''}"><div class="fg">
@@ -3627,7 +3641,7 @@ document.addEventListener('submit',async e=>{
     const ae=S.episodes.find(e=>e.id===h.episodeId);if(ae){ae.status='cerrado';ae.end=TODAY}
     let ctl='';if(fd.control){const col=myCol()||S.cols.find(c=>!c.kind&&(c.br||'b1')===BR());if(col){S.appts.push({br:BR(),id:uid(),date:fd.control,start:'10:00',col:col.id,petId:p.id,type:'Control post internación',dur:30,status:'confirmado'});ctl=` Control: ${fmtS(fd.control)} 10:00.`}}
     log(`Dio el alta a ${p.name}`);save();closeModal();if(U.view==='ficha'&&U.petId===p.id){U.hcf='int'}render();toast(`Alta de ${p.name}. Epicrisis guardada.${ctl}`);break}
-  case 'compra':{const items=[0,1,2,3].map(i=>({prodId:fd['p'+i],qty:+fd['q'+i]||0,cost:+fd['c'+i]||0})).filter(x=>x.prodId&&x.qty>0);
+  case 'compra':{const items=Object.keys(fd).filter(k=>/^p\d+$/.test(k)).map(k=>k.slice(1)).map(i=>({prodId:fd['p'+i],qty:+fd['q'+i]||0,cost:+fd['c'+i]||0})).filter(x=>x.prodId&&x.qty>0);
     if(!items.length){toast('Agregá al menos un producto con cantidad');break}
     for(const it of items){const p=prod(it.prodId);it.name=p.name;if(!it.cost)it.cost=p.cost;p.stock+=it.qty;p.cost=it.cost}
     const total=sum(items.map(x=>x.qty*x.cost)),pv=prov(fd.prov);
