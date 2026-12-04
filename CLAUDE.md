@@ -58,6 +58,7 @@ VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, v
   - `cuentas`: login, nombre y email de contacto.
   - `miembros`: usuario ↔ vete, con rol.
   - `soporte` y `soporte_log`.
+  - Los guardados de soporte (sin ser miembro de la vete) llevan `updated_by = 'soporte~…'` y no cuentan como actividad; los del envío automático, `'avisos'`.
   - `sistema`: filas `mail` (configuración de EmailJS y límite mensual), `avisos` y `aviso` (aviso general).
   - `config_privada`: clave del cron. RLS sin políticas, nadie la lee desde el navegador.
   - `recuperos`: códigos de «olvidé mi contraseña».
@@ -86,6 +87,7 @@ Uso:
 python tests/smoke_local.py      # modo local: entra y recorre pantallas, falla si hay errores JS
 python tests/build.py            # arma tests/_build/cloudtest.html con Supabase falso (tests/mock.js)
 python tests/smoke_cloud.py      # login, guardar, recargar, aviso general, contra la nube falsa
+python tests/actividad_soporte.py # entrar como soporte no cambia la «Última actividad» de la vete
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.
 - Correr las dos pruebas antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.

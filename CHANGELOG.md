@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.12.5 — 3 de diciembre de 2026
+- Pantalla de veterinarias (soporte): entrar a una vete como soporte ya no cuenta como «Última actividad», ni en las tarjetas ni en el panel. Solo cuenta lo que hace la gente de esa veterinaria.
+- Abajo a la derecha de esa pantalla se ve, chiquito, la versión de VetHub.
+
 ## 0.12.4 — 3 de diciembre de 2026
 - «Gestionar agendas» con un tinte suave del color de la veterinaria, para distinguirlo de los botones de cada agenda.
 
