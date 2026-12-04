@@ -2,6 +2,11 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.0 — 3 de diciembre de 2026
+- **Productos por proveedor:** en Proveedores, el botón «Productos (n)» abre la lista para tildar lo que vende cada uno (con buscador). También se puede tildar desde el producto, en «Editar producto». Un producto puede tener varios proveedores; si no tiene ninguno, se le puede comprar a cualquiera, como hasta ahora.
+- Nueva compra: al elegir el proveedor, la lista muestra primero sus productos, después los que no tienen proveedor fijo y al final los de otros proveedores.
+- En Stock, debajo de cada producto se ve quién lo vende.
+
 ## 0.14.3 — 3 de diciembre de 2026
 - Nueva compra: arranca con un producto y se suman más con «+ Agregar producto» (hasta 60 por compra); cada fila se puede quitar con la ×.
 - Al elegir un producto se completa solo su último costo, y abajo se ve el total de la compra.

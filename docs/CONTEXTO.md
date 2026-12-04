@@ -59,6 +59,12 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - **Nunca se borra una indicación que tuvo dosis:** se suspende (`off`, con quién, cuándo y motivo). «Cambiar» suspende la anterior y crea una nueva con `prev`. «Borrar» es solo para cargas por error sin dosis.
 - **Cálculos** (`indCalc`): con el peso del paciente y la concentración opcional. Comprimidos en cuartos. Goteo: macrogotero 20 gotas/mL, microgotero 60.
 
+### Stock y compras
+- **Proveedores de cada producto:** `p.provs` es una lista de ids de proveedor. Vacía significa que se le puede comprar a cualquiera; es lo de siempre y no hay que forzar a cargarla.
+  - Se tilda desde Proveedores → «Productos (n)» o desde Editar producto.
+  - En Nueva compra la lista se agrupa según el proveedor elegido: los suyos, los sin proveedor fijo y los de otros. No se esconde nada.
+- **Nueva compra:** arranca con una fila y se suman con «+ Agregar producto», hasta 60 (`CP_MAX`).
+
 ### Avisos y emails
 - **Recordatorios por email:**
   - Turnos, vacunas y desparasitaciones, el día anterior.
