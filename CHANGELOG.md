@@ -2,6 +2,12 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.2 — 3 de diciembre de 2026
+- Orden interno, sin cambios a la vista:
+  - La copia de los datos que queda en el navegador se guarda desde un solo lugar del programa, en vez de seis.
+  - Se quitó un arreglo de datos viejos que estaba escrito dos veces.
+  - La conexión con la nube usa una versión fija de la herramienta de Supabase, así una actualización de ellos no puede romper VetHub de un día para el otro.
+
 ## 0.15.1 — 3 de diciembre de 2026
 - **Borrar o archivar productos y proveedores**, desde «Editar»:
   - Si nunca se usó (un producto sin compras ni aplicaciones, un proveedor sin compras), se **borra**.
