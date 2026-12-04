@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.12.1 — 3 de diciembre de 2026
+- Agenda: columna «Guardia» con quién está de guardia en cada horario (si la vete tiene guardias ese día); la grilla se estira hasta la noche.
+- «Recordar (n)» vuelve a ser un botón, naranja, a la izquierda de Día/Semana: las flechas no se mueven. Verde cuando ya están todos recordados.
+
 ## 0.12.0 — 3 de diciembre de 2026
 - **Días y horarios de cada agenda** (Gestionar agendas → botón del calendario): días que atiende, horario general o distinto por día, y ausencias (vacaciones, congresos). Las agendas que no atienden ese día no aparecen; fuera de horario se ve rayado; al dar un turno fuera de horario avisa pero deja.
 - La agenda se adapta al ancho (columnas desde 120 px) y la columna de horas queda fija al moverse de costado.
