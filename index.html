@@ -5982,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.17.1';
+const APP_VER = '0.17.2';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8061,7 +8061,7 @@ document.addEventListener('input', e => {
           return `<button type="button" class="clir" role="listitem" data-act="addpet" data-id="${c.id}"><span><b>${esc(c.name)}</b><span class="small" style="display:block">${[c.tel, c.dni ? 'DNI ' + c.dni : ''].filter(Boolean).map(esc).join(' · ')}${ps.length ? ' · ' + esc(ps.join(', ')) : ''}</span></span>${ic('plus', 18)}</button>`;
         })
         .join('')
-    : `<p class="small" style="margin:6px 2px">No encontré clientes con «${esc(q)}». Si es la primera vez que viene, tocá «Es un dueño nuevo».</p>`;
+    : `<p class="small" style="margin:6px 2px">No encontré clientes con «${esc(q)}».</p>`;
 });
 document.addEventListener('keydown', e => {
   const i = e.target;
@@ -8224,7 +8224,7 @@ function tileData(id) {
         'aplicadas hoy'
       ];
     case 'caja':
-      return c.open ? [money(c.saldo), 'saldo del día'] : ['Sin abrir', 'tocá para abrirla'];
+      return c.open ? [money(c.saldo), 'saldo del día'] : ['Sin abrir', ''];
     case 'clientes':
       return [S.clients.length.toLocaleString('es-AR'), `${S.pets.length} mascotas`];
     case 'internados':
@@ -8262,30 +8262,16 @@ V.inicio = () => {
     todo.push([
       ven.length,
       'Turnos vencidos',
-      'Pacientes que tenían turno y no vinieron. Conviene llamarlos o mandarles un WhatsApp para reprogramar.',
+      'Tenían turno y no vinieron.',
       'Reprogramar',
       'vencidos',
       'bad'
     ]);
   const onl = B(S.appts).filter(a => a.online && a.status === 'pedido' && a.date >= TODAY);
   if (onl.length)
-    todo.push([
-      onl.length,
-      'Turnos pedidos desde la app',
-      'Dueños que pidieron turno online. Confirmalos para que les llegue el aviso.',
-      'Confirmar',
-      'onlinemodal',
-      'info'
-    ]);
+    todo.push([onl.length, 'Turnos pedidos desde la app', '', 'Confirmar', 'onlinemodal', 'info']);
   if (pedidos.length)
-    todo.push([
-      pedidos.length,
-      'Turnos de hoy sin confirmar',
-      'Pedidos que nadie confirmó todavía. Un mensaje evita que la agenda quede con huecos.',
-      'Ver agenda',
-      'goagenda',
-      ''
-    ]);
+    todo.push([pedidos.length, 'Turnos de hoy sin confirmar', '', 'Ver agenda', 'goagenda', '']);
   if (pr.length)
     todo.push([
       pr.length,
@@ -8295,20 +8281,12 @@ V.inicio = () => {
       'goavisos',
       ''
     ]);
-  if (!c.open)
-    todo.push([
-      '$',
-      'Caja chica sin abrir',
-      'Abrila con el fondo inicial para poder cobrar en efectivo.',
-      'Abrir caja',
-      'abrircaja',
-      'warn'
-    ]);
+  if (!c.open) todo.push(['$', 'Caja chica sin abrir', '', 'Abrir caja', 'abrircaja', 'warn']);
   if (low.length)
     todo.push([
       low.length,
       'Productos con stock bajo',
-      'Por debajo del mínimo que configuraste.',
+      'Por debajo del mínimo.',
       'Ver stock',
       'gostock',
       ''
@@ -8375,7 +8353,7 @@ V.inicio = () => {
   ${visibles.length ? tilesHTML(visibles, P.tileStyle) : ''}
   <div class="cols2">
     <div class="stackv">
-      <section class="panel" id="sala"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Sala de espera</h2><span class="small">más de 20 min en naranja</span></div>
+      <section class="panel" id="sala"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Sala de espera</h2></div>
       ${
         q
           .map(x => {
@@ -8385,11 +8363,10 @@ V.inicio = () => {
               called = x.status === 'llamado';
             return `<div class="q"><div class="ticket${called ? ' on' : ''}"><small>Nº</small><b>${x.n}</b></div>${avatar(p, 44)}<div style="flex:1 1 200px;min-width:0"><div><button class="lnk pn" data-act="ficha" data-id="${p.id}" title="Abrir la historia clínica">${esc(p.name)}</button> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length ? ' <span class="pill bad">Alerta</span>' : ''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))}</div></div><div class="wait"><b class="${w > 20 ? 'warn' : ''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${called ? (canClin() ? `<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>` : pill(['En consultorio', 'info'])) : `<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`;
           })
-          .join('') ||
-        '<p class="small">Nadie esperando. Cuando alguien llega, tocá "Llegó" en su turno o "Agregar a la sala".</p>'
+          .join('') || '<p class="small">Nadie esperando.</p>'
       }
       </section>
-      <section class="panel"><h2>Para resolver hoy</h2>${todo.map(([n, t, d, b, act, cls]) => `<div class="todo"><div class="big ${cls}">${esc(n)}</div><div style="flex:1 1 240px;min-width:0"><b>${esc(t)}</b><div class="small">${esc(d)}</div></div><button class="btn" data-act="${act}">${esc(b)}</button></div>`).join('') || '<p class="small">Todo en orden por ahora.</p>'}</section>
+      <section class="panel"><h2>Para resolver hoy</h2>${todo.map(([n, t, d, b, act, cls]) => `<div class="todo"><div class="big ${cls}">${esc(n)}</div><div style="flex:1 1 240px;min-width:0"><b>${esc(t)}</b>${d ? `<div class="small">${esc(d)}</div>` : ''}</div><button class="btn" data-act="${act}">${esc(b)}</button></div>`).join('') || '<p class="small">Todo en orden por ahora.</p>'}</section>
     </div>
     <aside class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Agenda</h2><a class="btn sm" href="#agenda">Abrir agenda</a></div>
       <div class="tabs" role="tablist">${[
@@ -8633,7 +8610,7 @@ V.agenda = () => {
     .join(
       ''
     )}${can('admin') ? `<button class="chip chipg" data-act="agman" title="Crear, renombrar o asignar agendas">${ic('edit', 14)} Gestionar agendas</button>${guardCfg().on ? `<button class="chip chipgu" data-act="guardman" title="Semana tipo de guardias y cambios puntuales">${ic('phone', 14)} Gestionar guardias</button>` : ''}` : ''}</div><div class="panel scroll" style="padding:8px 8px 12px"><div class="ag" style="grid-template-columns:56px repeat(${shown.length + gN},minmax(120px,1fr));min-width:${56 + (shown.length + gN) * 124}px">${shown.map((c, ci) => `<div class="colh" style="grid-row:1;grid-column:${ci + 2}">${esc(c.name)}${!colWorks(c, d) ? `<span class="colhs cabs">${colAus(c, d) ? esc(colAus(c, d).motivo || 'No viene') : 'no atiende'}</span>` : hrs[ci] ? `<span class="colhs">${hTxt(tstr(hrs[ci][0]), tstr(hrs[ci][1]))}</span>` : ''}</div>`).join('')}${cells}${gHTML}${nowR}${items}</div></div>
-  <p class="note">Tocá un hueco para dar turno. Estados: ${['pedido', 'confirmado', 'sala', 'atendido', 'ausente'].map(k => pill(ST[k])).join(' ')}</p>`;
+  <p class="note">Estados: ${['pedido', 'confirmado', 'sala', 'atendido', 'ausente'].map(k => pill(ST[k])).join(' ')}</p>`;
 };
 
 function listPets() {
@@ -8644,8 +8621,7 @@ function listPets() {
       return norm([p.name, p.sp, p.breed, c.name, c.tel, c.dni].join(' ')).includes(q);
     })
     .sort((a, b) => a.name.localeCompare(b.name));
-  if (!ps.length)
-    return '<p class="small" style="padding:12px 4px">No hay coincidencias. Probá con otro nombre o cargá un paciente nuevo.</p>';
+  if (!ps.length) return '<p class="small" style="padding:12px 4px">No hay coincidencias.</p>';
   return ps
     .map(p => {
       const c = client(p.clientId),
@@ -8773,7 +8749,7 @@ V.ficha = () => {
       <div class="pprobs"><div class="pplab">Problemas</div>${act.length ? `<div class="ptags">${act.map(x => `<span class="ptag ${probCls(x)}" title="${isCtl(x.name) ? 'Control' : x.status === 'cronico' ? 'Crónico' : 'Activo'} desde ${fmtS(x.since)}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '<p class="small" style="margin:2px 0 0">Sin problemas activos.</p>'}${canClin() ? `<button class="btn sm pmbtn" data-act="probman">Gestionar problemas${res.length ? ` <span class="small">· ${res.length} resuelto${res.length === 1 ? '' : 's'}</span>` : ''}</button>` : ''}</div>
       <div class="ibs">${ib('newappt', 'cal', 'Dar turno', `data-pet="${p.id}"`)}${canClin() ? (hA ? ib('alta', 'bed', 'Dar de alta', `data-id="${hA.id}"`) : ib('internar', 'bed', 'Internar', `data-pet="${p.id}"`)) : FEAT.sms || (c.email && mailAvail()) ? ib('msg', 'chat', 'Mensaje', `data-id="${c.id}"`) : `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>`}${canClin() ? ib('aplicar', 'syringe', 'Vacunar o desparasitar') : FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : ''}${ib('cert', 'cert', 'Certificado')}${ib('hcprint', 'print', 'Imprimir HC')}${ib('editpet', 'edit', 'Editar datos', `data-id="${p.id}"`)}${canClin() ? (FEAT.app ? ib('appview', 'phone', 'App del dueño', `data-id="${p.id}"`) : '') + ib('alerta', 'alert', 'Alerta') + `<a class="ib" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 22)}<span>WhatsApp</span></a>` : ''}</div></section>
     <section class="panel"><div class="ph"><h2>Libreta sanitaria</h2>${canClin() ? `<button class="btn sm" data-act="aplicar">${ic('syringe', 16)} Aplicar</button>` : ''}</div>${lib.map(a => `<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmtS(a.date)}${a.lote ? ' · lote ' + esc(a.lote) : ''}<br>Próxima ${fmtS(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('') || '<p class="small" style="margin:0">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
-    <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin() ? `<button class="btn sm" data-act="nutri">${p.nutri ? 'Editar' : 'Cargar plan'}</button>` : ''}</div>${p.nutri ? `<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes ? `<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>` : ''}` : '<p class="small" style="margin:0">Sin plan cargado. Cuando lo cargues, el dueño lo ve en la app.</p>'}</section>
+    <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin() ? `<button class="btn sm" data-act="nutri">${p.nutri ? 'Editar' : 'Cargar plan'}</button>` : ''}</div>${p.nutri ? `<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes ? `<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>` : ''}` : '<p class="small" style="margin:0">Sin plan cargado.</p>'}</section>
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni || '—')}${c.zona ? ' · ' + esc(c.zona) : ''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email ? `<div class="small">${esc(c.email)}</div>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a>${sal && can('venta') ? `<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar ${money(sal)}</button>` : ''}</div>
       ${can('venta') ? `<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal ? pill([money(sal) + ' a cobrar', 'bad']) : pill(['Al día', 'ok'])}</div>` : ''}
@@ -8808,7 +8784,7 @@ V.ficha = () => {
               ? `<button type="button" class="ibg" id="evofold" data-act="evofold" aria-label="${t}" title="${t}">${ic(any ? 'fold' : 'unfold', 20)}</button>`
               : '';
           })()}</div>
-    <div class="evlist">${list.map((v, i) => evoCard(v, p, U.evoAll === 'all' || U.openEv === v.id || (U.evoAll !== 'none' && i === 0))).join('') || `<p class="small">${all.length ? 'No hay registros de este tipo.' : 'Todavía no hay registros. Empezá con "Nueva evolución".'}</p>`}</div>`
+    <div class="evlist">${list.map((v, i) => evoCard(v, p, U.evoAll === 'all' || U.openEv === v.id || (U.evoAll !== 'none' && i === 0))).join('') || `<p class="small">${all.length ? 'No hay registros de este tipo.' : 'Todavía no hay registros.'}</p>`}</div>`
         : hf === 'int'
           ? intSec(p, hs)
           : appSec(p, hf === 'vac' ? vacs : dess, hf === 'vac' ? 'vacuna' : 'antiparasitario')
@@ -8858,7 +8834,7 @@ V.internacion = () => {
     };
     return `<div class="head"><div><h1>Internación y guardería</h1><p class="sub">${bo.length} en guardería · las noches se cargan a la cuenta del dueño al registrar la salida</p></div><button class="btn pri" data-act="gnuevo">Nuevo ingreso a guardería</button></div>${tabs}<div class="cages">${bo.map(card).join('') || '<div class="panel cage free"><b>No hay mascotas en guardería</b></div>'}</div>`;
   }
-  return `<div class="head"><div><h1>Internación y guardería</h1><p class="sub">${act} de 6 jaulas ocupadas · tocá una dosis para marcarla como hecha</p></div></div>${tabs}<div class="cages">${[1, 2, 3, 4, 5, 6].map(cage).join('')}</div>`;
+  return `<div class="head"><div><h1>Internación y guardería</h1><p class="sub">${act} de 6 jaulas ocupadas</p></div></div>${tabs}<div class="cages">${[1, 2, 3, 4, 5, 6].map(cage).join('')}</div>`;
 };
 
 function catalog() {
@@ -8895,7 +8871,7 @@ V.mostrador = () => {
         )
         .join('')}</select></label>
       ${pc.length ? `<div style="margin-top:10px">${pc.map(ch => `<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><button class="btn sm" data-act="addch" data-id="${ch.id}">Sumar ${money(ch.amount)}</button></div>`).join('')}</div>` : ''}
-      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<div class="small">${money(l.price)} c/u</div></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">Tocá productos o servicios para sumarlos.</p>'}</div>
+      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<div class="small">${money(l.price)} c/u</div></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">El ticket está vacío.</p>'}</div>
       <div class="total"><span>Total</span><b>${money(total)}</b></div>
       <div class="fg"><label>Medio de pago<select id="pay">${PAYS.map(p => `<option${p === U.pay ? ' selected' : ''}>${p}</option>`).join('')}</select></label><label>Comprobante<select id="doc">${['Factura B', 'Factura C', 'Sin comprobante'].map(p => `<option${p === U.doc ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
       <button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrar" ${U.cart.length ? '' : 'disabled'}>Cobrar ${money(total)}</button>
@@ -9180,7 +9156,7 @@ V.avisos = () => {
   const a = rem.filter(r => r.days < 0),
     b = rem.filter(r => r.days >= 0),
     nsel = rem.filter(r => U.sel[r.id] && !S.notified[r.id]).length;
-  return `<div class="head"><div><h1>Recordatorios</h1><p class="sub">${a.length} vencidas y ${b.length} por vencer en 15 días. WhatsApp abre el chat con el mensaje armado${FEAT.sms || mailAvail() ? `; para muchos a la vez, seleccionalos y mandá ${FEAT.sms ? 'SMS o email' : 'un email'}` : ''}.</p></div>${FEAT.sms || mailAvail() ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="selall">${nsel ? 'Deseleccionar' : 'Seleccionar todos'}</button><button class="btn pri" data-act="bulkmail" ${nsel ? '' : 'disabled'}>Avisar por ${FEAT.sms ? 'SMS o email' : 'email'}${nsel ? ` (${nsel})` : ''}</button></div>` : ''}</div>
+  return `<div class="head"><div><h1>Recordatorios</h1><p class="sub">${a.length} vencidas y ${b.length} por vencer en 15 días.</p></div>${FEAT.sms || mailAvail() ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="selall">${nsel ? 'Deseleccionar' : 'Seleccionar todos'}</button><button class="btn pri" data-act="bulkmail" ${nsel ? '' : 'disabled'}>Avisar por ${FEAT.sms ? 'SMS o email' : 'email'}${nsel ? ` (${nsel})` : ''}</button></div>` : ''}</div>
   ${
     AUTH()
       ? (() => {
@@ -9367,7 +9343,7 @@ function freeSlots(br, date) {
 V.app = () => {
   const c = client(U.appC) || S.clients[0];
   if (!c)
-    return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Cargá un cliente con su mascota y acá vas a ver la app como la ve el dueño.</p></div><button class="btn pri" data-act="npac">Nuevo paciente</button></div>`;
+    return `<div class="head"><div><h1>App para dueños</h1><p class="sub">Todavía no hay clientes con mascotas.</p></div><button class="btn pri" data-act="npac">Nuevo paciente</button></div>`;
   U.appC = c.id;
   const ps = S.pets.filter(p => p.clientId === c.id && !p.dead);
   let p = pet(U.appPet);
@@ -10718,7 +10694,7 @@ function shareModal(v) {
     return `<fieldset class="chs"><legend>PDF</legend><label class="check"><input type="checkbox" name="pdf" data-id="${v.id}" ${ok ? (isEst(v) || v.epi ? 'checked' : '') : 'disabled'}> ${ic('file', 16)} Mandar ${what} en PDF, con membrete${v.sig ? ' y firma' : ''}</label><span class="small">${ok ? 'Va como botón en el email y como link en WhatsApp.' : 'Sin conexión a la nube no se puede mandar como link.'} <button type="button" class="lnkb" data-act="evpdf" data-id="${v.id}">Ver cómo queda</button></span></fieldset>`;
   })()}
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:170px">${esc(U.shAuto)}</textarea></label></div>
-  <p class="note">WhatsApp abre el chat con el mensaje listo: solo tocás Enviar. ${mailNote()}</p>
+  ${mailNote() ? `<p class="note">${mailNote()}</p>` : ''}
   <div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="shsend" data-id="${v.id}">Compartir</button></div></form>`);
 }
 function shareLinks(v, fm) {
@@ -12130,7 +12106,7 @@ function showSearch(q) {
           )
           .join('') +
         `<button class="sres" data-act="gosearch"><span class="small">Ver todos los resultados en Clientes y mascotas</span></button>`
-      : '<p class="small" style="padding:10px">Sin resultados. Probá con el teléfono o el DNI.</p>';
+      : '<p class="small" style="padding:10px">Sin resultados.</p>';
   s.classList.add('open');
 }
 
@@ -12237,7 +12213,7 @@ function probManHTML(p) {
     act = probs.filter(x => x.status !== 'resuelto'),
     res = probs.filter(x => x.status === 'resuelto');
   return `${mh('Problemas de ' + p.name)}<div class="pm"><p class="small" style="margin:0 0 6px"><span class="ptag act sm"><i></i>Activo</span> en curso · <span class="ptag chr sm"><i></i>Crónico</span> queda siempre a la vista · Resuelto: se archiva</p>
-    ${act.map(x => `<div class="pmrow"><button class="pname" data-act="probedit" data-id="${x.id}" title="Cambiar el nombre"><span><span class="ptag ${probCls(x)}"><i></i>${esc(x.name)}</span></span><span class="small">desde ${fmtS(x.since)} · tocá para renombrar</span></button><span class="pmact"><label class="check" style="min-height:0"><input type="checkbox" data-act="probchron" data-id="${x.id}" ${x.status === 'cronico' ? 'checked' : ''} style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto">${ic('check', 16)} Resolver</button></span></div>`).join('') || '<p class="small">Sin problemas activos.</p>'}
+    ${act.map(x => `<div class="pmrow"><button class="pname" data-act="probedit" data-id="${x.id}" title="Cambiar el nombre"><span><span class="ptag ${probCls(x)}"><i></i>${esc(x.name)}</span></span><span class="small">desde ${fmtS(x.since)}</span></button><span class="pmact"><label class="check" style="min-height:0"><input type="checkbox" data-act="probchron" data-id="${x.id}" ${x.status === 'cronico' ? 'checked' : ''} style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm" data-act="probst" data-id="${x.id}" data-s="resuelto">${ic('check', 16)} Resolver</button></span></div>`).join('') || '<p class="small">Sin problemas activos.</p>'}
     <form data-form="probadd" class="padd">${comboHTML('prob', 'name="name" required placeholder="Agregar problema: buscá o escribí" aria-label="Agregar problema"')}<label class="check" style="min-height:0"><input type="checkbox" name="chron" style="width:18px;height:18px;min-height:0"> Crónico</label><button class="btn sm pri">Agregar</button></form>
     ${res.length ? `<h3 style="margin:18px 0 4px;font-size:15px">Resueltos</h3>${res.map(x => `<div class="pmrow done"><span class="pname"><span>${esc(x.name)}</span><span class="small">${fmtS(x.since)} al ${fmtS(x.resolved || x.since)}</span></span><button class="btn sm" data-act="probst" data-id="${x.id}" data-s="activo">Reactivar</button></div>`).join('')}` : ''}
     </div><div class="mf"><button type="button" class="btn pri" data-act="close">Listo</button></div>`;
@@ -14349,8 +14325,8 @@ function cobrosHTML() {
     .filter(x => x.c)
     .sort((a, b) => b.last.localeCompare(a.last));
   if (!cs.length)
-    return `<section class="panel cobros"><h2>Para cobrar</h2><p class="small" style="margin:0">No hay prestaciones pendientes. Lo que se registre en consultorio (consultas, vacunas, estudios, internación) aparece acá con su precio.</p></section>`;
-  return `<section class="panel cobros"><div class="ph"><h2>Para cobrar</h2><span class="small">${cs.length} cuenta${cs.length === 1 ? '' : 's'} · ${money(sum(cs.flatMap(x => x.chs).map(x => x.amount)))}</span></div><p class="small" style="margin:-4px 0 10px">Se arma solo con lo que registran los veterinarios, con los precios de la lista. Revisá, ajustá si hace falta y cobrá.</p>
+    return `<section class="panel cobros"><h2>Para cobrar</h2><p class="small" style="margin:0">No hay prestaciones pendientes.</p></section>`;
+  return `<section class="panel cobros"><div class="ph"><h2>Para cobrar</h2><span class="small">${cs.length} cuenta${cs.length === 1 ? '' : 's'} · ${money(sum(cs.flatMap(x => x.chs).map(x => x.amount)))}</span></div>
   <div class="cobgrid">${cs.map(({ c, chs }) => `<div class="cobc"><div class="cobh"><b>${esc(c.name)}</b><span class="small">${esc(c.tel)}</span></div>${chs.map(ch => `<div class="cobi"><div><span>${esc(ch.concept)}</span><div class="small">${ch.date === TODAY ? 'Hoy' : fmtS(ch.date)}${ch.time ? ' ' + esc(ch.time) : ''}${ch.by ? ' · ' + esc(ch.by) : ''}</div></div><button class="cobamt" data-act="chadj" data-id="${ch.id}" title="Ajustar o bonificar">${money(ch.amount)}</button></div>`).join('')}<div class="cobf"><span>Total <b>${money(sum(chs.map(x => x.amount)))}</b></span><button class="btn sm pri" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar</button></div></div>`).join('')}</div></section>`;
 }
 
@@ -17369,7 +17345,7 @@ Object.assign(ACT, {
     const sim = chs.filter(x => x === 'SMS' || (x === 'Email' && !mailRes));
     toast(
       [
-        fd.wa ? 'WhatsApp abierto: tocá Enviar ahí' : '',
+        fd.wa ? 'WhatsApp abierto' : '',
         mailRes && mailRes.ok ? 'Email enviado' : '',
         mailRes && !mailRes.ok ? `No se pudo mandar el email: ${mailRes.err}` : '',
         sim.length ? `${sim.join(' y ')} registrado${sim.length > 1 ? 's' : ''} (simulado)` : '',
@@ -18127,7 +18103,7 @@ Object.assign(ACT, {
     else closeModal();
     toast(
       [
-        wa ? 'WhatsApp abierto: tocá Enviar ahí' : '',
+        wa ? 'WhatsApp abierto' : '',
         ml
           ? mailRes
             ? mailRes.ok
@@ -20255,7 +20231,7 @@ function remListModal(d) {
   const all = remAll(d),
     n = all.filter(a => !a.rem).length;
   modal(
-    `${mh('Recordar turnos ' + diaDe(d))}<p class="small" style="margin-top:0">${all.length ? `${n} sin recordar de ${all.length}. Tocá Recordar y elegí por dónde avisar.` : ''}</p>${
+    `${mh('Recordar turnos ' + diaDe(d))}<p class="small" style="margin-top:0">${all.length ? `${n} sin recordar de ${all.length}.` : ''}</p>${
       all
         .map(a => {
           const p = pet(a.petId),
@@ -20279,7 +20255,7 @@ function remModal(ap) {
    ${FEAT.sms ? `<label class="check"><input type="checkbox" name="sms" ${hasT ? '' : 'disabled'}> SMS <span class="small">${hasT ? `te quedan ${S.smsCredit}` : 'sin teléfono cargado'}</span></label>` : ''}
   </fieldset>
   <div class="fg"><label class="full">Mensaje<textarea name="text" style="min-height:130px">${esc(txt)}</textarea></label></div>
-  <p class="note">WhatsApp abre el chat con el mensaje escrito: solo tocás Enviar. ${mailNote()}${FEAT.sms ? ' El SMS es simulado.' : ''}</p>
+  ${mailNote() || FEAT.sms ? `<p class="note">${mailNote()}${FEAT.sms ? ' El SMS es simulado.' : ''}</p>` : ''}
   <div class="mf"><button type="button" class="btn" data-act="${U.remFrom ? 'remback' : 'close'}">${U.remFrom ? 'Volver' : 'Cancelar'}</button><button type="button" class="btn pri" data-act="remsend" data-id="${ap.id}">Enviar recordatorio</button></div></form>`);
 }
 function vencModal() {

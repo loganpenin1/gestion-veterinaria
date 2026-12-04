@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.17.2 — 4 de diciembre de 2026
+- Textos más cortos: se sacaron las aclaraciones que explicaban qué tocar. Ahora dicen solo lo que pasa, por ejemplo «Nadie esperando.» en la sala de espera, «No hay prestaciones pendientes.» en el mostrador o «No hay coincidencias.» al buscar.
+- Lo mismo en «Para resolver hoy», agenda, internación, recordatorios, ficha de la mascota y las ventanas de WhatsApp. La configuración y la ayuda siguen explicando cada cosa.
+
 ## 0.17.1 — 4 de diciembre de 2026
 - Inicio de sesión y pantalla de veterinarias: la pestaña del navegador dice «VetHub» y ya no el nombre de la última veterinaria que se abrió en esa compu.
 - Esas pantallas tampoco toman el modo claro u oscuro ni el color de la última veterinaria: siguen el modo de Windows hasta que se elige uno con el botón luna/sol, y queda guardado. Adentro de cada veterinaria, cada persona sigue con su propia apariencia.
