@@ -14,10 +14,9 @@ def grab(name):
     idx=[i for i,l in enumerate(lines) if pat.match(l)]
     assert len(idx)==1,(name,idx)
     i=idx[0];out=[lines[i]];j=i+1
-    while j<len(lines) and (lines[j].startswith(' ') or lines[j].startswith('\t')):out.append(lines[j]);j+=1
-    code='\n'.join(out)
-    # una línea puede traer otra definición pegada después: cortar en el primer «;\nconst»/«}\nconst» no aplica; validar
-    return code
+    # sigue mientras los renglones estén sangrados o cierren algo abierto («}», «)», «]») al margen
+    while j<len(lines) and (lines[j][:1] in (' ','\t') or lines[j][:1] in ('}',')',']')):out.append(lines[j]);j+=1
+    return '\n'.join(out)
 parts=[grab(n) for n in NAMES]
 js='''// GENERADO por build.py a partir de index.html: no editar a mano.
 export function renderer(S,TODAY){

@@ -20,5 +20,13 @@ def init_db(extra=None):
     return ("try{if(!localStorage.getItem('mockdb2')){localStorage.setItem('mockdb2'," + json.dumps(json.dumps(db)) +
             ");localStorage.setItem('mocknoauto','1')}}catch(e){}")
 
+FIN_SCRIPT = '\n}\n</script>'
+
+def con_gancho(src, codigo):
+    """Agrega `codigo` al final del script principal de index.html (después del arranque, dentro del mismo
+    bloque), para que las pruebas puedan leer variables internas como S o U."""
+    assert src.count(FIN_SCRIPT) == 1, 'cambió el final del script de index.html: actualizar tests/comun.py'
+    return src.replace(FIN_SCRIPT, '\n' + codigo + FIN_SCRIPT)
+
 def captura(page, nombre):
     page.screenshot(path=os.path.join(SALIDA, nombre))

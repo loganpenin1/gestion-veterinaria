@@ -2,13 +2,11 @@
 # se guardan sin puntos y la firma sale «MN 152.152 · MP 4.321». Modo local, datos de ejemplo. Uso: python tests/matriculas.py
 import sys, os
 from playwright.sync_api import sync_playwright
-from comun import AQUI, SALIDA, url, lanzar, captura
+from comun import AQUI, SALIDA, url, lanzar, captura, con_gancho
 
 # copia de la app con un gancho para leer el estado desde la prueba (igual que tests/build.py)
 src = open(os.path.join(AQUI, '..', 'index.html'), encoding='utf8').read()
-boot = "if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);dayClean(S);save();startApp()}"
-assert src.count(boot) == 1, 'cambió el arranque de la app: actualizar tests/matriculas.py'
-src = src.replace(boot, boot + "\nwindow.__M={get S(){return S},U,save,render,ME,mySig,permsOf,canClin};")
+src = con_gancho(src, "window.__M={get S(){return S},U,save,render,ME,mySig,permsOf,canClin};")
 open(os.path.join(SALIDA, 'matriculas.html'), 'w', encoding='utf8').write(src)
 PRE = "const T=window.__M,S=T.S,U=T.U,save=T.save,render=T.render,ME=T.ME,mySig=T.mySig,permsOf=T.permsOf,canClin=T.canClin;"
 

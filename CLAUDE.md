@@ -25,8 +25,9 @@ VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, v
 6. Antes de tocar la base real (migraciones, SQL), mostrar qué se va a correr y pedir OK.
 
 ## Cómo está armado
-- **Un solo archivo**, `index.html` (~3600 líneas, HTML, CSS y JS sin frameworks ni build). Se edita directo.
-  - Las líneas son largas y densas: buscá por nombre de función.
+- **Un solo archivo**, `index.html` (~23.000 líneas, HTML, CSS y JS sin frameworks ni build). Se edita directo.
+  - Está en renglones cortos (Prettier, 100 caracteres). Después de editar, correr `python tests/formato.py`: reacomoda lo nuevo igual que el resto, así las dos sesiones no chocan en el mismo renglón. Usa Node y Prettier de `E:\Claude\Node` y `E:\Claude\node-tools`.
+  - Buscá por nombre de función.
 - **Estado y render:**
   - Todo el estado vive en `S` (clientes, mascotas, turnos, usuarios, settings…).
   - `save()` lo guarda y `render()` redibuja la pantalla según `location.hash`.
@@ -95,8 +96,10 @@ python tests/matriculas.py       # MN y MP: se guardan sin puntos, la firma sale
 python tests/indicaciones.py     # internación: tipos de indicación, cálculos, cambiar, suspender y borrar
 python tests/compras.py          # nueva compra: filas que se suman y se quitan, total y stock
 python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en la compra
+python tests/formato.py --revisar # index.html en renglones cortos (sin --revisar, los reacomoda)
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.
+- Las pruebas que leen variables internas (`S`, `U`…) las enganchan con `con_gancho()` de `tests/comun.py`, al final del script.
 - Correr `smoke_local.py` y `smoke_cloud.py` antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.
 
 ## Flujo de trabajo sugerido

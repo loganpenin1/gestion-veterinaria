@@ -2,12 +2,10 @@
 # cálculo de cuánto dar y de gotas/min, cambiar, suspender y borrar. Modo local, datos de ejemplo. Uso: python tests/indicaciones.py
 import sys, os
 from playwright.sync_api import sync_playwright
-from comun import AQUI, SALIDA, url, lanzar, captura
+from comun import AQUI, SALIDA, url, lanzar, captura, con_gancho
 
 src = open(os.path.join(AQUI, '..', 'index.html'), encoding='utf8').read()
-boot = "if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);dayClean(S);save();startApp()}"
-assert src.count(boot) == 1, 'cambió el arranque de la app: actualizar tests/indicaciones.py'
-src = src.replace(boot, boot + "\nwindow.__I={get S(){return S},U,render,pet,indCalc,indSlots,indTxt,epicrisisText,lateDoses,doseStats};")
+src = con_gancho(src, "window.__I={get S(){return S},U,render,pet,indCalc,indSlots,indTxt,epicrisisText,lateDoses,doseStats};")
 open(os.path.join(SALIDA, 'indicaciones.html'), 'w', encoding='utf8').write(src)
 PRE = "const T=window.__I,S=T.S,U=T.U,H=S.hosp.find(x=>x.id==='h1'),P=T.pet(H.petId);"
 

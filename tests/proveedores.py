@@ -2,12 +2,10 @@
 # y en la compra aparecen primero los de ese proveedor. Modo local. Uso: python tests/proveedores.py
 import sys, os
 from playwright.sync_api import sync_playwright
-from comun import AQUI, SALIDA, url, lanzar
+from comun import AQUI, SALIDA, url, lanzar, con_gancho
 
 src = open(os.path.join(AQUI, '..', 'index.html'), encoding='utf8').read()
-boot = "if(cloudWanted())cloudBoot();else{if(!S.fx1)fixStudies(S);ensureLogins(S);dayClean(S);save();startApp()}"
-assert src.count(boot) == 1, 'cambió el arranque de la app: actualizar tests/proveedores.py'
-src = src.replace(boot, boot + "\nwindow.__P={get S(){return S}};")
+src = con_gancho(src, "window.__P={get S(){return S}};")
 open(os.path.join(SALIDA, 'proveedores.html'), 'w', encoding='utf8').write(src)
 
 fallas = []

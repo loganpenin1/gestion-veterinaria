@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.3 — 3 de diciembre de 2026
+- Orden interno, sin cambios a la vista: el programa quedó escrito en renglones cortos y prolijos, en vez de funciones enteras en un solo renglón. Hace exactamente lo mismo (se verificó comparando el programa y las pantallas antes y después), pero es más fácil de revisar y de mejorar sin romper nada.
+
 ## 0.15.2 — 3 de diciembre de 2026
 - Orden interno, sin cambios a la vista:
   - La copia de los datos que queda en el navegador se guarda desde un solo lugar del programa, en vez de seis.
