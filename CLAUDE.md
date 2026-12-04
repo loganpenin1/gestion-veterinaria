@@ -108,7 +108,7 @@ python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en
    - Lucas autorizó subir sin volver a preguntar cada entrega probada. Para la base real (SQL, migraciones, funciones) sigue valiendo pedir OK.
 
 ## Varias sesiones de Claude a la vez
-A veces trabajan dos sesiones en paralelo: una de funciones nuevas y otra de **bugs, arreglos y optimización**. Cada una en su propia copia (worktree), y todas suben a `main`. Para no pisarse:
+A veces trabajan dos sesiones en paralelo: la **general** («Proyecto VetHub chat»), donde Lucas pide cualquier cosa, y otra para **arreglos menores** («VetHub · Bugs, arreglos y optimización»), que usa para iterar en simultáneo. Lo que Lucas pida en cada una se hace ahí, sin derivarlo a la otra. Cada una en su propia copia (worktree), y todas suben a `main`. Para no pisarse:
 1. **Antes de empezar cada pedido:** `git fetch origin` y `git rebase origin/main`, así se arranca desde lo último publicado.
 2. **Cambios chicos y por tema:** tocar solo las funciones del pedido. Nada de reordenar, reformatear ni «limpiar» partes de `index.html` que no tienen que ver, porque generan choques con la otra sesión.
 3. **Versión y CHANGELOG al final, justo antes de subir:**
@@ -120,7 +120,7 @@ A veces trabajan dos sesiones en paralelo: una de funciones nuevas y otra de **b
    - En `APP_VER` queda el número más alto.
    - En el código, juntar los dos cambios. Si no está claro, frenar y preguntarle a Lucas.
 5. **Volver a correr las pruebas después del rebase y antes del push.** Subir con `git push origin HEAD:main`. Si el push rebota porque `main` avanzó, repetir desde el paso 3: nunca usar `--force`.
-6. **Avisarse entre sesiones** (Lucas quiere que se comuniquen). Las dos están en la sección VetHub de la barra lateral: «Proyecto VetHub chat» (funciones nuevas) y «VetHub · Bugs, arreglos y optimización». Se encuentran con `ListAgents` y se escriben con `SendMessage`.
+6. **Avisarse entre sesiones** (Lucas quiere que se comuniquen). Las dos están en la sección VetHub de la barra lateral: «Proyecto VetHub chat» (general) y «VetHub · Bugs, arreglos y optimización» (arreglos menores). Se encuentran con `ListAgents` y se escriben con `SendMessage`.
    - **Antes de tocar una función que la otra podría estar cambiando** (las grandes y compartidas, como `render`, `save`, la sync o los modales), preguntarle si la está tocando.
    - **Después de cada push:** mandarle una línea con la versión, qué funciones se tocaron y si hay que hacer rebase antes de seguir.
    - **Si una encuentra un problema en lo que hizo la otra:** avisarle a ella, que tiene el contexto, en vez de arreglarlo por su cuenta.
