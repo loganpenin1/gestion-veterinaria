@@ -1,0 +1,52 @@
+{
+  "name": "vethub",
+  "productName": "VetHub",
+  "version": "0.1.0",
+  "description": "VetHub · Gestión veterinaria",
+  "author": "VetHub",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "abrir": "electron .",
+    "instalador": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "ar.vethub.app",
+    "productName": "VetHub",
+    "copyright": "VetHub",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "sin-conexion.html",
+      "icono.png"
+    ],
+    "win": {
+      "icon": "icono.png",
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "VetHub",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "VetHub-Instalador.exe"
+    },
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "compression": "maximum"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  }
+}

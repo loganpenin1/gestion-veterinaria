@@ -553,6 +553,19 @@ span.cmark {
   gap: 12px;
   margin-bottom: 12px;
 }
+.instops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+.instop {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.instop .mf {
+  margin-top: 8px;
+}
 .dgrid .panel,
 .dash > .panel {
   margin: 0 0 12px;
@@ -5801,7 +5814,7 @@ body.locked {
       <span class="cloudst" id="cloudst" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.3 4.5 4.5 0 0 0 7 18z"/></svg></span><span class="bellw"><button class="bell" type="button" data-act="notif" id="bell" aria-label="Notificaciones" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bdg" hidden></span></button><div class="npanel" id="npanel" hidden role="dialog" aria-label="Notificaciones"></div></span>
       <span class="who"><button class="uicb" type="button" data-act="perfil" aria-label="Mi perfil" title="Mi perfil"><svg class="ic uic" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button><label for="role" class="vh">Usuario</label>
         <select id="role">
-        </select><button class="uname" id="uname" type="button" data-act="perfil" title="Mi perfil" hidden></button><button class="logoutb" type="button" data-act="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button></span>
+        </select><button class="uname" id="uname" type="button" data-act="perfil" title="Mi perfil" hidden></button><button class="logoutb fsb" type="button" data-act="fullscr" title="Pantalla completa (entrar o salir; también con F11)" aria-label="Pantalla completa" hidden><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button class="logoutb" type="button" data-act="logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg></button></span>
     </header>
     <main id="main"></main>
   </div>
@@ -5969,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.16.0';
+const APP_VER = '0.17.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -10149,6 +10162,7 @@ const HICON = {
     '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M12 10v5M9.5 12.5h5"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   login: '<path d="M14 4h5v16h-5M10 8l4 4-4 4M14 12H3"/>',
+  fullscr: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   logout: '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
   paw: '<circle cx="5.5" cy="10" r="2"/><circle cx="9" cy="5.5" r="2"/><circle cx="15" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 11c-3 0-5.5 3.5-5.5 6 0 1.6 1.3 2.5 2.8 2.5 1.2 0 1.8-.6 2.7-.6s1.5.6 2.7.6c1.5 0 2.8-.9 2.8-2.5 0-2.5-2.5-6-5.5-6z"/>'
@@ -15708,13 +15722,34 @@ function agmanHTML() {
   <div class="mf"><button type="button" class="btn" data-act="close">Listo</button></div>`;
 }
 const topIcons = () =>
-  `<div class="vstop">${themeBtn()}${A.sup ? `<button type="button" class="btn icob" data-act="spdash" aria-label="Panel de soporte" title="Panel: uso, avisos y copias">${ic('gear', 20)}</button>` : ''}<button type="button" class="btn icob" data-act="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ic('logout', 20)}</button></div>`;
+  `<div class="vstop">${fsBtn()}${themeBtn()}${A.sup ? `<button type="button" class="btn icob" data-act="spdash" aria-label="Panel de soporte" title="Panel: uso, avisos y copias">${ic('gear', 20)}</button>` : ''}<button type="button" class="btn icob" data-act="logout" aria-label="Cerrar sesión" title="Cerrar sesión">${ic('logout', 20)}</button></div>`;
 /* App de escritorio (experimental, solo soporte): el navegador avisa con beforeinstallprompt si se puede instalar */
 let INSTALL = null;
-const isApp = () =>
-  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// «versión app»: instalada desde el navegador o el programa VetHub.exe (su navegador interno se presenta como VetHubApp)
+const IS_APP =
+  matchMedia('(display-mode: standalone)').matches ||
+  navigator.standalone === true ||
+  /VetHubApp/.test(navigator.userAgent);
+const isApp = () => IS_APP || matchMedia('(display-mode: standalone)').matches;
+const fsBtn = () =>
+  isApp()
+    ? `<button type="button" class="btn icob" data-act="fullscr" aria-label="Pantalla completa" title="Pantalla completa (entrar o salir; también con F11)">${ic('fullscr', 20)}</button>`
+    : '';
+async function toggleFS() {
+  if (window.vethubApp && window.vethubApp.fullscreen) return window.vethubApp.fullscreen(); // VetHub.exe: como F11
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  await document.documentElement.requestFullscreen().catch(() => {});
+  // Esc sigue cerrando las ventanitas; para salir de pantalla completa: mantener Esc apretado, F11 o el botón
+  if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock)
+    navigator.keyboard.lock(['Escape']).catch(() => {});
+}
+// Programa para Windows (desktop/): se publica en GitHub Releases, no ocupa lugar en Supabase
+const EXE_URL =
+  'https://github.com/loganpenin1/gestion-veterinaria/releases/latest/download/VetHub-Instalador.exe';
 const instSec = () =>
-  `<section class="panel" id="instsec"><h2>App de escritorio <span class="chip">Experimental</span></h2><p class="small" style="margin-top:-6px">Instala VetHub en esta compu como un programa: ícono en el escritorio y en la barra de tareas, y ventana propia sin pestañas ni barra de direcciones. Se actualiza sola. Por ahora lo ves solo vos.</p>${isApp() ? '<p style="margin-bottom:0"><b>Ya la estás usando como app.</b> Para desinstalarla: en esta ventana, menú ⋮ (o ⋯) → «Desinstalar VetHub».</p>' : INSTALL ? `<div class="mf" style="justify-content:flex-start"><button type="button" class="btn pri" data-act="spinstall">${ic('dl', 16)} Instalar en esta compu</button></div>` : '<p class="small" style="margin-bottom:0">Este navegador no ofrece instalarla con un botón (o ya está instalada). En Chrome: menú ⋮ → «Transmitir, guardar y compartir» → «Instalar página como app». En Edge: menú ⋯ → «Aplicaciones» → «Instalar este sitio como aplicación». Firefox no lo permite.</p>'}</section>`;
+  `<section class="panel" id="instsec"><h2>App de escritorio <span class="chip">Experimental</span></h2><p class="small" style="margin-top:-6px">VetHub como un programa: ícono en el escritorio y en la barra de tareas, ventana propia sin pestañas y pantalla completa. Las dos opciones se actualizan solas, porque adentro está siempre la página publicada. Por ahora lo ves solo vos.</p>${isApp() ? `<p><b>Ya la estás usando como app.</b> ${window.vethubApp ? 'Para desinstalarla: Configuración de Windows → Aplicaciones → VetHub → Desinstalar.' : 'Para desinstalarla: en esta ventana, menú ⋮ (o ⋯) → «Desinstalar VetHub».'}</p>` : ''}
+   <div class="instops"><div class="instop"><b>Desde el navegador</b><p class="small">Chrome o Edge. No se baja nada: queda instalada en dos clics.</p>${INSTALL ? `<div class="mf" style="justify-content:flex-start"><button type="button" class="btn pri" data-act="spinstall">${ic('dl', 16)} Instalar en esta compu</button></div>` : '<p class="small" style="margin-bottom:0">Este navegador no ofrece instalarla con un botón (o ya está instalada). En Chrome: menú ⋮ → «Transmitir, guardar y compartir» → «Instalar página como app». En Edge: menú ⋯ → «Aplicaciones» → «Instalar este sitio como aplicación». Firefox no lo permite.</p>'}</div>
+   <div class="instop"><b>Programa para Windows (.exe)</b><p class="small">Instalador de 113 MB (instalado ocupa unos 310 MB). No pide permisos de administrador: sirve en compus institucionales. Como todavía no está firmado, Windows puede avisar «Windows protegió su PC»: «Más información» → «Ejecutar de todas formas».</p><div class="mf" style="justify-content:flex-start"><a class="btn pri" href="${EXE_URL}" rel="noopener">${ic('dl', 16)} Bajar el instalador</a><button type="button" class="btn" data-act="spexelink">Copiar link para mandar</button></div></div></div></section>`;
 const fmtMB = b =>
   b >= 1e9
     ? (b / 1e9).toFixed(2).replace('.', ',') + ' GB'
@@ -16218,6 +16253,7 @@ window.addEventListener('appinstalled', () => {
   const s = $('#instsec');
   if (s) s.outerHTML = instSec();
 });
+if (isApp()) document.querySelectorAll('.fsb').forEach(x => (x.hidden = false));
 window.addEventListener('pagehide', () => clBaseSave(true));
 window.addEventListener('beforeunload', e => {
   try {
@@ -19307,6 +19343,11 @@ Object.assign(ACT, {
   spdash(b, id, e, a) {
     supDash();
   },
+  spexelink(b, id, e, a) {
+    (navigator.clipboard ? navigator.clipboard.writeText(EXE_URL) : Promise.reject())
+      .then(() => toast('Link copiado: mandáselo por WhatsApp o email'))
+      .catch(() => toast('Link del instalador: ' + EXE_URL));
+  },
   async spinstall(b, id, e, a) {
     if (!A.sup || !INSTALL) return;
     const ev = INSTALL;
@@ -19359,6 +19400,9 @@ Object.assign(ACT, {
     const el = $('#rcn');
     if (el) el.textContent = 'Reintentando…';
     cloudBoot();
+  },
+  fullscr(b, id, e, a) {
+    toggleFS();
   },
   async logout(b, id, e, a) {
     if (AUTH()) {

@@ -80,6 +80,18 @@ VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, v
   1. `python supabase/functions/avisos/build.py`, que regenera `render.js` copiando las funciones de `index.html`.
   2. Volver a publicar la función `avisos`.
 
+## Programa de escritorio (`desktop/`)
+- `VetHub.exe` hecho con Electron: una ventana que abre la página publicada. Archivos: `main.js`, `preload.js`, `sin-conexion.html`, `icono.png` y `package.json` (con la configuración del instalador).
+- El instalador es por usuario y no pide permisos de administrador (queda en `%LOCALAPPDATA%\Programs\vethub`). No está firmado: Windows avisa «Windows protegió su PC».
+- La página lo reconoce por `VetHubApp` en el user agent y por `window.vethubApp` (pantalla completa). Lo de la página (`index.html`) se actualiza solo; el instalador se rearma solo si cambian los archivos de `desktop/`.
+- **Armarlo** (todo en E:, en C: no hay lugar), desde `desktop/`:
+  ```
+  export PATH="/e/Claude/Node:$PATH" npm_config_cache='E:\Claude\_npm-cache' ELECTRON_CACHE='E:\Claude\cache\electron' ELECTRON_BUILDER_CACHE='E:\Claude\cache\electron-builder' TEMP='E:\Claude\cache\tmp' TMP='E:\Claude\cache\tmp'
+  npm install            # una vez
+  npm run instalador     # deja dist/VetHub-Instalador.exe
+  ```
+- **Publicarlo:** subir `version` en `desktop/package.json` y `gh release create escritorio-vX.Y.Z desktop/dist/VetHub-Instalador.exe --latest`. Va a GitHub Releases, no a Supabase. El botón del Panel (`EXE_URL`) baja siempre el último.
+
 ## Pruebas (base FALSA, nunca tocan la real)
 Instalación, una sola vez:
 ```
@@ -97,6 +109,7 @@ python tests/indicaciones.py     # internación: tipos de indicación, cálculos
 python tests/compras.py          # nueva compra: filas que se suman y se quitan, total y stock
 python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en la compra
 python tests/instalar.py         # app de escritorio: botón «Instalar» solo en el Panel de soporte, las vetes no lo ven
+python tests/escritorio.py       # programa para Windows (desktop/): pantalla completa y links de afuera (necesita cd desktop && npm install)
 python tests/guardia.py          # agenda: tocar el nombre de la guardia muestra su teléfono, email y «Editar sus datos»
 python tests/formato.py --revisar # index.html en renglones cortos (sin --revisar, los reacomoda)
 ```

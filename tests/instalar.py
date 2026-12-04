@@ -40,6 +40,7 @@ with sync_playwright() as p:
     t = A.inner_text('#instsec')
     ok('Experimental' in t and 'Instalar página como app' in t and A.locator('[data-act=spinstall]').count() == 0,
        'sin aviso del navegador: muestra cómo instalarla a mano')
+    ok(A.locator('#instsec a[href$="releases/latest/download/VetHub-Instalador.exe"]').count() == 1, 'y el link para bajar el programa para Windows')
     A.evaluate(FALSO); A.wait_for_timeout(200)
     ok(A.locator('#instsec [data-act=spinstall]').count() == 1, 'con aviso del navegador: aparece «Instalar en esta compu»')
     A.locator('#instsec').scroll_into_view_if_needed(); captura(A, 'instalar_panel.png')

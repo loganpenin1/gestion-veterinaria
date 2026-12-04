@@ -2,6 +2,13 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.17.0 — 4 de diciembre de 2026
+- **Programa para Windows (experimental, solo soporte):** en el Panel de soporte, la sección «App de escritorio» ahora tiene dos opciones: instalarla desde el navegador, como antes, o bajar un instalador .exe para pasarle al cliente («Copiar link para mandar»).
+  - El programa abre VetHub en su propia ventana, con ícono en el escritorio y en el menú Inicio, y se actualiza solo porque adentro está siempre la página publicada.
+  - Se instala sin permisos de administrador, así que sirve en compus institucionales. Como todavía no está firmado, Windows puede mostrar «Windows protegió su PC»: «Más información» → «Ejecutar de todas formas».
+  - WhatsApp, emails y links de afuera se abren en el navegador de siempre. Clic derecho para copiar y pegar, Ctrl + y Ctrl − para agrandar o achicar la letra.
+- **Pantalla completa:** en la versión app (instalada desde el navegador o el programa) hay un botón arriba a la derecha para entrar y salir de pantalla completa. También con F11. Esc sigue cerrando las ventanitas sin salir de pantalla completa.
+
 ## 0.16.0 — 4 de diciembre de 2026
 - **App de escritorio (experimental, solo soporte):** en el Panel de soporte (la tuerca) hay una sección nueva para instalar VetHub en la compu como un programa: ícono en el escritorio y en la barra de tareas, y ventana propia sin pestañas ni barra de direcciones. Se actualiza sola, como la página.
 - Las veterinarias no ven ninguna opción para instalarla, y en el celular ya no les aparece el cartel automático del navegador ofreciendo instalarla.
