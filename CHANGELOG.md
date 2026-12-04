@@ -2,6 +2,15 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.12.0 — 3 de diciembre de 2026
+- **Días y horarios de cada agenda** (Gestionar agendas → botón del calendario): días que atiende, horario general o distinto por día, y ausencias (vacaciones, congresos). Las agendas que no atienden ese día no aparecen; fuera de horario se ve rayado; al dar un turno fuera de horario avisa pero deja.
+- La agenda se adapta al ancho (columnas desde 120 px) y la columna de horas queda fija al moverse de costado.
+- **Guardias** (opcionales, se activan en Gestionar agendas → Guardias): semana tipo y cambios puntuales, activas o pasivas, con teléfono. Arriba de la agenda se ve quién está de guardia.
+- Línea de la hora actual en la agenda (se puede ocultar en Apariencia).
+- «Recordar turnos» pasó a la línea de la fecha: las flechas ya no se mueven.
+- Al guardar un estudio se puede tildar «Mandárselo al dueño» y se abre el envío.
+- Apariencia: los cuadros del inicio se ordenan arrastrando.
+
 ## 0.11.0 — 3 de diciembre de 2026
 - Pantalla de veterinarias: íconos arriba a la derecha (claro/oscuro, panel y salir) en vez de botones con texto.
 - **Panel de soporte** (tuerca): emails del mes, espacio de la base y de los archivos contra el plan gratis, torta de quién usa más, veterinarias dormidas, datos y contacto de cada administrador, aviso para todas y copias de seguridad por veterinaria o de todas.
