@@ -2,6 +2,13 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.13.0 — 3 de diciembre de 2026
+- **Matrícula nacional (MN) y provincial (MP)** en dos campos separados, los dos opcionales. Se escribe solo el número, con o sin puntos (152152 o 152.152), y el sistema le pone los puntos. En la firma de los informes sale «Dr. Nombre · MN 152.152 · MP 4.321», o solo la que tenga.
+- La matrícula se carga en un solo lugar, el perfil; «Mi firma» la toma de ahí.
+- Si alguien tenía la matrícula escrita a la antigua (ej.: «M.P. 12345»), la firma la sigue mostrando así hasta que se complete MN o MP, y el formulario la muestra para pasarla al campo correcto.
+- Usuarios y permisos → «editar»: además del prefijo, el nombre y el email, el administrador ahora puede cambiar el teléfono, la especialidad o aclaración y las matrículas de cada persona.
+- Los informes ya firmados quedan como estaban.
+
 ## 0.12.6 — 3 de diciembre de 2026
 - Firma: el Dr./Dra./Lic. del perfil ahora sale siempre en la firma de los informes, aunque en «Mi firma» se haya guardado el nombre sin prefijo. En «Mi firma» el nombre va sin prefijo (se toma del perfil).
 - Los informes que ya estaban firmados sin prefijo lo muestran con el prefijo que hoy tiene esa persona.

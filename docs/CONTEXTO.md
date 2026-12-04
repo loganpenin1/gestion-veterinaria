@@ -35,6 +35,10 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
   - Dibujo o foto, más nombre, matrícula y aclaración.
   - Queda un hash del contenido para verificar que no cambió. No es firma digital con certificado, y así se le dice al usuario.
   - En el PDF, «Firmado electrónicamente» va chiquito, casi al pie.
+- **Matrícula:** dos campos opcionales, nacional (`u.mn`) y provincial (`u.mp`). Se guardan solo los números y se muestran con puntos («MN 152.152 · MP 4.321», `matTxt`).
+  - Se carga solo en el perfil (o la cambia el administrador desde Usuarios y permisos). «Mi firma» la toma de ahí.
+  - El texto libre de antes (`u.mat` / `u.sig.mat`) se sigue mostrando hasta que se complete MN o MP; no se adivina a qué campo corresponde.
+- **El administrador edita los datos del personal** desde «editar» en Usuarios y permisos: prefijo, nombre, email, teléfono, aclaración y matrículas (`staffFields` / `applyStaff`, compartidos con Mi perfil).
 ### Agenda
 - **Agendas:** cada agenda es una columna. Puede ser una persona, un servicio o un lugar.
   - Al crear un usuario se tilda si tiene agenda; viene tildado salvo para Administración.

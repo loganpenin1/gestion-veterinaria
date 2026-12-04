@@ -803,7 +803,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER='0.12.6';
+const APP_VER='0.13.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
@@ -1870,7 +1870,7 @@ function pdfWrap(runs,maxW,sz){const words=[];runs.forEach(r=>pdfGlue(r.t).split
   trim();if(cur.length)lines.push(cur);return lines}
 const pdfSlug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
 function evAuthor(v){if(v.sig)return{name:sigDisp(v.sig),mat:v.sig.mat||'',esp:v.sig.esp||'',img:v.sig.img||''};const u=userByName(v.prof),rep=isEst(v)||!!v.epi;if(!u)return{name:v.prof||'',mat:'',esp:'',img:''};const g=u.sig||{};
-  return{name:rep?sigName(u):(v.prof||''),mat:g.mat||u.mat||'',esp:g.esp||u.esp||'',img:rep&&hasDraw(u)?g.img:''}}
+  return{name:rep?sigName(u):(v.prof||''),mat:matTxt(u),esp:g.esp||u.esp||'',img:rep&&hasDraw(u)?g.img:''}}
 async function evPdf(v){const p=pet(v.petId),c=client(p.clientId),br=brOf(v.br),st=S.settings.mailStyle||{},AC=/^#[0-9a-f]{6}$/i.test(st.accent||'')?st.accent:MAIL_COLORS[0];
   const INK='#1f2328',MU='#666b73',LN='#dcdfe4',TINT=pdfMix(AC,0.065),W=595.28,H=841.89,ML=54,CW=W-ML*2,BOT=84,SZ=10.5,LH=15.4;
   const est=isEst(v),kind=v.epi?'Epicrisis':est?'Informe':'Evolución clínica',clinic=S.settings.clinic||P.clinic||mailFrom(),au=evAuthor(v);
@@ -2498,7 +2498,7 @@ function setupItems(){const b=branch()||{},br=brand(),me=ME(),clin=permsOf(me).i
   return [['Dirección y teléfono',!!(b.addr&&b.tel),'Salen en el membrete de los informes y en los mensajes a los dueños.','branch'],
     ['Email de la veterinaria',!!br.email,'Va en el membrete y es adonde te responden los dueños.','vet'],
     ['Logo',!!(br.logo||br.logoUrl),'Arriba a la izquierda y en el membrete de los PDF.','vet'],
-    ...(clin?[['Tu firma y matrícula',!!(hasDraw(me)||me.mat),'Para que tus informes salgan firmados.','firma']]:[]),
+    ...(clin?[['Tu firma y matrícula',!!(hasDraw(me)||matTxt(me)),'Para que tus informes salgan firmados.','firma']]:[]),
     ['Tu equipo',staff().length>1,'Un usuario para cada persona, con sus permisos.','usr'],
     ['Servicios y precios',S.services.length>0,'Consultas, vacunas y prácticas para cobrar en el mostrador.','serv'],
     ['Tu primer paciente',S.pets.length>0,'Cargá un dueño con su mascota.','npac']]}
@@ -2889,7 +2889,7 @@ document.addEventListener('click',async e=>{
     modal(autoPrevHTML(r));break}
   case 'olvide':{const u=($('#login [name=u]')||{}).value||'';olvidePanel(u.trim());break}
   case 'lgvolver':{if(/^#recuperar=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);showLogin('');break}
-  case 'uname':{const u=S.users.find(x=>x.id===id);if(!u||!can('admin'))break;modal(`${mh('Nombre de '+esc(u.name))}<form data-form="uname" data-id="${u.id}"><div class="fg"><label>Prefijo${preSel(uPre(u))}</label><label>Nombre y apellido<input name="nom" value="${esc(uNom(u))}" required></label><label class="full">Email<input type="email" name="email" value="${esc(u.email||'')}"></label></div><p class="note">El prefijo va adelante del nombre en la historia clínica, la agenda y los informes. Lo ya firmado queda como estaba.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
+  case 'uname':{const u=S.users.find(x=>x.id===id);if(!u||!can('admin'))break;modal(`${mh('Datos de '+esc(u.name))}<form data-form="uname" data-id="${u.id}"><div class="fg"><label>Prefijo${preSel(uPre(u))}</label><label>Nombre y apellido<input name="nom" value="${esc(uNom(u))}" required></label><label>Email<input type="email" name="email" value="${esc(u.email||'')}"></label>${staffFields(u,permsOf(u).includes('clin'))}</div><p class="note">El prefijo, la matrícula y la aclaración salen en la historia clínica, la agenda y los informes. Lo ya firmado queda como estaba.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`);break}
   case 'vetnewopen':{if(!A.sup)break;modal(`${mh('Nueva veterinaria')}<form class="vnew vnewm" data-form="vetnew"><label class="lgf">Nombre de la veterinaria<input name="nombre" required placeholder="Ej.: Veterinaria del Sur" aria-label="Nombre de la veterinaria nueva" autocomplete="off"></label><details class="vadm" open><summary>Su administrador (dueño o encargado)</summary><input name="anombre" placeholder="Nombre y apellido" aria-label="Nombre del administrador" autocomplete="off"><input name="alogin" placeholder="Usuario (opcional)" aria-label="Usuario del administrador" autocomplete="off" autocapitalize="none"><label class="check small"><input type="checkbox" name="aclin" checked> También atiende pacientes</label></details><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Crear</button></div></form>`);break}
   case 'sptheme':{P.theme=isDark()?'light':'dark';saveP();applyP();b.outerHTML=themeBtn();break}
   case 'agman':if(can('admin'))modal(agmanHTML());break;
@@ -3245,13 +3245,14 @@ document.addEventListener('input',e=>{const t=e.target;
     if(t.id==='ctq'){root.querySelectorAll('.ctgrp').forEach(g=>g.hidden=![...g.querySelectorAll('.ctopt')].some(o=>!o.hidden));const no=$('#ctnone');if(no)no.hidden=!!n}
     else{const no=$('#main .ctnone');if(no){no.hidden=!!n;if(!n)no.textContent='No hay plantillas con ese filtro.'}}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ctq'){const o=[...document.querySelectorAll('#modal .ctopt')].find(x=>!x.hidden);if(o){e.preventDefault();o.click()}}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.matches&&t.matches('input[data-mat]'))t.value=matFmt(t.value)});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.closest&&t.closest('form[data-form=tpl]')&&(t.name==='subject'||t.name==='body'))U.tplField=t.name});
 /* ---------- Mi perfil ---------- */
 function perfilHTML(){const u=ME(),cl=canClin();
   return `<div class="pfgrid"><section class="panel"><h2>Mis datos</h2>
    <div class="pfhead"><span class="pfav" aria-hidden="true">${esc(initials(u.name))}</span><div><b style="font-size:18px">${esc(u.name)}</b><div class="small">Usuario: ${esc(u.login||'')} · ${esc(ROLES[u.role]||'')}</div></div></div>
-   <form data-form="perfil"><div class="fg"><label><span>Email <span class="small" style="font-weight:400">(para recuperar la contraseña)</span></span><input type="email" name="email" value="${esc(u.email||'')}" autocomplete="email"></label><label>Teléfono<input type="tel" name="tel" value="${esc(u.tel||'')}" autocomplete="tel" placeholder="11 5555-0000"></label>
-   ${cl?`<label>Matrícula<input name="mat" value="${esc(u.mat||'')}" placeholder="Ej.: M.P. 12345"></label><label>Especialidad o aclaración<input name="esp" value="${esc(u.esp||'')}" placeholder="Ej.: Médica veterinaria"></label>`:''}</div>
+   <form data-form="perfil"><div class="fg"><label><span>Email <span class="small" style="font-weight:400">(para recuperar la contraseña)</span></span><input type="email" name="email" value="${esc(u.email||'')}" autocomplete="email"></label>
+   ${staffFields(u,cl)}</div>
    <p class="note">El nombre, el prefijo (Dr., Dra., Lic.) y el usuario los cambia un administrador desde Usuarios y permisos.</p><div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar mis datos</button></div></form></section>
   <section class="panel"><h2>Contraseña</h2><form data-form="micuenta"><div class="fg"><label class="full">Contraseña actual<input name="cp" type="password" autocomplete="current-password" required></label><label>Contraseña nueva<input name="np" type="password" autocomplete="new-password" required></label><label>Repetila<input name="np2" type="password" autocomplete="new-password" required></label></div>
    <div class="mf" style="justify-content:flex-start"><button class="btn pri">Cambiar contraseña</button><button type="button" class="btn" data-act="logout">Cerrar sesión</button></div></form></section>
@@ -3277,7 +3278,17 @@ const sigName=u=>withPre(uPre(u),sigNom(u));
 /* firmas ya hechas: guardan el nombre de ese momento; si no tenía prefijo, se le agrega el que hoy tiene esa persona en su perfil */
 const sigDisp=g=>{const n=(g&&g.name)||'';if(!n||PRE_RX.test(n))return n;const u=g.uid&&(S.users||[]).find(x=>x.id===g.uid);return u&&uPre(u)?withPre(uPre(u),n):n};
 const userByName=n=>(S.users||[]).find(x=>x.name===n)||(S.users||[]).find(x=>(x.alias||[]).includes(n));
-const mySig=u=>Object.assign({img:'',mat:u.mat||'',esp:u.esp||''},u.sig||{},{name:sigName(u)});
+const mySig=u=>Object.assign({img:'',esp:u.esp||''},u.sig||{},{name:sigName(u),mat:matTxt(u)});
+/* matrículas: se guardan solo los números (u.mn nacional, u.mp provincial) y se muestran con puntos; u.mat / u.sig.mat es el texto libre de antes */
+const matDig=s=>String(s||'').replace(/\D/g,'');
+const matFmt=s=>matDig(s).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const oldMat=u=>String((u.sig&&u.sig.mat)||u.mat||'').trim();
+const matTxt=u=>[u.mn?'MN '+matFmt(u.mn):'',u.mp?'MP '+matFmt(u.mp):''].filter(Boolean).join(' · ')||oldMat(u);
+/* campos del personal que puede editar cada uno en su perfil y el administrador en Usuarios y permisos */
+function staffFields(u,clin){const om=!u.mn&&!u.mp&&oldMat(u);
+  return `<label>Teléfono<input type="tel" name="tel" value="${esc(u.tel||'')}" autocomplete="tel" placeholder="11 5555-0000"></label>${clin?`<label class="full">Especialidad o aclaración<input name="esp" value="${esc(u.esp||'')}" placeholder="Ej.: Médica veterinaria"></label><label>Matrícula nacional (MN)<input name="mn" data-mat inputmode="numeric" value="${esc(matFmt(u.mn))}" placeholder="Ej.: 152.152 (opcional)"></label><label>Matrícula provincial (MP)<input name="mp" data-mat inputmode="numeric" value="${esc(matFmt(u.mp))}" placeholder="Ej.: 4.321 (opcional)"></label>${om?`<p class="small full" style="margin:0">Antes estaba cargada como «${esc(om)}»: pasala al campo que corresponda. Mientras tanto la firma sigue diciendo eso.</p>`:''}`:''}`}
+function applyStaff(u,fd){u.tel=(fd.tel||'').trim();if('esp' in fd)u.esp=(fd.esp||'').trim();
+  if('mn' in fd||'mp' in fd){u.mn=matDig(fd.mn);u.mp=matDig(fd.mp);if(u.mn||u.mp){delete u.mat;if(u.sig)delete u.sig.mat}}}
 const sigContent=v=>JSON.stringify([v.id,v.petId,v.date,v.motivo||'',evBody(v),(v.files||[]).map(f=>typeof f==='string'?f:(f.name||'')+':'+(f.size||''))]);
 async function sha256hex(t){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let a=0x811c9dc5;for(const c of t){a^=c.charCodeAt(0);a=Math.imul(a,16777619)>>>0}return a.toString(16).padStart(8,'0')+'x'}}
 const sigCode=h=>String(h||'').slice(0,8).toUpperCase().replace(/(.{4})(.{4})/,'$1-$2');
@@ -3289,7 +3300,7 @@ function firmaHTML(u){const g=u.sig||null;setTimeout(sigInit,0);
    <p class="small" style="margin-top:-2px">${signCfg().on?`${(()=>{const c=signCfg(),l=[c.informe?'informes':'',c.epicrisis?'epicrisis':''].filter(Boolean);return (l.length?`Tus ${l.join(' y ')} se firman solos al guardarlos. `:'')+(c.evolucion?'Las evoluciones las firmás desde el menú ⋯ de cada una. ':'')})()}La firma sale al pie del PDF; en la historia clínica solo queda el ícono de firmado.`:'La veterinaria tiene la firma desactivada por ahora. Igual podés dejarla configurada.'}</p>
    <div class="sigpad"><canvas id="sigcv" width="1000" height="300" aria-label="Recuadro para dibujar la firma"></canvas><span class="sighint" id="sighint"${hasDraw(u)?' hidden':''}>Firmá acá con el dedo o el mouse</span></div>
    <div class="mf" style="justify-content:flex-start;margin:8px 0 14px;flex-wrap:wrap"><button type="button" class="btn sm" data-act="sigclear">Borrar y volver a firmar</button><label class="btn sm" style="cursor:pointer">Subir una foto de la firma<input type="file" accept="image/*" data-sigup hidden></label></div>
-   <form data-form="firma"><div class="fg"><label>Nombre en la firma <span class="small">(el ${esc(uPre(u)||'prefijo')} sale de tu perfil)</span><input name="sname" value="${esc(sigNom(u))}" required></label><label>Matrícula<input name="smat" value="${esc((g&&g.mat)||u.mat||'')}" placeholder="Ej.: M.P. 12345"></label><label class="full">Aclaración<input name="sesp" value="${esc((g&&g.esp)||u.esp||'')}" placeholder="Ej.: Médica veterinaria · Diagnóstico por imágenes"></label></div>
+   <form data-form="firma"><div class="fg"><label>Nombre en la firma <span class="small">(el ${esc(uPre(u)||'prefijo')} sale de tu perfil)</span><input name="sname" value="${esc(sigNom(u))}" required></label><label>Matrícula <span class="small">(sale de tu perfil)</span><input value="${esc(matTxt(u))}" placeholder="Sin matrícula" disabled></label><label class="full">Aclaración<input name="sesp" value="${esc((g&&g.esp)||u.esp||'')}" placeholder="Ej.: Médica veterinaria · Diagnóstico por imágenes"></label></div>
    <p class="note">Es una firma electrónica: deja constancia de quién firmó y cuándo, y detecta si el texto cambió después. No equivale a la firma digital con certificado (token o firma digital remota).</p>
    <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar firma</button>${hasDraw(u)?'<button type="button" class="btn dangero" data-act="sigdel">Borrar firma</button>':''}</div></form>
    <h3 class="cfgsub">Así sale al pie del PDF</h3>${(()=>{const m=mySig(u);return sigBlock({img:m.img,name:m.name||u.name,mat:m.mat,esp:m.esp,date:TODAY,time:nowT(),h:'0f3a9c21'})})()}</section>`}
@@ -3508,9 +3519,9 @@ document.addEventListener('submit',async e=>{
     log(`Pedido de turno desde la app: ${p.name} (${client(p.clientId).name}), ${fmtS(date)} ${start}`);U.appMsg=`¡Listo! Pediste turno para ${p.name} el ${fmtS(date)} a las ${start}. Te van a confirmar por WhatsApp.`;save();render();toast('Turno pedido desde la app');break}
   case 'egreso':S.cash.push({br:BR(),id:uid(),date:TODAY,time:nowT(),type:'out',amount:+fd.amount,pay:fd.pay,concept:fd.concept});log(`Registró un egreso de ${money(+fd.amount)}: ${fd.concept}`);save();closeModal();render();toast('Egreso registrado');break;
   case 'perfil':{const u=ME(),em=(fd.email||'').trim();if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Revisá el email');break}
-    u.email=em;u.tel=(fd.tel||'').trim();if('mat' in fd)u.mat=(fd.mat||'').trim();if('esp' in fd)u.esp=(fd.esp||'').trim();log('Actualizó sus datos');save();render();toast('Datos guardados');break}
-  case 'firma':{const u=ME();let img='';if(U.sigDirty)img=sigExport()||'';else if(hasDraw(u))img=u.sig.img;
-    u.sig={img,name:(()=>{const n=(fd.sname||'').replace(PRE_RX,'').trim();return !n||n===uNom(u)?'':n})(),mat:(fd.smat||'').trim(),esp:(fd.sesp||'').trim(),updated:TODAY};if(!u.mat&&u.sig.mat)u.mat=u.sig.mat;if(!u.esp&&u.sig.esp)u.esp=u.sig.esp;U.sigDirty=false;log('Configuró su firma');save();render();toast(img?'Firma guardada':'Firma guardada sin dibujo: firmás con tu nombre y matrícula');break}
+    u.email=em;applyStaff(u,fd);log('Actualizó sus datos');save();render();toast('Datos guardados');break}
+  case 'firma':{const u=ME(),om=!u.mn&&!u.mp&&oldMat(u);let img='';if(U.sigDirty)img=sigExport()||'';else if(hasDraw(u))img=u.sig.img;
+    u.sig={img,name:(()=>{const n=(fd.sname||'').replace(PRE_RX,'').trim();return !n||n===uNom(u)?'':n})(),esp:(fd.sesp||'').trim(),updated:TODAY};if(om)u.mat=om;if(!u.esp&&u.sig.esp)u.esp=u.sig.esp;U.sigDirty=false;log('Configuró su firma');save();render();toast(img?'Firma guardada':'Firma guardada sin dibujo: firmás con tu nombre y matrícula');break}
   case 'signcfg':{S.settings.sign={on:!!fd.on,informe:!!fd.informe,epicrisis:!!fd.epicrisis,evolucion:!!fd.evolucion};log('Actualizó la configuración de firmas');save();render();toast('Guardado');break}
   case 'ctsave':{const gen=f.dataset.s==='gen',id0=f.dataset.id,name=(fd.name||'').trim(),text=(fd.text||'').trim();if(!name||!text){toast('Completá el nombre y el texto');break}if(gen&&!can('admin'))break;
     S.ctpl=S.ctpl||[];let t=id0?S.ctpl.find(x=>x.id===id0):null;
@@ -3518,7 +3529,7 @@ document.addEventListener('submit',async e=>{
     else{t={id:uid(),owner:gen?'':ME().id,cat:fd.cat,name,title:(fd.title||'').trim(),text,by:who,updated:TODAY};S.ctpl.push(t)}
     log(`${id0?'Editó':'Creó'} la plantilla ${gen?'general ':''}«${name}»`);save();closeModal();render();toast(id0?'Plantilla guardada':gen?'Plantilla general creada':'Plantilla guardada en «Mis plantillas»');break}
   case 'uname':{const u=S.users.find(x=>x.id===f.dataset.id);if(!u||!can('admin'))break;const nom=(fd.nom||'').replace(PRE_RX,'').trim(),em=(fd.email||'').trim();if(!nom){toast('Escribí el nombre');break}if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Revisá el email');break}
-    const old=u.name,ch=renameUser(u,fd.pre||'',nom);u.email=em;log(ch?`Cambió el nombre de ${old} a ${u.name}`:`Actualizó los datos de ${u.name}`);save();closeModal();render();toast('Guardado');break}
+    const old=u.name,ch=renameUser(u,fd.pre||'',nom);u.email=em;applyStaff(u,fd);log(ch?`Cambió el nombre de ${old} a ${u.name}`:`Actualizó los datos de ${u.name}`);save();closeModal();render();toast('Guardado');break}
   case 'olvide':{const er=f.querySelector('.lgerr'),u=(fd.u||'').trim();if(!u){er.textContent='Escribí tu usuario.';er.hidden=false;break}
     const done=busy(f.querySelector('.btn.pri'),'Mandando…');const r=await fnRecupero({accion:'pedir',login:u,base:location.origin+location.pathname});done();
     if(r.error&&!r.ok){er.textContent=/fetch|network|Failed/i.test(r.error)?'Sin conexión con el servidor. Probá de nuevo.':r.error;er.hidden=false;break}
