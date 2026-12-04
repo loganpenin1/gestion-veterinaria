@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.4 — 4 de diciembre de 2026
+- Orden interno, sin cambios a la vista: lo que hace cada botón del sistema quedó separado por pantalla (agenda, ficha, internación, stock, caja…), en vez de estar todo junto en un solo bloque gigante. Se verificó que cada botón tenga exactamente el mismo código que antes y se tocaron uno por uno en la versión vieja y la nueva, con los mismos resultados.
+
 ## 0.15.3 — 3 de diciembre de 2026
 - Orden interno, sin cambios a la vista: el programa quedó escrito en renglones cortos y prolijos, en vez de funciones enteras en un solo renglón. Hace exactamente lo mismo (se verificó comparando el programa y las pantallas antes y después), pero es más fácil de revisar y de mejorar sin romper nada.
 

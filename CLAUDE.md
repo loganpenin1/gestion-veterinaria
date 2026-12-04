@@ -32,7 +32,7 @@ VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, v
   - Todo el estado vive en `S` (clientes, mascotas, turnos, usuarios, settings…).
   - `save()` lo guarda y `render()` redibuja la pantalla según `location.hash`.
 - **Eventos por delegación** (un listener global por tipo):
-  - Clicks: `data-act` en el switch de la variable `a`.
+  - Clicks: cada `data-act="x"` es una función `ACT.x(b, id, e, a)`, en grupos por pantalla (`Object.assign(ACT, {…})`, buscá «botones (data-act)»). Para un botón nuevo, agregá su función al grupo que corresponda; `return` corta la acción.
   - Formularios: `data-form` (`f.dataset.form`).
   - Cambios: variable `t`.
   - Ventanas: `modal(html)` / `closeModal()`.
