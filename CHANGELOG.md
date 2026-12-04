@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.16.0 — 4 de diciembre de 2026
+- **App de escritorio (experimental, solo soporte):** en el Panel de soporte (la tuerca) hay una sección nueva para instalar VetHub en la compu como un programa: ícono en el escritorio y en la barra de tareas, y ventana propia sin pestañas ni barra de direcciones. Se actualiza sola, como la página.
+- Las veterinarias no ven ninguna opción para instalarla, y en el celular ya no les aparece el cartel automático del navegador ofreciendo instalarla.
+
 ## 0.15.5 — 4 de diciembre de 2026
 - Agenda: el nombre de quien está de guardia (y el de quien sigue) ahora se puede tocar. Abre una ventanita con su teléfono, con botones para **Llamar** o escribirle por **WhatsApp**, su email y su especialidad o matrícula. El administrador además tiene «Editar sus datos». Si la guardia tiene un teléfono propio cargado, se muestra ese.
 

@@ -82,6 +82,7 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
   - Emails del mes y espacio de la base y de archivos contra el plan gratis.
   - Quién usa más, vetes dormidas (más de 7 días sin uso) y aviso general para todas.
   - Copias de seguridad.
+- **App de escritorio (experimental):** se instala desde el navegador (Chrome o Edge, con `manifest.webmanifest`), sin instalador ni costos. Por decisión de Lucas, por ahora solo aparece en el Panel de soporte (`instSec`, `ACT.spinstall`); las vetes no ven ningún botón y el cartel automático del navegador se frena (`beforeinstallprompt` con `preventDefault`). Un instalador .exe (Tauri o Electron) necesitaría un certificado de firma para que Windows no muestre advertencias; se dejó para más adelante, igual que la Microsoft Store.
 - **Versión** visible abajo a la derecha en la pantalla de veterinarias.
 
 ## Estado del piloto (Paunero)
