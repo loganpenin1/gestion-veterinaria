@@ -96,6 +96,7 @@ python tests/matriculas.py       # MN y MP: se guardan sin puntos, la firma sale
 python tests/indicaciones.py     # internación: tipos de indicación, cálculos, cambiar, suspender y borrar
 python tests/compras.py          # nueva compra: filas que se suman y se quitan, total y stock
 python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en la compra
+python tests/guardia.py          # agenda: tocar el nombre de la guardia muestra su teléfono, email y «Editar sus datos»
 python tests/formato.py --revisar # index.html en renglones cortos (sin --revisar, los reacomoda)
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.

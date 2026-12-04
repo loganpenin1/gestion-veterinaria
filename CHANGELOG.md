@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.15.5 — 4 de diciembre de 2026
+- Agenda: el nombre de quien está de guardia (y el de quien sigue) ahora se puede tocar. Abre una ventanita con su teléfono, con botones para **Llamar** o escribirle por **WhatsApp**, su email y su especialidad o matrícula. El administrador además tiene «Editar sus datos». Si la guardia tiene un teléfono propio cargado, se muestra ese.
+
 ## 0.15.4 — 4 de diciembre de 2026
 - Orden interno, sin cambios a la vista: lo que hace cada botón del sistema quedó separado por pantalla (agenda, ficha, internación, stock, caja…), en vez de estar todo junto en un solo bloque gigante. Se verificó que cada botón tenga exactamente el mismo código que antes y se tocaron uno por uno en la versión vieja y la nueva, con los mismos resultados.
 

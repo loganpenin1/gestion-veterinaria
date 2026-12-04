@@ -737,6 +737,25 @@ span.cmark {
 .guardl a {
   color: var(--guard);
 }
+/* nombre de quien está de guardia: se toca para ver su contacto */
+.guardn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink, inherit);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.guardn:hover {
+  color: var(--guard);
+}
+.guardl .small .guardn {
+  font-weight: 600;
+  color: inherit;
+}
 .colhs {
   display: block;
   font-size: 11.5px;
@@ -5950,7 +5969,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.15.4';
+const APP_VER = '0.15.5';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -15576,16 +15595,21 @@ function guardLine(d) {
       return { n: u ? u.name : '(sin asignar)', t: x.tel || (u && u.tel) || '' };
     },
     fin = x =>
-      x.prev || !x.ov ? tstr(x.e === 1440 ? 1439 : x.e).replace('23:59', '24:00') : x.hasta;
+      x.prev || !x.ov ? tstr(x.e === 1440 ? 1439 : x.e).replace('23:59', '24:00') : x.hasta,
+    // el nombre se puede tocar para ver el contacto (ACT.guardwho)
+    nom = x =>
+      S.users.some(y => y.id === x.user)
+        ? `<button type="button" class="guardn" data-act="guardwho" data-id="${esc(x.user)}" data-t="${esc(x.tel || '')}" title="Ver teléfono y datos">${esc(who(x).n)}</button>`
+        : `<b>${esc(who(x).n)}</b>`;
   const one = x => {
     const w = who(x);
-    return `<b>${esc(w.n)}</b> · ${x.tipo === 'pasiva' ? 'pasiva' : 'activa'} ${x.prev || x.s === 0 ? 'hasta' : `${tstr(x.s)} a`} ${esc(fin(x))}${w.t && x.tipo === 'pasiva' ? ` · <a href="tel:${esc(w.t.replace(/[^\d+]/g, ''))}">${esc(w.t)}</a>` : ''}`;
+    return `${nom(x)} · ${x.tipo === 'pasiva' ? 'pasiva' : 'activa'} ${x.prev || x.s === 0 ? 'hasta' : `${tstr(x.s)} a`} ${esc(fin(x))}${w.t && x.tipo === 'pasiva' ? ` · <a href="tel:${esc(w.t.replace(/[^\d+]/g, ''))}">${esc(w.t)}</a>` : ''}`;
   };
   if (d === TODAY) {
     const n = tmin(nowT()),
       cur = sh.filter(x => x.s <= n && n < x.e),
       nx = sh.find(x => x.s > n);
-    return `<p class="guardl">${ic('phone', 15)} ${cur.length ? `De guardia ahora: ${cur.map(one).join(' · ')}` : 'Ahora no hay guardia'}${nx ? ` <span class="small">· después: ${esc(who(nx).n)} desde ${tstr(nx.s)}</span>` : ''}</p>`;
+    return `<p class="guardl">${ic('phone', 15)} ${cur.length ? `De guardia ahora: ${cur.map(one).join(' · ')}` : 'Ahora no hay guardia'}${nx ? ` <span class="small">· después: ${nom(nx)} desde ${tstr(nx.s)}</span>` : ''}</p>`;
   }
   return `<p class="guardl">${ic('phone', 15)} Guardia: ${sh.map(one).join(' · ')}</p>`;
 }
@@ -16917,6 +16941,20 @@ Object.assign(ACT, {
   },
   guardman(b, id, e, a) {
     if (can('admin')) modal(guardmanHTML());
+  },
+  // contacto de quien está de guardia (se abre tocando su nombre en la agenda)
+  guardwho(b, id, e, a) {
+    const u = S.users.find(x => x.id === id);
+    if (!u) return;
+    const tel = b.dataset.t || u.tel || '',
+      sub = [u.esp, matTxt(u)].filter(Boolean).join(' · ');
+    modal(
+      `${mh(u.name)}${sub ? `<p class="small" style="margin:-4px 0 12px">${esc(sub)}</p>` : ''}${
+        tel
+          ? `<p style="margin:0 0 12px">${ic('phone', 16)} <b>${esc(tel)}</b></p><div class="mf" style="justify-content:flex-start;margin-top:0"><a class="btn pri" href="tel:${esc(tel.replace(/[^\d+]/g, ''))}">${ic('phone', 16)} Llamar</a><a class="btn" href="https://wa.me/${waNum(tel)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a></div>`
+          : `<p class="note">No tiene teléfono cargado.${can('admin') ? '' : ' Lo puede cargar el administrador.'}</p>`
+      }${u.email ? `<p style="margin:14px 0 0">Email: <a href="mailto:${esc(u.email)}">${esc(u.email)}</a></p>` : ''}<div class="mf">${can('admin') ? `<button type="button" class="btn" data-act="uname" data-id="${esc(u.id)}">${ic('pen', 16)} Editar sus datos</button>` : ''}<button type="button" class="btn" data-act="close">Cerrar</button></div>`
+    );
   },
   agsch(b, id, e, a) {
     const c = S.cols.find(x => x.id === id);
