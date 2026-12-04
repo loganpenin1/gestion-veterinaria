@@ -5982,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.18.0';
+const APP_VER = '0.18.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -7484,9 +7484,11 @@ const svc = name => S.services.find(s => s.name === name);
 const colName = id => (S.cols.find(c => c.id === id) || { name: '' }).name;
 const unit = p => (p.sp === 'Ave' ? 'g' : 'kg');
 const wfmt = p =>
-  p.weight < 1
-    ? Math.round(p.weight * 1000) + ' g'
-    : p.weight.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' kg';
+  !p.weight
+    ? ''
+    : p.weight < 1
+      ? Math.round(p.weight * 1000) + ' g'
+      : p.weight.toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' kg';
 const age = b => {
   const m = Math.floor(diff(TODAY, b) / 30.44);
   return m < 24 ? m + ' meses' : Math.floor(m / 12) + ' años';
@@ -8751,7 +8753,7 @@ V.ficha = () => {
   <aside class="pcol">
     <section class="panel pcard"><label class="photo" title="Cambiar foto">${avatar(p, 112)}<span class="photobtn">${p.photo ? 'Cambiar foto' : 'Agregar foto'}</span><input type="file" accept="image/*" id="petphoto" hidden></label>
       <h1>${esc(p.name)}</h1><div class="pmeta"><span class="sp">${esc(p.sp)}${p.dead ? ' · fallecido' : ''}</span> ${esc(p.breed)}</div>
-      <dl class="pdl"><div><dt>Sexo</dt><dd>${esc(sexTxt(p))}</dd></div><div><dt>Edad</dt><dd>${age(p.birth)}</dd></div><div><dt>Peso</dt><dd>${wfmt(p)}</dd></div><div><dt>Nacimiento</dt><dd>${p.birth ? p.birth.split('-').reverse().join('/') : '—'}</dd></div></dl>
+      <dl class="pdl"><div><dt>Sexo</dt><dd>${esc(sexTxt(p))}</dd></div><div><dt>Edad</dt><dd>${age(p.birth)}</dd></div><div><dt>Peso</dt><dd>${wfmt(p) || '—'}</dd></div><div><dt>Nacimiento</dt><dd>${p.birth ? p.birth.split('-').reverse().join('/') : '—'}</dd></div></dl>
       ${p.alerts.length ? `<div class="palerts">${p.alerts.map(a => `<span class="alert">${ic('alert', 14)} ${esc(a)}</span>`).join('')}</div>` : ''}
       ${hA ? `<div class="inbox"><b>${ic('bed', 18)} Internado</b><span>Jaula ${hA.cage} · día ${diff(TODAY, hA.since) + 1} · ${esc(hA.reason)}</span><span class="small">A cargo: ${esc(hA.vet)}</span><div class="inbtns"><button class="btn sm" data-act="hoja" data-id="${hA.id}">Hoja de internación</button>${canClin() ? `<button class="btn sm" data-act="alta" data-id="${hA.id}">Dar de alta</button>` : ''}</div></div>` : ''}
       <div class="pprobs"><div class="pplab">Problemas</div>${act.length ? `<div class="ptags">${act.map(x => `<span class="ptag ${probCls(x)}" title="${isCtl(x.name) ? 'Control' : x.status === 'cronico' ? 'Crónico' : 'Activo'} desde ${fmtS(x.since)}"><i></i>${esc(x.name)}</span>`).join('')}</div>` : '<p class="small" style="margin:2px 0 0">Sin problemas activos.</p>'}${canClin() ? `<button class="btn sm pmbtn" data-act="probman">Gestionar problemas${res.length ? ` <span class="small">· ${res.length} resuelto${res.length === 1 ? '' : 's'}</span>` : ''}</button>` : ''}</div>
@@ -8811,7 +8813,7 @@ V.internacion = () => {
     const p = pet(h.petId),
       day = diff(TODAY, h.since) + 1,
       last = h.notes.slice(-2).reverse();
-    return `<section class="panel hsec" id="h-${h.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="small">Jaula ${n} · día ${day}</span><h2 style="margin:2px 0 0"><button class="back" style="font:inherit;color:inherit;padding:0;margin:0" data-act="ficha" data-id="${p.id}">${esc(p.name)}</button></h2><div class="small">${esc(p.sp)} · ${wfmt(p)} · ${esc(h.reason)}<br>${esc(h.vet)}</div></div>${canClin() ? `<button class="btn sm" data-act="alta" data-id="${h.id}">Dar de alta</button>` : ''}</div>
+    return `<section class="panel hsec" id="h-${h.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="small">Jaula ${n} · día ${day}</span><h2 style="margin:2px 0 0"><button class="back" style="font:inherit;color:inherit;padding:0;margin:0" data-act="ficha" data-id="${p.id}">${esc(p.name)}</button></h2><div class="small">${esc(p.sp)}${p.weight ? ' · ' + wfmt(p) : ''} · ${esc(h.reason)}<br>${esc(h.vet)}</div></div>${canClin() ? `<button class="btn sm" data-act="alta" data-id="${h.id}">Dar de alta</button>` : ''}</div>
     <h3 style="margin-top:14px">Hoja de tratamiento de hoy</h3>${indRows(h, p)}
     ${canClin() ? `<button class="btn sm" style="margin-top:8px" data-act="indic" data-id="${h.id}">Agregar indicación</button>` : ''}
     <h3 style="margin-top:16px">Evolución</h3>${last.map(nn => `<div class="row" style="align-items:flex-start"><div>${esc(nn.text)}<div class="small">${fmtS(nn.date)} ${esc(nn.time)} · ${esc(nn.who)}</div></div></div>`).join('')}
@@ -9384,7 +9386,7 @@ V.app = () => {
     <div class="pcard"><b>${esc(P.clinic)}</b>${S.branches.map(b => `<div class="row"><div>${esc(b.name)}<div class="small">${esc(b.addr)}</div></div><span class="small">${esc(b.tel)}</span></div>`).join('')}</div>`;
   } else if (U.appTab === 'libreta') {
     const all = S.apps.filter(a => a.petId === p.id).sort((a, b) => b.date.localeCompare(a.date));
-    body = `<div class="pcard" style="display:flex;gap:12px;align-items:center">${avatar(p, 56)}<div><b style="font-size:18px">${esc(p.name)}</b><div class="small">${esc(p.breed)} · ${age(p.birth)} · ${wfmt(p)}</div></div></div>
+    body = `<div class="pcard" style="display:flex;gap:12px;align-items:center">${avatar(p, 56)}<div><b style="font-size:18px">${esc(p.name)}</b><div class="small">${esc(p.breed)} · ${age(p.birth)}${p.weight ? ' · ' + wfmt(p) : ''}</div></div></div>
     ${lib.map(a => `<div class="pcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(prod(a.prod).name)}</b>${pill(status(a.days))}</div><div class="small">Última: ${fmt(a.date)} · Próxima: ${fmt(a.next)}</div></div>`).join('') || '<div class="pcard">Sin vacunas ni desparasitaciones.</div>'}
     ${all.length ? `<div class="pcard"><b>Historial</b>${all.map(a => `<div class="row"><span>${esc(prod(a.prod).name)}</span><span class="small">${fmtS(a.date)}${a.lote ? ' · lote ' + esc(a.lote) : ''}</span></div>`).join('')}</div>` : ''}`;
   } else if (U.appTab === 'turnos') {
@@ -11691,7 +11693,7 @@ function hcHTML(p) {
   const ev = v =>
     `<div class="e"><b>${esc(fmt(v.date))} ${esc(v.time || '')}</b> · ${isEst(v) ? '<i>Estudio:</i> ' : ''}${esc(evTitle(v))}${v.prof ? ' · ' + esc(v.prof) : ''}${v.note ? `<p>${esc(v.note).replace(/\n/g, '<br>')}</p>` : ''}${[v.peso ? 'Peso ' + wfmt(Object.assign({}, p, { weight: v.peso })) : '', v.temp ? 'T° ' + v.temp + ' °C' : '', v.fc ? 'FC ' + v.fc : '', v.fr ? 'FR ' + v.fr : ''].filter(Boolean).join(' · ') ? `<p>${esc([v.peso ? 'Peso ' + wfmt(Object.assign({}, p, { weight: v.peso })) : '', v.temp ? 'T° ' + v.temp + ' °C' : '', v.fc ? 'FC ' + v.fc : '', v.fr ? 'FR ' + v.fr : ''].filter(Boolean).join(' · '))}</p>` : ''}${(v.probs || []).length ? `<p><i>Problemas:</i> ${esc(v.probs.join(', '))}</p>` : ''}${(v.files || []).length ? `<p><i>Adjuntos:</i> ${esc(v.files.map(f => (typeof f === 'string' ? f : f.name)).join(', '))}</p>` : ''}</div>`;
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Historia clínica · ${esc(p.name)}</title><style>body{font:13px/1.5 Arial,sans-serif;margin:32px;color:#111;max-width:820px}h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #111;padding-bottom:4px;margin-top:26px}.e{border-bottom:1px solid #ddd;padding:8px 0}.e p{margin:4px 0}ul{padding-left:18px}button{padding:8px 14px;font-size:14px}@media print{button{display:none}}</style></head><body>
-  <h1>Historia clínica de ${esc(p.name)}</h1><p>${esc(p.sp)} · ${esc(p.breed)} · ${esc(sexTxt(p))} · ${esc(age(p.birth))} · ${esc(wfmt(p))}<br>Propietario: ${esc(c.name)} · ${esc(c.tel)}<br>${esc(P.clinic)} · impresa el ${esc(fmt(TODAY))}</p><button onclick="print()">Imprimir o guardar como PDF</button>
+  <h1>Historia clínica de ${esc(p.name)}</h1><p>${esc(p.sp)} · ${esc(p.breed)} · ${esc(sexTxt(p))} · ${esc(age(p.birth))}${p.weight ? ' · ' + esc(wfmt(p)) : ''}<br>Propietario: ${esc(c.name)} · ${esc(c.tel)}<br>${esc(P.clinic)} · impresa el ${esc(fmt(TODAY))}</p><button onclick="print()">Imprimir o guardar como PDF</button>
   ${p.alerts.length ? `<h2>Alertas</h2><ul>${p.alerts.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
   <h2>Problemas</h2><ul>${
     probsOf(p)
@@ -14167,7 +14169,7 @@ function indUpd(f) {
     o = f.querySelector('.indcalc');
   o.hidden = !c;
   o.innerHTML = c
-    ? `<b>${k === 'flu' || k === 'cri' ? 'Velocidad' : 'Dar'}: ${esc(c)}</b> <span class="small">para ${esc(wfmt(p))}</span>`
+    ? `<b>${k === 'flu' || k === 'cri' ? 'Velocidad' : 'Dar'}: ${esc(c)}</b>${p.weight ? ` <span class="small">para ${esc(wfmt(p))}</span>` : ''}`
     : '';
 }
 function indRows(h, p) {
@@ -14222,7 +14224,7 @@ function epicrisisText(h, o) {
     ds = doseStats(h);
   return [
     'EPICRISIS DE INTERNACIÓN',
-    `Paciente: ${p.name} · ${p.sp} · ${p.breed} · ${sexTxt(p)} · ${age(p.birth)} · ${wfmt(p)}`,
+    `Paciente: ${p.name} · ${p.sp} · ${p.breed} · ${sexTxt(p)} · ${age(p.birth)}${p.weight ? ' · ' + wfmt(p) : ''}`,
     `Propietario: ${c.name} · ${c.tel}`,
     `Ingreso: ${fmt(h.since)}${h.at ? ' ' + h.at : ''} · Alta: ${fmt(out)} ${o.time || nowT()} · ${days} día${days > 1 ? 's' : ''} · Jaula ${h.cage}`,
     `Motivo de internación: ${h.reason}`,

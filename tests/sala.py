@@ -1,5 +1,6 @@
 # Sala de espera desde la ficha y al crear un paciente: botón «Sala de espera» en la ficha (con la mascota ya elegida),
 # «En sala» si ya espera (no la repite) y la opción «Pasar a la sala de espera» al cargar dueño nuevo o mascota nueva.
+# También: si no se cargó el peso, la ficha muestra «—» (antes «0 g»).
 # Uso: python tests/sala.py   (modo local, sin nube)
 import sys, os
 from playwright.sync_api import sync_playwright
@@ -62,6 +63,8 @@ with sync_playwright() as p:
     captura(A, 'sala_nuevo_modal.png')
     A.click('form[data-form=sala] .btn.pri'); A.wait_for_timeout(400)
     ok(A.evaluate(f"({EN_SALA})('{nid}')") == 1 and A.evaluate("location.hash") == '#pacientes', 'Firulais queda en sala y se ve su ficha')
+    peso = A.evaluate("[...document.querySelectorAll('.pdl div')].find(d=>d.querySelector('dt').textContent==='Peso').querySelector('dd').textContent")
+    ok(peso == '—', f'sin peso cargado la ficha muestra «—» y no «0 g» ({peso})')
 
     # 3) Mascota nueva de un cliente que ya existe
     cid = A.evaluate(f"window.__T.S.pets.find(p=>p.id==='{nid}').clientId")

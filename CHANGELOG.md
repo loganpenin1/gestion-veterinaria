@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.18.1 — 4 de diciembre de 2026
+- Si una mascota no tiene el peso cargado, la ficha muestra «—» en vez de «0 g». En internación, la libreta y los PDF directamente no aparece el peso.
+
 ## 0.18.0 — 4 de diciembre de 2026
 - **Sala de espera desde la ficha:** la ficha de la mascota tiene un botón «Sala de espera» que abre «Agregar a la sala» con la mascota ya elegida. Si ya está esperando, dice «En sala» y no la repite. No aparece si está internada.
 - **Al cargar un paciente nuevo:** «Nuevo cliente y mascota» y «Agregar mascota» tienen la opción «Pasar a la sala de espera». Al guardar se abre directamente «Agregar a la sala», con motivo «Primera consulta».
