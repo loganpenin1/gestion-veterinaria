@@ -105,6 +105,21 @@ python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en
 3. Probar (ver arriba).
 4. Subir `APP_VER` y escribir la entrada en `CHANGELOG.md`.
 5. Commit y push a `main`. Avisarle a Lucas qué cambió y qué conviene que pruebe él en el celu o la PC.
+   - Lucas autorizó subir sin volver a preguntar cada entrega probada. Para la base real (SQL, migraciones, funciones) sigue valiendo pedir OK.
+
+## Varias sesiones de Claude a la vez
+A veces trabajan dos sesiones en paralelo: una de funciones nuevas y otra de **bugs, arreglos y optimización**. Cada una en su propia copia (worktree), y todas suben a `main`. Para no pisarse:
+1. **Antes de empezar cada pedido:** `git fetch origin` y `git rebase origin/main`, así se arranca desde lo último publicado.
+2. **Cambios chicos y por tema:** tocar solo las funciones del pedido. Nada de reordenar, reformatear ni «limpiar» partes de `index.html` que no tienen que ver, porque generan choques con la otra sesión.
+3. **Versión y CHANGELOG al final, justo antes de subir:**
+   - Hacer `git fetch origin` y `git rebase origin/main` otra vez.
+   - Mirar qué `APP_VER` quedó en `main` y subir desde ese número: arreglo → último número; función nueva → número del medio.
+   - Agregar la entrada arriba de todo del CHANGELOG.
+4. **Si el rebase choca:**
+   - En `CHANGELOG.md` quedan las dos entradas, la más nueva arriba, cada una con su número.
+   - En `APP_VER` queda el número más alto.
+   - En el código, juntar los dos cambios. Si no está claro, frenar y preguntarle a Lucas.
+5. **Volver a correr las pruebas después del rebase y antes del push.** Subir con `git push origin HEAD:main`. Si el push rebota porque `main` avanzó, repetir desde el paso 3: nunca usar `--force`.
 
 ## Pendientes conocidos
 - Sync por partes (bajar solo lo que cambió) y fotos o archivos a Supabase Storage en vez de base64.
