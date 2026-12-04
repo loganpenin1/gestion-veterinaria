@@ -91,7 +91,7 @@ a{color:inherit}
 .schd{margin-top:10px}.schd summary{cursor:pointer;color:var(--muted);font-size:14px}.schr{display:grid;grid-template-columns:48px 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
 .ausn{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:8px;margin-top:8px}@media (max-width:640px){.ausn{grid-template-columns:1fr 1fr}}
 .agh{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agmt{margin:-4px 0 14px}
-.chipg{border-style:dashed;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.chip.chipg{display:inline-flex;align-items:center;gap:6px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 7%,var(--panel))}.chip.chipg:hover{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
 .gonbox{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--guard) 30%,transparent);background:color-mix(in srgb,var(--guard) 5%,var(--panel))}.gonbox .small{color:var(--muted)}
 .chip.chipgu{display:inline-flex;align-items:center;gap:6px;color:var(--guard);border-color:color-mix(in srgb,var(--guard) 45%,transparent);background:color-mix(in srgb,var(--guard) 8%,var(--panel))}.chip.chipgu:hover{background:color-mix(in srgb,var(--guard) 15%,var(--panel))}
 .agman,.agoffd{display:grid;gap:8px;margin:6px 0 12px}.agrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}.agrow.off{opacity:.6}.agrow input,.agrow select{min-height:38px}.agact{display:flex;gap:8px;align-items:center;justify-content:flex-end}
@@ -802,7 +802,7 @@ function prefsFromUser(u){if(!u)return;let src=u.prefs;
   U.prefUid=u.id;U.prefSig=JSON.stringify(u.prefs||null);applyP();try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER='0.12.3';
+const APP_VER='0.12.4';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT='VetHub';
 function VH_PAW(bg,fg){return `<rect width="48" height="48" rx="13" fill="${bg}"/><g style="fill:${fg}"><ellipse cx="12.6" cy="20.2" rx="3.5" ry="4.4" transform="rotate(-22 12.6 20.2)"/><ellipse cx="19.4" cy="13.6" rx="3.7" ry="4.7" transform="rotate(-8 19.4 13.6)"/><ellipse cx="28.6" cy="13.6" rx="3.7" ry="4.7" transform="rotate(8 28.6 13.6)"/><ellipse cx="35.4" cy="20.2" rx="3.5" ry="4.4" transform="rotate(22 35.4 20.2)"/><path d="M24 21.6c-5.9 0-11.6 6.9-11.6 11.7 0 3.4 2.6 5.1 5.8 5.1 2.5 0 3.9-1.2 5.8-1.2s3.3 1.2 5.8 1.2c3.2 0 5.8-1.7 5.8-5.1 0-4.8-5.7-11.7-11.6-11.7z"/></g><g fill="${bg}"><rect x="22.5" y="25.9" width="3" height="9.2" rx="1"/><rect x="19.4" y="29" width="9.2" height="3" rx="1"/></g>`}
