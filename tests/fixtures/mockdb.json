@@ -1,0 +1,280 @@
+{
+ "registros": {
+  "demo|_meta|v": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "v",
+   "pos": 0,
+   "data": 7
+  },
+  "demo|_meta|seq": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "seq",
+   "pos": 0,
+   "data": 41
+  },
+  "demo|_meta|ticket": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "ticket",
+   "pos": 0,
+   "data": {
+    "b1": 0
+   }
+  },
+  "demo|branches|b1": {
+   "vet_id": "demo",
+   "col": "branches",
+   "id": "b1",
+   "pos": 1796324467967,
+   "data": {
+    "id": "b1",
+    "name": "Principal",
+    "addr": "",
+    "tel": ""
+   }
+  },
+  "demo|cols|cvet1": {
+   "vet_id": "demo",
+   "col": "cols",
+   "id": "cvet1",
+   "pos": 1796324467967,
+   "data": {
+    "id": "cvet1",
+    "name": "Dra. Prueba",
+    "br": "b1",
+    "user": "uvet1"
+   }
+  },
+  "demo|_meta|settings": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "settings",
+   "pos": 0,
+   "data": {
+    "online": true,
+    "onlineCols": [],
+    "clinic": "Veterinaria Demo",
+    "brand": {},
+    "mail": {
+     "key": "x",
+     "sender": "remitente@ejemplo.com",
+     "replyTo": "",
+     "service": "s",
+     "fromName": "Veterinaria Demo",
+     "template": "t"
+    },
+    "mailStyle": {
+     "accent": "#5B3FD6"
+    }
+   }
+  },
+  "demo|_meta|smsCredit": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "smsCredit",
+   "pos": 0,
+   "data": 480
+  },
+  "demo|_meta|hist": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "hist",
+   "pos": 0,
+   "data": {
+    "b1": {}
+   }
+  },
+  "demo|_meta|notified": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "notified",
+   "pos": 0,
+   "data": {}
+  },
+  "demo|_meta|cajaOpen": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "cajaOpen",
+   "pos": 0,
+   "data": {}
+  },
+  "demo|_meta|fx1": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "fx1",
+   "pos": 0,
+   "data": 1
+  },
+  "demo|_meta|__cols": {
+   "vet_id": "demo",
+   "col": "_meta",
+   "id": "__cols",
+   "pos": 0,
+   "data": [
+    "branches",
+    "cols",
+    "messages",
+    "clients",
+    "pets",
+    "products",
+    "services",
+    "apps",
+    "visits",
+    "appts",
+    "queue",
+    "hosp",
+    "boarding",
+    "charges",
+    "cash",
+    "sales",
+    "providers",
+    "purchases",
+    "users",
+    "log",
+    "episodes",
+    "procs"
+   ]
+  },
+  "demo|users|uvet1": {
+   "vet_id": "demo",
+   "col": "users",
+   "id": "uvet1",
+   "pos": 1796324468067,
+   "data": {
+    "id": "uvet1",
+    "esp": "Médica veterinaria",
+    "mat": "MN 000.000",
+    "auth": "uid-vet1",
+    "name": "Dra. Ana Prueba",
+    "role": "vet",
+    "email": "",
+    "login": "vet1",
+    "perms": [
+     "clin",
+     "venta",
+     "stock",
+     "stats",
+     "avisos",
+     "admin"
+    ],
+    "active": true,
+    "tour": {
+     "v": 1,
+     "done": "2026-12-01"
+    }
+   }
+  },
+  "demo|users|sp1": {
+   "vet_id": "demo",
+   "col": "users",
+   "id": "sp1",
+   "pos": 1796324468099,
+   "data": {
+    "id": "sp1",
+    "name": "Soporte",
+    "login": "admin",
+    "role": "admin",
+    "email": "",
+    "active": true,
+    "auth": "uid-admin",
+    "sup": true
+   }
+  },
+  "demo|users|ux2": {
+   "vet_id": "demo",
+   "col": "users",
+   "id": "ux2",
+   "pos": 1796324468100,
+   "data": {
+    "id": "ux2",
+    "name": "Pablo Prueba",
+    "login": "vet2",
+    "role": "vet",
+    "email": "vet2@ejemplo.com",
+    "active": false,
+    "auth": "uid-vet2"
+   }
+  }
+ },
+ "vets": {
+  "demo": {
+   "id": "demo",
+   "nombre": "Veterinaria Demo",
+   "activo": true
+  },
+  "ejemplo": {
+   "id": "ejemplo",
+   "nombre": "Veterinaria Ejemplo",
+   "activo": true
+  }
+ },
+ "auth": {
+  "uid-admin": {
+   "id": "uid-admin",
+   "email": "admin@cuentas.example.com",
+   "password": "soporte123",
+   "user_metadata": {
+    "login": "admin",
+    "nombre": "Administración"
+   }
+  },
+  "uid-vet1": {
+   "id": "uid-vet1",
+   "email": "vet1@cuentas.example.com",
+   "password": "prueba123",
+   "user_metadata": {
+    "login": "vet1",
+    "nombre": "Dra. Ana Prueba"
+   }
+  },
+  "uid-vet2": {
+   "id": "uid-vet2",
+   "email": "vet2@cuentas.example.com",
+   "password": "prueba456",
+   "user_metadata": {
+    "login": "vet2"
+   }
+  }
+ },
+ "cuentas": {
+  "uid-admin": {
+   "user_id": "uid-admin",
+   "login": "admin",
+   "nombre": "Administración"
+  },
+  "uid-vet1": {
+   "user_id": "uid-vet1",
+   "login": "vet1",
+   "nombre": "Dra. Ana Prueba"
+  },
+  "uid-vet2": {
+   "user_id": "uid-vet2",
+   "login": "vet2",
+   "nombre": "Pablo Prueba"
+  }
+ },
+ "miembros": {
+  "uid-vet1|demo": {
+   "user_id": "uid-vet1",
+   "vet_id": "demo",
+   "perfil_id": "uvet1",
+   "rol": "admin",
+   "activo": true
+  },
+  "uid-vet2|demo": {
+   "user_id": "uid-vet2",
+   "vet_id": "demo",
+   "perfil_id": "ux2",
+   "rol": "vet",
+   "activo": false
+  }
+ },
+ "soporte": {
+  "uid-admin": {
+   "user_id": "uid-admin"
+  }
+ },
+ "soporte_log": {}
+}

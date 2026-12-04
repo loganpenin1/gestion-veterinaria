@@ -1,0 +1,105 @@
+# VetHub: guía para Claude
+
+VetHub es un sistema de gestión para veterinarias: agenda, historia clínica, vacunas, recordatorios, ventas, caja, stock, usuarios y un panel de soporte. Lo hace **Lucas** (médico radiólogo, no programador).
+- Hablale en castellano rioplatense, claro y sin jerga.
+- Antes de cambios grandes o que no se pueden deshacer, contale el plan y esperá su OK.
+
+- Publicado en: https://loganpenin1.github.io/gestion-veterinaria/ (GitHub Pages, rama `main`; tarda 1–2 min en actualizarse tras el push).
+- **Uso real:** Veterinaria Paunero (piloto con una veterinaria usándolo de verdad). Demo: «Veterinaria Dr. Klapaucius» (id `ejemplo`).
+- Historial de cambios para humanos: `CHANGELOG.md`.
+
+## Reglas que no se rompen
+1. **No borrar ni modificar datos de la Veterinaria Paunero** (vet_id `paunero`) en la base real. Para probar, usá la base falsa de `tests/` o la vete `ejemplo`.
+2. **Claves:**
+   - Nunca pedir, mostrar ni guardar en el repo la `service_role` ni la secret key de Supabase.
+   - En el código solo va la clave *publishable* (`sb_publishable_…`), que es pública a propósito.
+   - No escribir contraseñas de nadie.
+3. **El repo es público:**
+   - Nada de datos reales de clientes, mascotas ni usuarios en archivos de prueba o ejemplos.
+   - El email personal de Lucas no va en el código ni en los mails que reciben los dueños.
+4. No activar 2FA para los usuarios (decisión de producto).
+5. El dueño o administrador de una vete no ve la actividad del usuario de soporte (`admin`, `sup:true`): mantener eso.
+6. Antes de tocar la base real (migraciones, SQL), mostrar qué se va a correr y pedir OK.
+
+## Cómo está armado
+- **Un solo archivo**, `index.html` (~3600 líneas, HTML, CSS y JS sin frameworks ni build). Se edita directo.
+  - Las líneas son largas y densas: buscá por nombre de función.
+- **Estado y render:**
+  - Todo el estado vive en `S` (clientes, mascotas, turnos, usuarios, settings…).
+  - `save()` lo guarda y `render()` redibuja la pantalla según `location.hash`.
+- **Eventos por delegación** (un listener global por tipo):
+  - Clicks: `data-act` en el switch de la variable `a`.
+  - Formularios: `data-form` (`f.dataset.form`).
+  - Cambios: variable `t`.
+  - Ventanas: `modal(html)` / `closeModal()`.
+- **Versión:**
+  - Constante `APP_VER` (versionado `MAYOR.MENOR.ARREGLO`, ver CHANGELOG).
+  - En cada entrega: subir `APP_VER`, agregar entrada al `CHANGELOG.md` en lenguaje de usuario, y commit con mensaje «VetHub x.y.z: …».
+- **Modo local vs nube:**
+  - Sin sesión de nube corre con datos de ejemplo en `localStorage` (usuario `admin` / `admin`).
+  - Con la nube: `cloudBoot()` → login → `cloudOpen()`.
+- **Sincronización con la nube** (cuidado al tocar):
+  - Cada colección de `S` se guarda por registro en la tabla `registros` (`vet_id`, `col`, `id`, `data`).
+  - Se suben solo los que cambiaron. Para eso se comparan hashes (`hh`, cyrb53) contra una «base» guardada en `localStorage` (`KEY+'~base'`).
+  - `clPending` / `clMerge` resuelven cambios hechos sin conexión.
+  - `cloudPull` vuelve a bajar después de un corte.
+  - El cartel «sin conexión» y el aviso al cerrar la pestaña con cambios sin subir (`clDirty`) dependen de esto.
+  - Si cambiás cómo se guarda algo, corré `tests/smoke_cloud.py`.
+- **Límites conocidos (todavía no resueltos):**
+  - Se baja el estado completo de la vete al entrar.
+  - Las fotos y archivos van en base64 dentro de los registros.
+  - `localStorage` tiene un tope de ~5 MB.
+  - Si dos personas editan lo mismo a la vez, gana el último que guarda.
+
+## Supabase (proyecto `wjuzclpdzicsaclabgar`, us-west-2)
+- **Tablas:**
+  - `registros`: los datos de cada vete.
+  - `vets`.
+  - `cuentas`: login, nombre y email de contacto.
+  - `miembros`: usuario ↔ vete, con rol.
+  - `soporte` y `soporte_log`.
+  - `sistema`: filas `mail` (configuración de EmailJS y límite mensual), `avisos` y `aviso` (aviso general).
+  - `config_privada`: clave del cron. RLS sin políticas, nadie la lee desde el navegador.
+  - `recuperos`: códigos de «olvidé mi contraseña».
+- **RPC:** `uso_sistema()` (solo soporte), espacio usado.
+- **Funciones edge** (`supabase/functions/`):
+  - `cuentas`: crear, editar y borrar usuarios.
+  - `avisos`: recordatorios automáticos por email.
+  - `recupero`: olvidé mi contraseña.
+- **Cron:** `vethub-avisos`, todos los días a las 13:00 UTC (10:00 en Argentina). Llama a `/functions/v1/avisos` con la clave de `config_privada`.
+- **Emails:**
+  - Salen por EmailJS (plan gratis: 200 por mes). Los automáticos se cortan en 150 por mes (`sistema.mail.limite`).
+  - Desde el servidor requiere tener activado en EmailJS «Allow EmailJS API for non-browser applications».
+- **Migraciones:** en `supabase/migrations/`, una por cambio, con fecha en el nombre. Se aplican con el conector de Supabase o con la Supabase CLI.
+- **Si cambia el diseño o el texto de los emails:**
+  1. `python supabase/functions/avisos/build.py`, que regenera `render.js` copiando las funciones de `index.html`.
+  2. Volver a publicar la función `avisos`.
+
+## Pruebas (base FALSA, nunca tocan la real)
+Instalación, una sola vez:
+```
+pip install playwright
+python -m playwright install chromium
+```
+Uso:
+```
+python tests/smoke_local.py      # modo local: entra y recorre pantallas, falla si hay errores JS
+python tests/build.py            # arma tests/_build/cloudtest.html con Supabase falso (tests/mock.js)
+python tests/smoke_cloud.py      # login, guardar, recargar, aviso general, contra la nube falsa
+```
+- La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.
+- Correr las dos pruebas antes de cada push. Si tocás algo visual, sacá captura (quedan en `tests/_build/`) y mirala.
+
+## Flujo de trabajo sugerido
+1. Entender el pedido. Si es ambiguo, preguntar una cosa concreta.
+2. Buscar las funciones involucradas en `index.html` y cambiar lo mínimo.
+3. Probar (ver arriba).
+4. Subir `APP_VER` y escribir la entrada en `CHANGELOG.md`.
+5. Commit y push a `main`. Avisarle a Lucas qué cambió y qué conviene que pruebe él en el celu o la PC.
+
+## Pendientes conocidos
+- Sync por partes (bajar solo lo que cambió) y fotos o archivos a Supabase Storage en vez de base64.
+- Que arranque sin conexión (service worker).
+- Dominio propio para links cortos en WhatsApp.
+- Facturación ARCA.
+- Precios y planes.

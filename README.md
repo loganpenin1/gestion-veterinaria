@@ -1,7 +1,9 @@
-# Gestión veterinaria — prototipo
+# VetHub
 
-Prototipo navegable de un sistema de gestión para veterinarias: agenda por profesional y sucursal, sala de espera, historia clínica con fotos, libreta sanitaria y recordatorios, internación y guardería, mostrador, caja, compras y proveedores, stock, estadísticas, reportes descargables, usuarios y permisos, y una vista de la app para dueños.
+Sistema de gestión para veterinarias: agenda por profesional y sucursal, guardias, historia clínica con estudios y fotos, libreta sanitaria con recordatorios automáticos por email, internación y guardería, mostrador, caja, stock, estadísticas, usuarios y permisos, y panel de soporte.
 
-Es un solo archivo (`index.html`) sin servidor: los datos se guardan en el navegador de quien lo usa. Trae datos de ejemplo y se puede reiniciar vacío desde el menú (☰ › Reiniciar datos).
+- App: https://loganpenin1.github.io/gestion-veterinaria/
+- Novedades: [CHANGELOG.md](CHANGELOG.md)
+- Guía técnica (para quien programe o para Claude Code): [CLAUDE.md](CLAUDE.md)
 
-**No cargar datos reales de clientes**: no hay contraseñas, backups ni servidor. Facturación, SMS y emails son simulados.
+Es un solo archivo (`index.html`) que guarda los datos en Supabase; sin cuenta funciona en modo demo con datos de ejemplo en el navegador.
