@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.12.2 — 3 de diciembre de 2026
+- Agenda: si alguien no viene un día que normalmente atiende (vacaciones, congreso), su columna queda en gris con el motivo. Las que no atienden ese día de la semana siguen sin aparecer, y las que atienden aparecen aunque no tengan turnos.
+
 ## 0.12.1 — 3 de diciembre de 2026
 - Agenda: columna «Guardia» con quién está de guardia en cada horario (si la vete tiene guardias ese día); la grilla se estira hasta la noche.
 - «Recordar (n)» vuelve a ser un botón, naranja, a la izquierda de Día/Semana: las flechas no se mueven. Verde cuando ya están todos recordados.
