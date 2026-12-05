@@ -5982,7 +5982,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.18.1';
+const APP_VER = '0.18.2';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -14623,7 +14623,7 @@ async function cloudFlush() {
             id: r.id,
             pos: CL.pos.get(k),
             data: r.data,
-            updated_by: CL.by || CL.me,
+            updated_by: CL.toco === false ? 'soporte~' + CL.me : CL.by || CL.me,
             updated_at: new Date().toISOString()
           },
           AUTH() ? { vet_id: A.vet } : {}
@@ -14732,7 +14732,7 @@ function cloudApply(pl) {
       }
     }
   } else {
-    if (n.updated_by === (CL.by || CL.me)) return;
+    if (n.updated_by === (CL.by || CL.me) || n.updated_by === 'soporte~' + CL.me) return;
     const j = JSON.stringify(n.data);
     if (CL.last.get(k) === j) return;
     clSet(k, j);
@@ -16079,7 +16079,19 @@ async function enterVet(v, modo) {
   const mem = A.mems.some(m => m.vet_id === v);
   U.full = A.sup && !mem && modo === 'total';
   U.support = A.sup && !mem && !U.full;
-  CL.by = (A.sup && !mem ? 'soporte~' : '') + CL.me;
+  CL.by = (U.support ? 'soporte~' : '') + CL.me;
+  /* control total: lo que se guarda solo por entrar (registro de ingreso, usuario Soporte) no cuenta
+     como actividad de la vete; cuenta desde que la persona toca o escribe algo */
+  CL.toco = !U.full;
+  if (!CL.toco) {
+    const toco = () => {
+      CL.toco = true;
+      removeEventListener('pointerdown', toco, true);
+      removeEventListener('keydown', toco, true);
+    };
+    addEventListener('pointerdown', toco, true);
+    addEventListener('keydown', toco, true);
+  }
   CL.cache = null;
   CL.base0 = null;
   try {

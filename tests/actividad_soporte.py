@@ -1,4 +1,4 @@
-# Entrar a una veterinaria como soporte NO tiene que cambiar su «Última actividad».
+# Entrar como soporte NO cambia la «Última actividad» de la vete; en «control total», solo si se hace algo.
 # Antes: python tests/build.py   ·   Uso: python tests/actividad_soporte.py
 import sys, os
 from playwright.sync_api import sync_playwright
@@ -37,6 +37,26 @@ with sync_playwright() as p:
     else:
         ok(False, 'no volvió a la pantalla de veterinarias')
     captura(A, 'actividad_soporte.png')
+    def panel():
+        A.goto(url(AQUI, '_build', 'cloudtest.html')); A.wait_for_timeout(1500)
+        if A.locator('[data-act=vetback]').count(): A.click('[data-act=vetback]'); A.wait_for_timeout(1500)
+        return A.inner_text('[data-act=vetgo][data-id=demo]') if A.locator('[data-act=vetgo][data-id=demo]').count() else ''
+    def total():
+        A.click('[data-act=vetgo][data-id=demo]'); A.wait_for_timeout(500)
+        A.click('[data-act=vetmode][data-m=total]')
+        A.wait_for_function('window.__T&&window.__T.CL.ready', timeout=15000); A.wait_for_timeout(2500)
+    # control total sin tocar nada: lo que se guarda solo por entrar (ingreso, usuario Soporte) no cuenta
+    total()
+    solo = panel()
+    ok(solo == antes, 'entrar en control total sin hacer nada no cambia la actividad: ' + solo.replace('\n', ' | '))
+    # control total haciendo algo: cuenta como actividad
+    total()
+    A.keyboard.press('Shift')
+    A.evaluate("(()=>{const T=window.__T;T.S.clients.push({id:'ctot',name:'Cliente Total',tel:'',email:''});T.save()})()"); A.wait_for_timeout(2500)
+    by = A.evaluate("Object.values(JSON.parse(localStorage.getItem('mockdb2')).registros).filter(r=>r.id==='ctot').map(r=>r.updated_by)")
+    ok(by and not by[0].startswith('soporte'), 'en control total el guardado no queda marcado como soporte: ' + str(by))
+    hizo = panel()
+    ok('recién' in hizo, 'después de cambiar algo en control total la «Última actividad» se actualiza: ' + hizo.replace('\n', ' | '))
     b.close()
 ok(not errs, 'sin errores de JavaScript ' + (str(errs) if errs else ''))
 sys.exit(1 if fallas else 0)

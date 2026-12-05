@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.18.2 — 5 de diciembre de 2026
+- Panel de soporte: lo que se hace entrando a una veterinaria en «Control total» ahora sí actualiza su «Última actividad». Solo entrar y mirar no la cambia; cuenta desde que se toca o se escribe algo. En «Modo soporte» sigue sin contar nunca.
+
 ## 0.18.1 — 4 de diciembre de 2026
 - Si una mascota no tiene el peso cargado, la ficha muestra «—» en vez de «0 g». En internación, la libreta y los PDF directamente no aparece el peso.
 
