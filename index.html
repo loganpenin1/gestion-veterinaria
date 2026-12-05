@@ -6057,7 +6057,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.19.1';
+const APP_VER = '0.19.2';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -14673,14 +14673,16 @@ const senaHTML = () => {
 };
 // cartel verde de la ficha: el turno de hoy, para que no se pase por alto
 function ordBanner(p) {
-  if (U.attend && U.attend.petId === p.id) return '';
-  const o = ordHoy(p.id);
+  // mientras se atiende, el cartel queda y dice que lo que se cargue es de este turno
+  const att = U.attend && U.attend.petId === p.id,
+    o = att ? ordAtt() : ordHoy(p.id);
   if (!o) return '';
   const { ap, q } = o,
     key = ordKey(o),
     quien = colName((ap || q).col),
-    pg = ordPago(o);
-  return `<div class="ordban" role="note"><span class="obi">${ic(ap ? 'cal' : 'sala', 22)}</span><div class="obt"><b>${ap ? `Turno de hoy · ${esc(ap.start)}` : `En sala de espera · Nº ${q.n}`}</b><span>${esc(ordTipo(o))}${quien ? ' · ' + esc(quien) : ''}${ap && q ? ` · en sala, Nº ${q.n}` : ''}</span></div>${pill(pg)}<span class="obb">${!ordPagado(o) && pg[2] !== 'pend' && can('venta') ? `<button class="btn" data-act="cobrarord" data-id="${key}">Cobrar</button>` : ''}${canClin() ? `<button class="btn pri" data-act="ordatender" data-id="${key}">Atender turno</button>` : ''}</span></div>`;
+    pg = ordPago(o),
+    cual = ap ? `Turno de hoy · ${esc(ap.start)}` : `En sala de espera · Nº ${q.n}`;
+  return `<div class="ordban" role="note"><span class="obi">${ic(ap ? 'cal' : 'sala', 22)}</span><div class="obt"><b>${att ? 'Atendiendo · ' + cual.replace('En sala', 'en sala') : cual}</b><span>${esc(ordTipo(o))}${quien ? ' · ' + esc(quien) : ''}${ap && q ? ` · en sala, Nº ${q.n}` : ''}${att ? ' · lo que cargues queda en este turno' : ''}</span></div>${pill(pg)}<span class="obb">${!ordPagado(o) && pg[2] !== 'pend' && can('venta') ? `<button class="btn" data-act="cobrarord" data-id="${key}">Cobrar</button>` : ''}${canClin() && !att ? `<button class="btn pri" data-act="ordatender" data-id="${key}">Atender turno</button>` : ''}</span></div>`;
 }
 const pgBadge = a => {
   const pg = ordPago({ ap: a, q: null });

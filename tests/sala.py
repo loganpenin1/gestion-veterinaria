@@ -76,6 +76,17 @@ with sync_playwright() as p:
     A.click('#ov.open [data-act=st][data-s=sala]'); A.wait_for_timeout(300)
     ok(A.evaluate(f"window.__T.inQueue().some(q=>q.petId==='{tp}'&&q.apptId==='{ap}')") and A.evaluate(f"window.__T.S.appts.find(x=>x.id==='{ap}').status") == 'sala',
        'queda en la sala unido a su turno (el turno pasa a «En sala»)')
+    ban = A.locator('.ordban')
+    ok(ban.count() == 1 and 'Turno de hoy' in ban.inner_text() and ban.locator('[data-act=ordatender]').count() == 1,
+       'la ficha muestra el cartel verde del turno con «Atender turno»')
+    if ban.locator('[data-act=ordatender]').count():
+        ban.locator('[data-act=ordatender]').click(); A.wait_for_timeout(400)
+        ok(ban.count() == 1 and 'Atendiendo' in ban.inner_text() and 'queda en este turno' in ban.inner_text()
+           and ban.locator('[data-act=ordatender]').count() == 0, 'al atender, el cartel sigue y dice «Atendiendo · Turno de hoy»')
+        ok(A.locator('form.composer').count() == 1, 'y se abre la evolución debajo')
+        captura(A, 'sala_atendiendo.png')
+        A.click('[data-act=cmpcancel]') if A.locator('[data-act=cmpcancel]').count() else None; A.wait_for_timeout(300)
+        ok(ban.count() == 1 and 'Atendiendo' in ban.inner_text(), 'cerrar la evolución sin guardar no hace desaparecer el cartel')
 
     # 2) Dueño nuevo con «Pasar a la sala de espera»
     A.evaluate("location.hash='inicio'"); A.wait_for_timeout(300)

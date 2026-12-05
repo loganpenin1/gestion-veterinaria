@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.19.2 — 5 de diciembre de 2026
+- Al tocar «Atender» en un turno (desde la sala de espera, la agenda o el cartel verde de la ficha), el cartel verde ya no desaparece: pasa a decir «Atendiendo · Turno de hoy · 16:00» (o «en sala, Nº 3») y aclara que lo que cargues queda en ese turno. Sigue mostrando si está pagado y el botón «Cobrar» si corresponde.
+
 ## 0.19.1 — 5 de diciembre de 2026
 - **«Sala de espera» en la ficha, más claro:** al tocarlo siempre sale un cartel que dice si la mascota está o no en la sala.
   - Si ya está: muestra su número, a qué hora llegó, el motivo, quién la atiende y si está esperando o ya la llamaron, con los botones «Llamar» (o «Atender»), «Sacar de la sala» y «Cerrar».
