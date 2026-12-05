@@ -6022,6 +6022,8 @@ const ICON = {
   desparas:
     '<ellipse cx="12" cy="13" rx="5" ry="7"/><path d="M12 6V3M7 10H3M21 10h-4M7 15H3M21 15h-4M9 4l1.5 2M15 4l-1.5 2"/>',
   caja: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  mostrador:
+    '<path d="M3 4h2l2.4 11h11l2-8H6.3"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
   clientes:
     '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M19 8v6M16 11h6"/>',
   internados:
@@ -6036,6 +6038,7 @@ const TILES = [
   ['vencidos', 'Turnos vencidos', '#C2255C', true],
   ['avisos', 'Recordatorios', '#1864AB', true],
   ['ventas', 'Ventas de hoy', '#2B8A3E', true],
+  ['mostrador', 'Mostrador', '#3B5BDB', true],
   ['visitas', 'Visitas atendidas', '#0B7285', true],
   ['vacunas', 'Vacunas aplicadas', '#4C3BB0', true],
   ['desparas', 'Desparasitaciones', '#862E9C', true],
@@ -6070,12 +6073,18 @@ const DEFAULT_P = () => ({
 });
 const PKEY = 'vete-apariencia-v1';
 let P = DEFAULT_P();
+// un cuadro que no estaba en las preferencias guardadas entra después del que lo precede en TILES
+function tileNuevo(id, color, on) {
+  const i = TILES.findIndex(x => x[0] === id),
+    prev = i > 0 ? P.tiles.findIndex(t => t.id === TILES[i - 1][0]) : -1;
+  P.tiles.splice(prev + 1, 0, { id, color, on });
+}
 try {
   const s = JSON.parse(localStorage.getItem(PKEY));
   if (s && s.tiles) {
     P = Object.assign(DEFAULT_P(), s);
     for (const [id, , color, on] of TILES)
-      if (!P.tiles.some(t => t.id === id)) P.tiles.push({ id, color, on });
+      if (!P.tiles.some(t => t.id === id)) tileNuevo(id, color, on);
   }
 } catch (e) {}
 const USER_PK = ['theme', 'accent', 'side', 'menu', 'tileStyle', 'density', 'font', 'tiles'];
@@ -6114,7 +6123,7 @@ function prefsFromUser(u) {
   const d = DEFAULT_P();
   for (const k of USER_PK) P[k] = src[k] != null ? JSON.parse(JSON.stringify(src[k])) : d[k];
   for (const [id, , color, on] of TILES)
-    if (!P.tiles.some(t => t.id === id)) P.tiles.push({ id, color, on });
+    if (!P.tiles.some(t => t.id === id)) tileNuevo(id, color, on);
   U.prefUid = u.id;
   U.prefSig = JSON.stringify(u.prefs || null);
   applyP();
@@ -6124,7 +6133,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.23.0';
+const APP_VER = '0.24.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -7573,6 +7582,7 @@ const VIEWPERM = {
 };
 const TILEPERM = {
   ventas: 'venta',
+  mostrador: 'venta',
   caja: 'venta',
   stock: 'stock',
   internados: 'clin',
@@ -8377,6 +8387,13 @@ function tileData(id) {
       ];
     case 'caja':
       return c.open ? [money(c.saldo), 'saldo del día'] : ['Sin abrir', ''];
+    case 'mostrador': {
+      const by = {};
+      for (const ch of S.charges.filter(x => !x.paid))
+        by[ch.clientId] = (by[ch.clientId] || 0) + ch.amount;
+      const d = Object.values(by).filter(v => v > 0);
+      return [d.length, d.length ? `${money(sum(d))} para cobrar` : 'nada para cobrar'];
+    }
     case 'clientes':
       return [S.clients.length.toLocaleString('es-AR'), `${S.pets.length} mascotas`];
     case 'internados':
@@ -17540,6 +17557,7 @@ Object.assign(ACT, {
         hoy: 'agenda',
         avisos: 'avisos',
         ventas: 'ventas',
+        mostrador: 'mostrador',
         visitas: 'pacientes',
         vacunas: 'avisos',
         desparas: 'avisos',

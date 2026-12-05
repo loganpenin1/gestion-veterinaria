@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.24.0 — 5 de diciembre de 2026
+- **Cuadro «Mostrador» en el inicio:** viene prendido para quien cobra (recepción, administración, facturación). Muestra cuántos clientes tienen algo para cobrar y cuánto suman, y al tocarlo lleva al mostrador. Los veterinarios y enfermería no lo ven.
+- A quien ya tenía sus cuadros acomodados le aparece al lado de «Ventas de hoy». Se puede apagar o mover como los demás, desde la apariencia.
+
 ## 0.23.0 — 5 de diciembre de 2026
 - **Arreglo:** al guardar una evolución o un estudio sin turno con «Agregar para cobrar» tildado, el cobro no llegaba al mostrador. Ahora sí, aunque ese día ya se haya cobrado otra consulta.
 - **Precio a mano:** al lado de «Agregar para cobrar» hay un campo «Precio $» con el precio de la lista, que se puede cambiar por el que quieras. Se cobra ese número, sin descuentos. Elegir otro servicio trae su precio y tilda la opción sola.

@@ -1,0 +1,52 @@
+# Cuadro «Mostrador» en el inicio: viene prendido, lo ve quien cobra (permiso «venta», por ejemplo recepción), lleva al mostrador
+# y a quien ya tenía sus cuadros guardados le aparece al lado de «Ventas de hoy».
+# Uso: python tests/inicio_mostrador.py   (modo local, sin nube)
+import sys, os
+from playwright.sync_api import sync_playwright
+from comun import RAIZ, SALIDA, lanzar, con_gancho
+
+fallas = []
+def ok(cond, msg):
+    print(('OK   ' if cond else 'FALLA ') + msg)
+    if not cond: fallas.append(msg)
+
+src = con_gancho(open(os.path.join(RAIZ, 'index.html'), encoding='utf8').read(),
+                 "window.__T={get S(){return S},get U(){return U},get P(){return P},render,prefsFromUser};")
+html = os.path.join(SALIDA, 'inicio_mostrador.html')
+open(html, 'w', encoding='utf8', newline='').write(src)
+
+with sync_playwright() as p:
+    b = lanzar(p)
+    ctx = b.new_context(viewport={'width': 1400, 'height': 900})
+    ctx.add_init_script("window.claude={}")
+    A = ctx.new_page(); errs = []; A.on('pageerror', lambda e: errs.append(str(e)))
+    A.goto('file:///' + html.replace('\\', '/')); A.wait_for_timeout(1000)
+    A.fill('#login [name=u]', 'admin'); A.fill('#login [name=p]', 'admin'); A.click('#login .lgbtn'); A.wait_for_timeout(800)
+    E = A.evaluate
+    E("location.hash='inicio'"); A.wait_for_timeout(300)
+    t = A.locator('.tile[data-id=mostrador]')
+    ok(t.count() == 1, 'el administrador ve el cuadro «Mostrador»')
+    deben = E("(()=>{const by={};for(const c of window.__T.S.charges.filter(x=>!x.paid))by[c.clientId]=(by[c.clientId]||0)+c.amount;return Object.values(by).filter(v=>v>0).length})()")
+    ok(t.locator('.tn').inner_text().strip() == str(deben), f'muestra cuántos tienen algo para cobrar ({deben})')
+    A.locator('.tiles').screenshot(path=os.path.join(SALIDA, 'inicio_mostrador.png'))
+    t.click(); A.wait_for_timeout(300)
+    ok(E("location.hash") == '#mostrador', 'tocarlo lleva al mostrador')
+
+    # preferencias guardadas de antes, sin el cuadro: aparece al lado de «Ventas de hoy»
+    E("""(()=>{const u=window.__T.S.users.find(u=>u.id===window.__T.U.uid);u.prefs.tiles=u.prefs.tiles.filter(t=>t.id!=='mostrador');window.__T.prefsFromUser(u)})()""")
+    ids = E("window.__T.P.tiles.map(t=>t.id)")
+    ok('mostrador' in ids and ids[ids.index('mostrador') - 1] == 'ventas', f'a quien ya tenía sus cuadros le aparece después de «Ventas de hoy» ({ids[:8]})')
+
+    # recepción (permisos del rol, sin cambios) lo ve
+    E("""(()=>{const S=window.__T.S,U=window.__T.U;const u=S.users.find(u=>u.id===U.uid);delete u.perms;u.role='rec';location.hash='inicio';window.__T.render()})()""")
+    A.wait_for_timeout(300)
+    ok(A.locator('.tile[data-id=mostrador]').count() == 1, 'recepción lo ve')
+
+    # un usuario sin permiso de cobrar no lo ve
+    E("""(()=>{const S=window.__T.S,U=window.__T.U;const u=S.users.find(u=>u.id===U.uid);u.perms=['clin'];location.hash='inicio';window.__T.render()})()""")
+    A.wait_for_timeout(300)
+    ok(A.locator('.tile[data-id=mostrador]').count() == 0 and A.locator('.tile').count() > 0, 'sin permiso de cobrar no aparece')
+    b.close()
+
+ok(not errs, 'sin errores de JavaScript ' + ('; '.join(errs) if errs else ''))
+sys.exit(1 if fallas else 0)
