@@ -2,6 +2,12 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.21.0 — 5 de diciembre de 2026
+- **Certificados con plantillas:** el botón «Certificado» de la ficha abre una ventana con plantillas por botones: Vacunación, Buena salud, Apto para viajar, Desparasitación y Libre.
+  - Cada una deja el texto empezado («Se deja constancia de que el paciente Bruno, perro…, propiedad de… (DNI…)») y lo completa según la plantilla, por ejemplo con las vacunas de la libreta. En «Libre» queda solo el comienzo, para seguirlo.
+  - El texto y el título se pueden escribir, cambiar o borrar a gusto. Si ya escribiste algo, cambiar de plantilla pide un segundo toque para no perderlo.
+  - Se elige quién firma y sale en PDF con el membrete, el logo, los datos del paciente y la firma, igual que los informes. También se puede imprimir o copiar el texto.
+
 ## 0.20.0 — 5 de diciembre de 2026
 - **Precios especiales y descuentos al cobrar:**
   - En el ticket del mostrador, tocando el precio de un renglón se le puede poner un descuento (%) o un precio final, con el motivo (cliente frecuente, personal, redondeo…). Se ve el precio de lista tachado.

@@ -2607,6 +2607,12 @@ fieldset.chs .check .small {
   margin-left: 4px;
   color: var(--ok, #2b8a3e);
 }
+.certf .cmptpl {
+  margin-bottom: 16px;
+}
+.certf .fg {
+  row-gap: 16px;
+}
 .cert {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -6087,7 +6093,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.20.0';
+const APP_VER = '0.21.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -11270,7 +11276,7 @@ function evAuthor(v) {
       img: v.sig.img || ''
     };
   const u = userByName(v.prof),
-    rep = isEst(v) || !!v.epi;
+    rep = isEst(v) || !!v.epi || v.kind === 'cert';
   if (!u) return { name: v.prof || '', mat: '', esp: '', img: '' };
   const g = u.sig || {};
   return {
@@ -11298,7 +11304,8 @@ async function evPdf(v) {
     SZ = 10.5,
     LH = 15.4;
   const est = isEst(v),
-    kind = v.epi ? 'Epicrisis' : est ? 'Informe' : 'Evolución clínica',
+    cert = v.kind === 'cert',
+    kind = cert ? 'Certificado' : v.epi ? 'Epicrisis' : est ? 'Informe' : 'Evolución clínica',
     clinic = S.settings.clinic || P.clinic || mailFrom(),
     au = evAuthor(v);
   const fl = d =>
@@ -11315,8 +11322,8 @@ async function evPdf(v) {
   if (lg) imgs.push(lg);
   let body = evBody(v).replace(/\r/g, ''),
     title = evTitle(v),
-    kicker = est ? evTitle(v) : v.epi ? 'Epicrisis' : 'Evolución';
-  {
+    kicker = est ? evTitle(v) : v.epi ? 'Epicrisis' : cert ? '' : 'Evolución';
+  if (!cert) {
     const ps = body.split(/\n[ \t]*\n/),
       f = (ps[0] || '').trim();
     if (ps.length > 1 && f && !f.includes('\n') && f.length <= 110 && !/[.:;,]$/.test(f)) {
@@ -11612,12 +11619,12 @@ async function evPdf(v) {
     f.text(W - ML, 45, `Página ${i + 1} de ${n}`, { size: 7.2, color: MU, align: 'right' });
     ops.push(...f.ops);
   });
-  const name = `${pdfSlug(est ? 'informe ' + evTitle(v) : kind)}-${pdfSlug(p.name)}-${v.date}.pdf`;
+  const name = `${pdfSlug(est ? 'informe ' + evTitle(v) : cert ? evTitle(v) : kind)}-${pdfSlug(p.name)}-${v.date}.pdf`;
   return {
     bytes: await pdfBuild(
       pages,
       imgs,
-      `${est ? 'Informe de ' + lcFirst(evTitle(v)) : kind} · ${p.name}`
+      `${est ? 'Informe de ' + lcFirst(evTitle(v)) : cert ? evTitle(v) : kind} · ${p.name}`
     ),
     filename: name,
     pages: n
@@ -11704,6 +11711,57 @@ async function evPdfLink(v) {
     name: v.pdf.name || 'informe.pdf',
     url: fileLink({ fid }),
     label: `Ver ${isEst(v) ? 'el informe' : v.epi ? 'la epicrisis' : 'la evolución'} (PDF)`
+  };
+}
+/* ---------- certificados: plantillas con el comienzo ya escrito, el texto queda libre ---------- */
+const CERT_TPL = [
+  ['vac', 'Vacunación', 'Certificado de vacunación'],
+  ['salud', 'Buena salud', 'Certificado de buena salud'],
+  ['viaje', 'Apto para viajar', 'Certificado de aptitud para viajar'],
+  ['despar', 'Desparasitación', 'Certificado de desparasitación'],
+  ['libre', 'Libre', 'Certificado']
+];
+function certText(p, k) {
+  const c = client(p.clientId),
+    o = p.sex === 'Hembra' ? 'a' : 'o',
+    base = `Se deja constancia de que el paciente ${p.name}, ${[(p.sp || '').toLowerCase(), p.breed].filter(Boolean).join(' ')}, ${sexTxt(p).toLowerCase()}${p.birth ? `, de ${age(p.birth)}` : ''}, propiedad de ${c.name}${c.dni ? ` (DNI ${c.dni})` : ''}`,
+    lista = kind => {
+      const l = libreta(p.id).filter(x => prod(x.prod).kind === kind);
+      return l.length
+        ? l
+            .map(
+              x =>
+                `- ${prod(x.prod).name}: aplicada el ${fmt(x.date)}${x.lote ? `, lote ${x.lote}` : ''}. Próxima dosis: ${fmt(x.next)}.`
+            )
+            .join('\n\n')
+        : '- ';
+    };
+  if (k === 'vac') return `${base}, recibió las siguientes vacunas:\n\n${lista('vacuna')}`;
+  if (k === 'salud')
+    return `${base}, fue examinad${o} en el día de la fecha y se encuentra clínicamente san${o}, sin signos de enfermedades infectocontagiosas ni parasitarias.`;
+  if (k === 'viaje')
+    return `${base}, fue examinad${o} en el día de la fecha, se encuentra clínicamente san${o} y en condiciones de viajar.\n\nVacunas aplicadas:\n\n${lista('vacuna')}`;
+  if (k === 'despar')
+    return `${base}, recibió los siguientes antiparasitarios:\n\n${lista('antiparasitario')}`;
+  return base + ', ';
+}
+// lo que está escrito en la ventana del certificado, con la forma de un registro para evPdf
+function certDoc() {
+  const m = $('#modal'),
+    p = pet(U.petId),
+    f = n => m.querySelector(`[name=${n}]`);
+  return {
+    id: 'cert',
+    petId: p.id,
+    date: TODAY,
+    time: '',
+    br: BR(),
+    kind: 'cert',
+    motivo: (f('title').value || '').trim() || 'Certificado',
+    prof: (f('prof') || {}).value || ME().name,
+    note: f('txt').value,
+    files: [],
+    probs: []
   };
 }
 function printEv(v) {
@@ -18452,28 +18510,77 @@ ${esc(h.note || '')}</p></div>`
   },
   cert(b, id, e, a) {
     const p = pet(U.petId),
-      c = client(p.clientId),
-      lib = libreta(p.id).filter(x => prod(x.prod).kind === 'vacuna');
-    U.certTxt =
-      `CERTIFICADO DE VACUNACIÓN · ${P.clinic}\nPaciente: ${p.name} (${p.sp}, ${p.breed}, ${sexTxt(p)}, ${age(p.birth)})\nPropietario: ${c.name}, DNI ${c.dni}\n` +
-      lib
-        .map(
-          x =>
-            `- ${prod(x.prod).name}: aplicada ${fmt(x.date)}, lote ${x.lote || 's/d'}, próxima ${fmt(x.next)}`
-        )
-        .join('\n') +
-      `\nDra. Paula Ríos · MP 0000 (ejemplo)\n${fmt(TODAY)}`;
+      k = (b && b.dataset.k) || 'vac',
+      t = CERT_TPL.find(x => x[0] === k) || CERT_TPL[0],
+      me = ME(),
+      vets = S.users.filter(u => u.active && u.role !== 'admin' && permsOf(u).includes('clin'));
+    U.certTpl = t[0];
+    U.certArm = null;
     modal(
-      `${mh('Certificado de vacunación')}<div class="cert"><b>${esc(P.clinic)}</b><div class="small">${esc(branch().addr)}${branch().tel ? ' · ' + esc(branch().tel) : ''}</div><div class="small">Certificado de vacunación · ${fmt(TODAY)}</div><p>Se certifica que <b>${esc(p.name)}</b>, ${esc(p.sp.toLowerCase())} ${esc(p.breed)}, ${esc(sexTxt(p).toLowerCase())}, de ${age(p.birth)}, propiedad de ${esc(c.name)} (DNI ${esc(c.dni)}), recibió:</p>${lib.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Vacuna</th><th>Aplicada</th><th>Lote</th><th>Próxima</th></tr></thead><tbody>${lib.map(x => `<tr><td>${esc(prod(x.prod).name)}</td><td>${fmtS(x.date)}</td><td>${esc(x.lote || '—')}</td><td>${fmtS(x.next)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small">No hay vacunas registradas.</p>'}<p style="margin-top:24px">Dra. Paula Ríos · MP 0000 (ejemplo)</p></div><p class="note">En el sistema real se descarga en PDF con el logo y la firma de la veterinaria.</p><div class="mf"><button class="btn" data-act="copycert">Copiar texto</button><button class="btn pri" data-act="close">Listo</button></div>`
+      `${mh('Certificado')}<div class="certf"><div class="cmptpl" role="group" aria-label="Plantillas"><span class="small">Plantilla:</span>${CERT_TPL.map(x => `<button type="button" class="chip sm${x[0] === t[0] ? ' sug' : ''}" data-act="certtpl" data-k="${x[0]}" aria-pressed="${x[0] === t[0]}">${esc(x[1])}</button>`).join('')}</div><div class="fg"><label class="full">Título<input name="title" value="${esc(t[2])}"></label><label class="full">Texto<textarea name="txt" rows="9" data-nofocus>${esc(certText(p, t[0]))}</textarea></label>${vets.length ? `<label class="full">Firma<select name="prof">${vets.map(u => `<option${u.id === me.id ? ' selected' : ''}>${esc(u.name)}</option>`).join('')}</select></label>` : ''}</div><p class="note">El comienzo es una base: seguilo, cambialo o borralo. Sale con el membrete, los datos del paciente y la firma.</p><div class="mf"><button type="button" class="btn" data-act="copycert">Copiar texto</button><button type="button" class="btn" data-act="certprint">Imprimir</button><button type="button" class="btn pri" data-act="certpdf">Descargar PDF</button></div></div>`
     );
+    const x = $('#modal [name=txt]');
+    if (x) {
+      x.focus();
+      x.setSelectionRange(x.value.length, x.value.length);
+    }
   },
-  copycert(b, id, e, a) {
-    if (navigator.clipboard)
-      navigator.clipboard
-        .writeText(U.certTxt || '')
-        .then(() => toast('Texto copiado'))
-        .catch(() => toast('No se pudo copiar'));
-    else toast('No se pudo copiar');
+  certtpl(b, id, e, a) {
+    const m = $('#modal'),
+      p = pet(U.petId),
+      k = b.dataset.k,
+      t = CERT_TPL.find(x => x[0] === k),
+      x = m.querySelector('[name=txt]');
+    if (!t || !x) return;
+    // si ya escribió algo propio, el primer toque avisa y el segundo reemplaza
+    const cambiado = x.value.trim() && x.value !== certText(p, U.certTpl);
+    if (cambiado && U.certArm !== k) {
+      U.certArm = k;
+      return toast(`Tocá «${t[1]}» de nuevo para reemplazar lo que escribiste`);
+    }
+    U.certArm = null;
+    U.certTpl = k;
+    m.querySelector('[name=title]').value = t[2];
+    x.value = certText(p, k);
+    m.querySelectorAll('[data-act=certtpl]').forEach(c => {
+      c.classList.toggle('sug', c === b);
+      c.setAttribute('aria-pressed', c === b);
+    });
+    x.focus();
+    x.setSelectionRange(x.value.length, x.value.length);
+  },
+  async copycert(b, id, e, a) {
+    const v = certDoc(),
+      u = userByName(v.prof),
+      mat = u ? matTxt(u) : '';
+    const t = `${v.motivo.toUpperCase()}\n${P.clinic}\n\n${v.note.trim()}\n\n${v.prof}${mat ? ' · ' + mat : ''}\n${fmt(TODAY)}`;
+    toast((await copyText(t)) ? 'Texto copiado' : 'No se pudo copiar');
+  },
+  async certpdf(b, id, e, a) {
+    const v = certDoc();
+    try {
+      const r = await evPdf(v);
+      await saveFile(r.filename, r.bytes);
+      log(`Emitió un ${lcFirst(v.motivo)} de ${pet(v.petId).name}`);
+      save();
+    } catch (err) {
+      console.error(err);
+      toast('No se pudo armar el PDF');
+    }
+  },
+  async certprint(b, id, e, a) {
+    const v = certDoc(),
+      w =
+        !window.claude && matchMedia('(pointer:coarse)').matches ? window.open('', '_blank') : null;
+    try {
+      printPdf(await evPdf(v), w);
+      log(`Imprimió un ${lcFirst(v.motivo)} de ${pet(v.petId).name}`);
+      save();
+    } catch (err) {
+      console.error(err);
+      if (w) w.close();
+      toast('No se pudo armar el PDF');
+    }
   },
   psug(b, id, e, a) {
     const f = b.closest('form');
