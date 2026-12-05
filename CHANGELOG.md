@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.29.1 — 5 de diciembre de 2026
+
+- **Recuadro «Dueño» más ordenado:** «Otras mascotas» y «Próximos turnos» ahora son desplegables, cerrados de entrada, con la cantidad al lado y un «+» para abrirlos. Dentro de «Próximos turnos» hay un «Dar turno».
+
 ## 0.29.0 — 5 de diciembre de 2026
 
 - **Otras mascotas del dueño en la historia clínica:** en el recuadro «Dueño» aparecen las demás mascotas, con foto, especie y edad, y se abren con un toque. También está «Agregar otra mascota», aunque sea la única.

@@ -1,5 +1,5 @@
-# Ficha de la mascota: el recuadro «Dueño» lista las otras mascotas del mismo dueño (se abren con un toque),
-# ofrece «Agregar otra mascota», y al ir al perfil del dueño el botón de volver regresa a la historia clínica.
+# Ficha de la mascota: el recuadro «Dueño» tiene «Otras mascotas +» y «Próximos turnos +», desplegables y cerrados
+# de entrada; las otras mascotas se abren con un toque, hay «Agregar otra mascota» y «Dar turno», y al ir al perfil del dueño el botón de volver regresa a la historia clínica.
 # Uso: python tests/otras_mascotas.py   (modo local, sin nube)
 import sys, os, pathlib
 from playwright.sync_api import sync_playwright
@@ -29,9 +29,20 @@ with sync_playwright() as p:
       const p=S.pets.find(p=>by[p.clientId].length>1);return [p.id,by[p.clientId].filter(x=>x!==p.id)]})()""")
     E(f"window.__T.openFicha('{pid}')"); A.wait_for_timeout(400)
     caja = A.locator('section.panel', has=A.locator('h2', has_text='Dueño'))
+    ok(caja.locator('[data-act=duetog]').count() == 2 and caja.locator('.otra').count() == 0 and caja.locator('.nturn').count() == 0,
+       'de entrada «Otras mascotas» y «Próximos turnos» están cerrados')
+    ok(str(len(hermanos)) in caja.locator('[data-k=otras]').inner_text() and '+' in caja.locator('[data-k=otras]').inner_text(), 'el título muestra cuántas son y el «+»')
+    caja.screenshot(path=os.path.join(SALIDA, 'otras_mascotas_cerrado.png'))
+    y0 = E("scrollY")
+    caja.locator('[data-k=otras]').click(); A.wait_for_timeout(300)
+    ok(abs(E("scrollY") - y0) < 5, 'abrir el desplegable no mueve la pantalla')
     ok(caja.locator('.otra').count() == len(hermanos), f'el recuadro «Dueño» lista las otras {len(hermanos)} mascota(s)')
     ok(caja.locator('[data-act=addpet]').count() == 1, 'tiene «Agregar otra mascota»')
+    caja.locator('[data-k=turnos]').click(); A.wait_for_timeout(300)
+    ok(caja.locator('[data-act=newappt]').count() == 1 and '−' in caja.locator('[data-k=turnos]').inner_text(), '«Próximos turnos» se abre, con «Dar turno»')
     caja.screenshot(path=os.path.join(SALIDA, 'otras_mascotas.png'))
+    caja.locator('[data-k=turnos]').click(); A.wait_for_timeout(300)
+    ok(caja.locator('[data-act=newappt]').count() == 0, 'y se vuelve a cerrar')
 
     caja.locator('.otra').first.click(); A.wait_for_timeout(400)
     ok(E("window.__T.U.view") == 'ficha' and E("window.__T.U.petId") == hermanos[0], 'tocar otra mascota abre su ficha')

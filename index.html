@@ -5448,13 +5448,43 @@ button.turn:hover b {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
-.otras {
+.dtog {
   border-top: 1px solid var(--line);
   margin-top: 10px;
-  padding-top: 10px;
 }
-.otras .pplab {
-  margin-bottom: 4px;
+.dtog + .dtog {
+  margin-top: 0;
+}
+.dtogh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dtogn {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  margin-left: 4px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 13px;
+  text-align: center;
+}
+.dtogi {
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.6;
+}
+.dtogb {
+  padding-bottom: 8px;
 }
 .otra {
   display: flex;
@@ -5482,7 +5512,7 @@ button.turn:hover b {
   display: flex;
   flex-direction: column;
 }
-.otras .lnk {
+.dtogb .lnk {
   margin-top: 6px;
   display: inline-flex;
   align-items: center;
@@ -6282,7 +6312,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.29.0';
+const APP_VER = '0.29.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -9125,8 +9155,8 @@ V.ficha = () => {
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni || '—')}${c.zona ? ' · ' + esc(c.zona) : ''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email ? `<div class="small">${esc(c.email)}</div>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a>${sal > 0 && can('venta') ? `<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar ${money(sal)}</button>` : ''}</div>
       ${can('venta') ? `<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal > 0 ? pill([money(sal) + ' a cobrar', 'bad']) : sal < 0 ? pill([money(-sal) + ' a favor', 'ok']) : pill(['Al día', 'ok'])}</div>` : ''}
-      <div class="otras">${others.length ? `<div class="pplab">Otras mascotas de ${esc(c.name.split(' ')[0])}</div>${others.map(o => `<button class="otra" data-act="ficha" data-id="${o.id}">${avatar(o, 30)}<span><b>${esc(o.name)}</b><span class="small">${esc([o.sp, o.dead ? 'fallecido' : age(o.birth)].filter(Boolean).join(' · '))}</span></span><span class="otrach">›</span></button>`).join('')}` : ''}<button class="lnk small" data-act="addpet" data-id="${c.id}">${ic('plus', 14)} Agregar otra mascota</button></div>
-      ${next.length ? `<div class="kv"><span class="small">Próximos turnos</span>${next.map(a => `<div class="nturn"><b>${a.date === TODAY ? 'Hoy' : fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('')}</div>` : ''}</section>
+      ${dueTog('otras', 'Otras mascotas', others.length, `${others.map(o => `<button class="otra" data-act="ficha" data-id="${o.id}">${avatar(o, 30)}<span><b>${esc(o.name)}</b><span class="small">${esc([o.sp, o.dead ? 'fallecido' : age(o.birth)].filter(Boolean).join(' · '))}</span></span><span class="otrach">›</span></button>`).join('')}<button class="lnk small" data-act="addpet" data-id="${c.id}">${ic('plus', 14)} Agregar otra mascota</button>`)}
+      ${dueTog('turnos', 'Próximos turnos', next.length, `${next.map(a => `<div class="nturn"><b>${a.date === TODAY ? 'Hoy' : fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('') || '<p class="small" style="margin:2px 0">Sin turnos próximos.</p>'}<button class="lnk small" data-act="newappt" data-pet="${p.id}">${ic('plus', 14)} Dar turno</button>`)}</section>
   </aside>
   <div class="hcol"><section class="panel hc">
     <div class="hchead"><h2>Historia clínica</h2>${canClin() ? `<div class="hcbtns"><button class="btn pri" data-act="compose" data-k="evo">${ic('plus', 18)} Nueva evolución</button><button class="btn estb" data-act="compose" data-k="est">${ic('flask', 18)} Estudio complementario</button></div>` : ''}</div>
@@ -12459,6 +12489,11 @@ const toThumb = file =>
     fr.onerror = () => res({ name: file.name });
     fr.readAsDataURL(file);
   });
+/* recuadro «Dueño» de la ficha: secciones desplegables (cerradas de entrada) */
+const dueTog = (k, t, n, body) => {
+  const on = !!(U.dueOpen || {})[k];
+  return `<div class="dtog${on ? ' on' : ''}"><button class="dtogh" data-act="duetog" data-k="${k}" aria-expanded="${on}"><span>${t}${n ? ` <span class="dtogn">${n}</span>` : ''}</span><span class="dtogi">${on ? '−' : '+'}</span></button>${on ? `<div class="dtogb">${body}</div>` : ''}</div>`;
+};
 function openCliente(id) {
   const g = $('#gq');
   if (g) g.value = '';
@@ -18638,6 +18673,11 @@ Object.assign(ACT, {
   }
 });
 ACT.addpet = ACT.editpet;
+ACT.duetog = b => {
+  U.dueOpen = U.dueOpen || {};
+  U.dueOpen[b.dataset.k] = !U.dueOpen[b.dataset.k];
+  render();
+};
 /* Ficha clínica: consultas y evoluciones */
 Object.assign(ACT, {
   nuevo(b, id, e, a) {
