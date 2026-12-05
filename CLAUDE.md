@@ -113,6 +113,7 @@ python tests/escritorio.py       # programa para Windows (desktop/): pantalla co
 python tests/afuera.py           # login y veterinarias: pestaña «VetHub» y tema propio, no los de la última vete abierta
 python tests/guardia.py          # agenda: tocar el nombre de la guardia muestra su teléfono, email y «Editar sus datos»
 python tests/certificado.py      # certificado: plantillas por botones, base ya escrita, texto libre y PDF con membrete
+python tests/cobrar_aparte.py    # «Agregar para cobrar» al guardar una evolución: llega al mostrador y con precio a mano
 python tests/sala.py           # sala de espera: botón en la ficha y «Pasar a la sala de espera» al crear paciente
 python tests/cobro_turno.py    # cobro por turno: seña, «Cobrar», cartel verde en la ficha, sin cobro doble
 python tests/precios.py        # precios especiales: grupos de clientes, descuento por renglón y del ticket, recargo por medio de pago, promociones con fecha

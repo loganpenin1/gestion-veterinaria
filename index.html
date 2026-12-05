@@ -2621,6 +2621,23 @@ fieldset.chs .check .small {
   margin-left: 4px;
   color: var(--ok, #2b8a3e);
 }
+.addcobr {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 4px 0 0 30px;
+}
+.addcobp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.addcobp input {
+  width: 120px;
+  min-height: 34px;
+}
 .certf .cmptpl {
   margin-bottom: 16px;
 }
@@ -6107,7 +6124,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.22.0';
+const APP_VER = '0.23.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -12353,7 +12370,9 @@ function cobroAsk(p, att, k, fd) {
         ? `Queda para cobrar en el mostrador${vta ? `: ${esc(it.name)}, ${money(Math.max(0, it.price - ordSena(o)))}${ordSena(o) ? ' (seña descontada)' : ''}` : ''}.`
         : '';
     },
-    aparte = `<label class="check" style="min-height:0"><input type="checkbox" id="addcob"> Agregar para cobrar</label><select id="addcobsv" aria-label="Qué se cobra" style="width:auto;min-height:34px;margin-left:30px">${S.services.map(x => `<option value="${x.id}"${/^consulta$/i.test(x.name) ? ' selected' : ''}>${esc(x.name)}${vta ? ' · ' + money(x.price) : ''}</option>`).join('')}</select>`;
+    sv0 = S.services.find(x => /^consulta$/i.test(x.name)) || S.services[0],
+    // qué se cobra y, para quien cobra, el precio a mano (sin descuentos: el número que se escriba)
+    aparte = `<label class="check" style="min-height:0"><input type="checkbox" id="addcob"> Agregar para cobrar</label><div class="addcobr"><select id="addcobsv" aria-label="Qué se cobra" style="width:auto;min-height:34px" onchange="const q=document.getElementById('addcobp');if(q)q.value=this.selectedOptions[0].dataset.p;document.getElementById('addcob').checked=true">${S.services.map(x => `<option value="${x.id}" data-p="${x.price}"${x === sv0 ? ' selected' : ''}>${esc(x.name)}${vta ? ' · ' + money(x.price) : ''}</option>`).join('')}</select>${vta ? `<label class="addcobp">Precio $<input id="addcobp" inputmode="numeric" value="${sv0 ? sv0.price : ''}" aria-label="Precio a cobrar" oninput="document.getElementById('addcob').checked=true"></label>` : ''}</div>`;
   if (att) {
     const o = ordAtt();
     if (o)
@@ -14594,6 +14613,17 @@ function addCharge(p, name, amount, src) {
     src
   });
 }
+// precio escrito a mano al «Agregar para cobrar» («25.000», «25000»); null si no se escribió
+const cobPrecio = t => {
+  const n = Math.round(
+    parseFloat(
+      String(t || '')
+        .replace(/[$\s.]/g, '')
+        .replace(',', '.')
+    )
+  );
+  return isFinite(n) && n >= 0 && String(t || '').trim() !== '' ? n : null;
+};
 const consultSvc = att => {
   if (!att) return null;
   const r = norm(att.reason);
@@ -18307,6 +18337,8 @@ Object.assign(ACT, {
       ac = $('#appcob') || { checked: true },
       ast = $('#asturno'),
       acb = $('#addcob'),
+      acsv = ($('#addcobsv') || {}).value || '',
+      acp = ($('#addcobp') || {}).value || '',
       apps = [...document.querySelectorAll('#modal [data-app]:checked')].map(x => x.dataset.app);
     closeModal();
     if (f) {
@@ -18315,8 +18347,8 @@ Object.assign(ACT, {
       f.dataset.apps = apps.join(',');
       f.dataset.appcargo = ac && ac.checked ? '1' : '';
       f.dataset.ord = ast && ast.checked ? ast.dataset.ord : '';
-      f.dataset.addcob =
-        acb && acb.checked && !(ast && ast.checked) ? ($('#addcobsv') || {}).value || '' : '';
+      f.dataset.addcob = acb && acb.checked && !(ast && ast.checked) ? acsv : '';
+      f.dataset.addcobp = acp;
       f.dataset.cobrar = b.dataset.cobrar ? '1' : '';
       f.dataset.share = shOn ? '1' : '';
       f.requestSubmit();
@@ -21515,9 +21547,11 @@ document.addEventListener('submit', async e => {
         att = U.attend && U.attend.petId === p.id ? U.attend : null,
         oAt = att ? ordAtt() : null,
         wantCob = f.dataset.cobrar === '1',
-        addCob = f.dataset.addcob;
+        addCob = f.dataset.addcob,
+        addCobP = cobPrecio(f.dataset.addcobp);
       delete f.dataset.cobrar;
       delete f.dataset.addcob;
+      delete f.dataset.addcobp;
       const fl = await storeFiles(f.querySelector('[name=files]').files),
         text = [(fd.note || '').trim(), fl.text].filter(Boolean).join('\n\n');
       let w = num(fd.peso);
@@ -21627,7 +21661,7 @@ document.addEventListener('submit', async e => {
         else if (sv) addCharge(p, sv.name, sv.price, dst ? 'estudio' : 'consulta');
       } else if (addCob) {
         const sv = S.services.find(x => x.id === addCob);
-        if (sv) addCharge(p, sv.name, sv.price, 'consulta');
+        if (sv) addCharge(p, sv.name, addCobP == null ? sv.price : addCobP, 'consulta');
       }
       if (att) finishAttend();
       U.compose = null;
@@ -21664,9 +21698,11 @@ document.addEventListener('submit', async e => {
         oAt = att ? ordAtt() : null,
         wantCob = f.dataset.cobrar === '1',
         addCob = f.dataset.addcob,
+        addCobP = cobPrecio(f.dataset.addcobp),
         name = (fd.name || '').trim();
       delete f.dataset.cobrar;
       delete f.dataset.addcob;
+      delete f.dataset.addcobp;
       if (!name) {
         toast('Poné qué estudio es');
         break;
@@ -21701,7 +21737,7 @@ document.addEventListener('submit', async e => {
       else if (sv) addCharge(p, sv.name, sv.price, 'estudio');
       else if (!att && addCob) {
         const s2 = S.services.find(x => x.id === addCob);
-        if (s2) addCharge(p, s2.name, s2.price, 'estudio');
+        if (s2) addCharge(p, s2.name, addCobP == null ? s2.price : addCobP, 'estudio');
       }
       if (att) finishAttend();
       U.compose = null;

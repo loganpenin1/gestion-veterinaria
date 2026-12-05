@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.23.0 — 5 de diciembre de 2026
+- **Arreglo:** al guardar una evolución o un estudio sin turno con «Agregar para cobrar» tildado, el cobro no llegaba al mostrador. Ahora sí, aunque ese día ya se haya cobrado otra consulta.
+- **Precio a mano:** al lado de «Agregar para cobrar» hay un campo «Precio $» con el precio de la lista, que se puede cambiar por el que quieras. Se cobra ese número, sin descuentos. Elegir otro servicio trae su precio y tilda la opción sola.
+
 ## 0.22.0 — 5 de diciembre de 2026
 - **Promociones con fecha:** botón «Promociones» en Productos y stock (y en Configuración → Veterinaria). Cada promoción tiene nombre, a qué se aplica (un producto, un servicio, una categoría o todos los servicios), un descuento en % o un precio final, y desde cuándo hasta cuándo. Se aplica sola al cobrar mientras está vigente.
   - En la lista de productos y servicios se ve la etiqueta «Promo −20%», y en el buscador del mostrador el precio de lista tachado y el de promoción.
