@@ -88,6 +88,13 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - **Respaldo previo al cambio:** etiqueta `respaldo-0.18.1` en GitHub.
 - **Cómo está guardado:** el turno lleva `item` ('s:<servicio>' o 'p:<producto>', si se eligió de la lista) y `sena` ({amt, pay, date, who}). Lo que se cobra por el turno es un cargo con `ord` ('a:<turno>' o 'q:<sala>') e `item`; `cc` si se pasó a cuenta corriente, `venta` si se pagó vendiendo el servicio suelto. La seña a favor es un cargo negativo (`ap.senaFav`). Funciones: `ordHoy`, `ordPago`, `ordCargo`, `ordBanner`, `cobroAsk`, `senaCobrar`, `senaFavor`. Configuración en `S.settings.cobro` ({sena, senaMonto, ahora}). Prueba: `tests/cobro_turno.py`.
 
+### Precios especiales (decidido con Lucas el 5/12/2026, versión 0.20.0)
+- Descuento **sin tope** y sin permiso aparte: lo puede hacer quien cobra, y queda registrado quién, cuánto y por qué.
+- Todo lo que es fijo (grupos de clientes, recargos por medio de pago) se configura en Configuración → Veterinaria y es **opcional**: si no se configura, el mostrador se ve como antes. Lucas pidió que «no abrume».
+- Orden de prioridad en un renglón: precio puesto a mano > grupo del cliente > precio de lista. No se acumulan. El descuento o recargo del ticket va sobre el subtotal, y el recargo del medio de pago sobre lo que queda.
+- **Cómo está guardado:** `S.settings.precios` = {grupos:[{id,name,pct,cats}], rec:{<medio>:pct}}; el cliente lleva `grupo`. En la venta, cada ítem lleva `base` (precio de lista) y `desc` ({src:'manual'|'cli', txt, pct|fix, why}); la venta lleva `adj` (descuentos y recargos del ticket). Funciones: `precCfg`, `cartPrecios`, `cartTot`, `precCfgHTML`. Prueba: `tests/precios.py`.
+- **Lo que sigue (0.21.0):** promociones con fecha (producto, servicio o categoría; % o precio fijo; desde–hasta; etiqueta «Promo»). Gana el mejor descuento, no se suman.
+
 ### Avisos y emails
 - **Recordatorios por email:**
   - Turnos, vacunas y desparasitaciones, el día anterior.

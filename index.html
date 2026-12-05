@@ -1827,6 +1827,36 @@ label {
 .cobx {
   margin-top: 12px;
 }
+.lnp {
+  all: unset;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px dashed color-mix(in srgb, currentColor 50%, transparent);
+}
+.lnp:hover,
+.lnp:focus-visible {
+  color: var(--accent-fg);
+}
+.lnp.on {
+  color: var(--ok);
+}
+.lnp s {
+  color: var(--muted);
+}
+.tadj {
+  margin-top: 8px;
+}
+.tadj .row {
+  padding: 4px 0;
+}
+.tadj .lnkb {
+  margin-top: 4px;
+}
+.cfgh3 {
+  font-size: 16px;
+  margin: 14px 0 6px;
+}
 .cobx.off .cob-si,
 .cobx:not(.off) .cob-no {
   display: none;
@@ -6057,7 +6087,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.19.2';
+const APP_VER = '0.20.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8778,7 +8808,7 @@ V.cliente = () => {
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
     .slice(0, 10);
   return `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>
-  <div class="fhead"><div><span class="sp">Cliente${c.since ? ' desde ' + fmt(c.since) : ''}</span><h1 style="margin-top:6px">${esc(c.name)}</h1><p class="sub">DNI ${esc(c.dni || '—')} · ${esc(c.tel)}${c.email ? ' · ' + esc(c.email) : ''}${c.zona ? ' · ' + esc(c.zona) : ''}</p></div>
+  <div class="fhead"><div><span class="sp">Cliente${c.since ? ' desde ' + fmt(c.since) : ''}</span><h1 style="margin-top:6px">${esc(c.name)}</h1>${grupoDe(c) ? `<p style="margin:4px 0 0">${pill([grupoDe(c).name + ' · ' + grupoTxt(grupoDe(c)), 'info'])}</p>` : ''}<p class="sub">DNI ${esc(c.dni || '—')} · ${esc(c.tel)}${c.email ? ' · ' + esc(c.email) : ''}${c.zona ? ' · ' + esc(c.zona) : ''}</p></div>
   <div class="acts"><a class="btn" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}.`)}" target="_blank" rel="noopener">WhatsApp</a>${FEAT.sms ? `<button class="btn" data-act="msg" data-id="${c.id}">SMS o email</button>` : c.email && mailAvail() ? `<button class="btn" data-act="msg" data-id="${c.id}">Email</button>` : ''}<button class="btn" data-act="editcli" data-id="${c.id}">Editar datos</button><button class="btn pri" data-act="addpet" data-id="${c.id}">Agregar mascota</button></div></div>
   <div class="cols2"><div class="stackv">
     <section class="panel"><h2>Mascotas</h2><div class="petgrid">${ps.map(p => `<button class="petcard" data-act="ficha" data-id="${p.id}">${avatar(p, 56)}<span class="sp">${esc(p.sp)}${p.dead ? ' · fallecido' : ''}</span><b>${esc(p.name)}</b><span class="small">${esc(p.breed)} · ${age(p.birth)}</span>${pill(petStatus(p.id))}</button>`).join('') || '<p class="small">Todavía no tiene mascotas cargadas.</p>'}</div></section>
@@ -8953,7 +8983,9 @@ V.mostrador = () => {
   const debt = S.clients.filter(c => saldo(c.id) > 0);
   const cl = U.saleClient ? client(U.saleClient) : null,
     pc = cl ? pending(cl.id).filter(ch => !U.cart.some(l => l.k === 'c:' + ch.id)) : [];
-  const total = sum(U.cart.map(l => l.price * l.qty));
+  const T = cartTot(),
+    total = T.total,
+    gr = grupoDe(cl);
   return `<div class="head"><div><h1>Mostrador</h1><p class="sub">Venta de productos y servicios, cobro de consultas e internación</p></div></div>
   ${cobrosHTML()}
   <div class="pos">
@@ -8965,9 +8997,12 @@ V.mostrador = () => {
           c =>
             `<option value="${c.id}"${c.id === U.saleClient ? ' selected' : ''}>${esc(c.name)}</option>`
         )
-        .join('')}</select></label>
+        .join(
+          ''
+        )}</select></label>${gr ? `<p class="small" style="margin:4px 2px 0">${ic('tag', 14)} Precio especial: <b>${esc(gr.name)}</b> ${esc(grupoTxt(gr))}</p>` : ''}
       ${pc.length ? `<div style="margin-top:10px">${pc.map(ch => `<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><button class="btn sm" data-act="addch" data-id="${ch.id}">Sumar ${money(ch.amount)}</button></div>`).join('')}</div>` : ''}
-      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<div class="small">${money(l.price)} c/u</div></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">El ticket está vacío.</p>'}</div>
+      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<button type="button" class="lnp${l.desc ? ' on' : ''}" data-act="lnprecio" data-k="${esc(l.k)}" title="Cambiar el precio o hacer un descuento">${l.desc ? `<s>${money(l.base)}</s> ` : ''}${money(l.price)} c/u${l.desc ? ` · ${esc(l.desc.txt)}` : ''}</button></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">El ticket está vacío.</p>'}</div>
+      ${U.cart.length ? `<div class="tadj">${T.adj.length ? `<div class="row"><span>Subtotal</span><span>${money(T.sub)}</span></div>${T.adj.map(x => `<div class="row"><span>${esc(x.name)}</span><span class="${x.amt < 0 ? 'ok' : 'warn'}">${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</span></div>`).join('')}` : ''}<button type="button" class="lnkb" data-act="cartadj">${ic('tag', 15)} ${U.cartAdj ? 'Cambiar descuento o recargo' : 'Descuento o recargo'}</button></div>` : ''}
       <div class="total"><span>Total</span><b>${money(total)}</b></div>
       <div class="fg"><label>Medio de pago<select id="pay">${PAYS.map(p => `<option${p === U.pay ? ' selected' : ''}>${p}</option>`).join('')}</select></label><label>Comprobante<select id="doc">${['Factura B', 'Factura C', 'Sin comprobante'].map(p => `<option${p === U.doc ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
       <button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrar" ${U.cart.length ? '' : 'disabled'}>Cobrar ${money(total)}</button>
@@ -9355,6 +9390,7 @@ V.config = () => {
   </div><p class="note">La dirección y el teléfono del membrete salen de cada sucursal (acá abajo, en Sucursales y agendas).</p><div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="pdfdemo">${ic('dl', 16)} Ver un informe de muestra</button></div></form></section>
   ${signCfgHTML()}
   ${cobroCfgHTML()}
+  ${precCfgHTML()}
   <section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Sucursales y agendas</h2>${canAddBranch() ? '<button class="btn pri" data-act="editbranch">Agregar sucursal</button>' : '<span class="small">Para sumar otra sucursal, pedíselo a soporte</span>'}</div>
     ${S.branches
       .map(
@@ -14699,6 +14735,103 @@ function cobroCfgHTML() {
   <p class="note" style="margin-top:0">La seña es opcional para quien da el turno y se descuenta al cobrarlo. Si el paciente no viene, queda a favor en su cuenta. Lo que el profesional hace en un turno que ya se pagó no se vuelve a cobrar; lo que agrega aparte queda en «Para cobrar» del mostrador.</p>
   <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form></section>`;
 }
+/* ---------- precios especiales: grupos de clientes, descuentos en el momento y recargos por medio de pago.
+   Se configuran en Configuración → Precios especiales y recargos. En el ticket, cada renglón guarda su precio
+   de lista (`base`) y el que se cobra (`price`); `desc` dice por qué cambió (src: 'manual' o 'cli'). ---------- */
+const precCfg = () => Object.assign({ grupos: [], rec: {} }, S.settings.precios || {});
+const grupoDe = c => (c && c.grupo ? precCfg().grupos.find(g => g.id === c.grupo) || null : null);
+const pctTxt = n => String(Math.round(n * 10) / 10).replace('.', ',') + '%';
+const plata = v =>
+  Math.round(
+    parseFloat(
+      String(v || '')
+        .replace(/\./g, '')
+        .replace(',', '.')
+    )
+  );
+const MOTDESC = [
+  'Cliente frecuente',
+  'Personal de la veterinaria',
+  'Familiar o amigo',
+  'Promoción',
+  'Redondeo',
+  'Error de precio'
+];
+// categorías para los grupos: las de los productos, más «Servicios» (consultas, estudios, internación…)
+const precCats = () => [
+  ...new Set(
+    PR()
+      .map(x => x.cat)
+      .filter(Boolean)
+  ),
+  'Servicios'
+];
+function catLinea(l) {
+  const [t, i] = l.k.split(':');
+  if (t === 'p') return (prod(i) || {}).cat || '';
+  if (t === 'c') {
+    const ch = S.charges.find(x => x.id === i);
+    if (ch && ch.item && ch.item.startsWith('p:')) return (prod(ch.item.slice(2)) || {}).cat || '';
+  }
+  return 'Servicios';
+}
+const grupoTxt = g =>
+  `−${pctTxt(g.pct)} ${g.cats && g.cats.length ? 'en ' + g.cats.join(', ') : 'en todo'}`;
+// lo puesto a mano manda; si no, el descuento del grupo del cliente
+function cartPrecios() {
+  const g = grupoDe(U.saleClient ? client(U.saleClient) : null);
+  for (const l of U.cart) {
+    if (l.base === undefined) l.base = l.price;
+    if (l.desc && l.desc.src === 'manual') continue;
+    const va =
+      g && g.pct > 0 && l.base > 0 && (!g.cats || !g.cats.length || g.cats.includes(catLinea(l)));
+    if (va) {
+      l.price = Math.round(l.base * (1 - g.pct / 100));
+      l.desc = { src: 'cli', txt: `${g.name} −${pctTxt(g.pct)}` };
+    } else {
+      l.price = l.base;
+      delete l.desc;
+    }
+  }
+}
+// subtotal, descuento o recargo de todo el ticket, recargo del medio de pago y total
+function cartTot() {
+  if (!U.cart.length) U.cartAdj = null;
+  cartPrecios();
+  const sub = sum(U.cart.map(l => l.price * l.qty)),
+    adj = [],
+    a = U.cartAdj;
+  if (a && sub > 0) {
+    let amt = Math.round(a.pct ? (sub * a.pct) / 100 : a.amt || 0);
+    if (a.kind !== 'rec') amt = -Math.min(amt, sub);
+    if (amt)
+      adj.push({
+        name:
+          (a.kind === 'rec' ? 'Recargo' : 'Descuento') +
+          (a.pct ? ' ' + pctTxt(a.pct) : '') +
+          (a.why ? ' · ' + a.why : ''),
+        amt
+      });
+  }
+  const rp = +(precCfg().rec[U.pay] || 0),
+    base = sub + sum(adj.map(x => x.amt));
+  if (rp > 0 && base > 0)
+    adj.push({ name: `Recargo ${U.pay} ${pctTxt(rp)}`, amt: Math.round((base * rp) / 100) });
+  return { sub, adj, total: sub + sum(adj.map(x => x.amt)) };
+}
+function precCfgHTML() {
+  const c = precCfg(),
+    pays = PAYS.filter(x => x !== 'Efectivo');
+  return `<section class="panel" style="margin-bottom:18px"><h2>Precios especiales y recargos</h2>
+  <h3 class="cfgh3">Grupos de clientes con precio especial</h3>
+  ${c.grupos.map(g => `<div class="row"><div><b>${esc(g.name)}</b><div class="small">${esc(grupoTxt(g))} · ${S.clients.filter(x => x.grupo === g.id).length} cliente${S.clients.filter(x => x.grupo === g.id).length === 1 ? '' : 's'}</div></div><button class="btn sm" data-act="grupoed" data-id="${g.id}">Editar</button></div>`).join('') || '<p class="small" style="margin:0 0 8px">Ninguno todavía.</p>'}
+  <button class="btn sm" data-act="grupoed" style="margin-top:6px">${ic('plus', 16)} Agregar grupo</button>
+  <p class="note">Por ejemplo protectoras, criaderos o personal. A cada cliente se le elige su grupo en «Editar datos», y el descuento se aplica solo al cobrar.</p>
+  <h3 class="cfgh3">Recargo por medio de pago</h3>
+  <form data-form="recargos"><div class="fg">${pays.map((x, i) => `<label>${esc(x)} (%)<input name="r${i}" inputmode="decimal" value="${c.rec[x] ? String(c.rec[x]).replace('.', ',') : ''}" placeholder="0"></label>`).join('')}</div>
+  <p class="note" style="margin-top:0">Se suma solo en el ticket al elegir ese medio de pago.</p>
+  <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form></section>`;
+}
 function cobrosHTML() {
   const by = {};
   for (const ch of S.charges.filter(c => !c.paid))
@@ -17958,7 +18091,16 @@ Object.assign(ACT, {
   editcli(b, id, e, a) {
     const c = client(id);
     modal(
-      `${mh('Editar cliente')}<form data-form="editcli" data-id="${id}"><div class="fg"><label class="full">Nombre y apellido<input name="name" value="${esc(c.name)}" required></label><label>Teléfono<input name="tel" value="${esc(c.tel)}" required inputmode="tel"></label><label>DNI<input name="dni" value="${esc(c.dni || '')}" inputmode="numeric"></label><label>Email<input name="email" type="email" value="${esc(c.email || '')}"></label><label>Barrio o localidad<input name="zona" value="${esc(c.zona || '')}"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
+      `${mh('Editar cliente')}<form data-form="editcli" data-id="${id}"><div class="fg"><label class="full">Nombre y apellido<input name="name" value="${esc(c.name)}" required></label><label>Teléfono<input name="tel" value="${esc(c.tel)}" required inputmode="tel"></label><label>DNI<input name="dni" value="${esc(c.dni || '')}" inputmode="numeric"></label><label>Email<input name="email" type="email" value="${esc(c.email || '')}"></label><label>Barrio o localidad<input name="zona" value="${esc(c.zona || '')}"></label>${
+        precCfg().grupos.length
+          ? `<label>Precio especial<select name="grupo"><option value="">Ninguno</option>${precCfg()
+              .grupos.map(
+                g =>
+                  `<option value="${g.id}"${c.grupo === g.id ? ' selected' : ''}>${esc(g.name)} (${esc(grupoTxt(g))})</option>`
+              )
+              .join('')}</select></label>`
+          : ''
+      }</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
     );
   },
   editpet(b, id, e, a) {
@@ -18922,6 +19064,59 @@ Object.assign(ACT, {
     U.cart = U.cart.filter(x => x.k !== b.dataset.k);
     render();
   },
+  lnprecio(b, id, e, a) {
+    const l = U.cart.find(x => x.k === b.dataset.k);
+    if (!l) return;
+    cartPrecios();
+    const m = l.desc && l.desc.src === 'manual' ? l.desc : null;
+    modal(
+      `${mh('Precio · ' + l.name)}<form data-form="lnprecio" data-k="${esc(l.k)}"><p style="margin-top:0">Precio de lista: <b>${money(l.base)}</b>${l.desc && !m ? ` · con ${esc(l.desc.txt)}: <b>${money(l.price)}</b>` : ''}</p><div class="fg"><label>Descuento (%)<input name="pct" inputmode="decimal" value="${m && m.pct ? String(m.pct).replace('.', ',') : ''}" placeholder="Ej.: 10"></label><label>O precio final<input name="fix" inputmode="numeric" value="${m && m.fix !== undefined ? m.fix : ''}" placeholder="$"></label><label class="full">Motivo <span class="small">(opcional)</span><input name="why" list="motdesc" value="${esc(m ? m.why || '' : '')}" autocomplete="off"><datalist id="motdesc">${MOTDESC.map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label></div><div class="mf">${m ? `<button type="button" class="btn" data-act="lnprecioq" data-k="${esc(l.k)}" style="margin-right:auto">Quitar el cambio</button>` : ''}<button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`
+    );
+  },
+  lnprecioq(b, id, e, a) {
+    const l = U.cart.find(x => x.k === b.dataset.k);
+    if (l) delete l.desc;
+    closeModal();
+    render();
+  },
+  cartadj(b, id, e, a) {
+    const x = U.cartAdj || {};
+    modal(
+      `${mh('Descuento o recargo')}<form data-form="cartadj"><p class="small" style="margin-top:0">Sobre todo el ticket.</p><div class="fg"><label class="full">Tipo<select name="kind"><option value="desc"${x.kind !== 'rec' ? ' selected' : ''}>Descuento</option><option value="rec"${x.kind === 'rec' ? ' selected' : ''}>Recargo</option></select></label><label>Porcentaje (%)<input name="pct" inputmode="decimal" value="${x.pct ? String(x.pct).replace('.', ',') : ''}" placeholder="Ej.: 10"></label><label>O monto fijo<input name="amt" inputmode="numeric" value="${x.amt || ''}" placeholder="$"></label><label class="full">Motivo <span class="small">(opcional)</span><input name="why" list="motdesc" value="${esc(x.why || '')}" autocomplete="off"><datalist id="motdesc">${MOTDESC.map(y => `<option>${esc(y)}</option>`).join('')}</datalist></label></div><div class="mf">${U.cartAdj ? `<button type="button" class="btn" data-act="cartadjq" style="margin-right:auto">Quitar</button>` : ''}<button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`
+    );
+  },
+  cartadjq(b, id, e, a) {
+    U.cartAdj = null;
+    closeModal();
+    render();
+  },
+  grupoed(b, id, e, a) {
+    const g = precCfg().grupos.find(x => x.id === id) || { name: '', pct: '', cats: [] };
+    modal(
+      `${mh(id ? 'Editar grupo' : 'Nuevo grupo de precio especial')}<form data-form="grupo" data-id="${id || ''}"><div class="fg"><label>Nombre<input name="name" value="${esc(g.name)}" required placeholder="Ej.: Protectora"></label><label>Descuento (%)<input name="pct" inputmode="decimal" value="${g.pct ? String(g.pct).replace('.', ',') : ''}" required placeholder="Ej.: 15"></label></div><fieldset class="chs" style="margin-top:10px"><legend>En qué se aplica</legend><label class="check"><input type="checkbox" name="todo"${!g.cats || !g.cats.length ? ' checked' : ''} onchange="this.closest('fieldset').querySelectorAll('[data-cat]').forEach(x=>{x.disabled=this.checked;if(this.checked)x.checked=false})"> En todo</label>${precCats()
+        .map(
+          c =>
+            `<label class="check"><input type="checkbox" name="cat_${esc(c)}" data-cat${g.cats && g.cats.includes(c) ? ' checked' : ''}${!g.cats || !g.cats.length ? ' disabled' : ''}> ${esc(c)}</label>`
+        )
+        .join(
+          ''
+        )}</fieldset><div class="mf">${id ? `<button type="button" class="btn" data-act="grupodel" data-id="${id}" style="margin-right:auto">Borrar grupo</button>` : ''}<button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
+    );
+  },
+  grupodel(b, id, e, a) {
+    const c = precCfg(),
+      g = c.grupos.find(x => x.id === id);
+    if (!g) return;
+    S.settings.precios = { ...c, grupos: c.grupos.filter(x => x.id !== id) };
+    S.clients.forEach(x => {
+      if (x.grupo === id) delete x.grupo;
+    });
+    log(`Borró el grupo de precio especial ${g.name}`);
+    save();
+    closeModal();
+    render();
+    toast('Grupo borrado');
+  },
   cobrarcli(b, id, e, a) {
     U.saleClient = id;
     U.cart = [];
@@ -18934,7 +19129,8 @@ Object.assign(ACT, {
       toast('Para cuenta corriente elegí un cliente');
       return;
     }
-    const total = sum(U.cart.map(l => l.price * l.qty)),
+    const T = cartTot(),
+      total = T.total,
       t = nowT(),
       cl = U.saleClient ? client(U.saleClient) : null;
     for (const l of U.cart) {
@@ -18945,6 +19141,10 @@ Object.assign(ACT, {
       }
       if (k === 'c') {
         const ch = S.charges.find(x => x.id === i);
+        if (ch && l.price !== ch.amount) {
+          ch.orig = ch.amount;
+          ch.amount = l.price;
+        }
         if (ch && U.pay !== 'Cuenta corriente') ch.paid = true;
         else if (ch) ch.cc = true;
       }
@@ -18977,6 +19177,16 @@ Object.assign(ACT, {
             amount: l.price * l.qty,
             paid: false
           });
+      for (const x of T.adj)
+        S.charges.push({
+          id: uid(),
+          clientId: cl.id,
+          petId: '',
+          date: TODAY,
+          concept: x.name,
+          amount: x.amt,
+          paid: false
+        });
     } else
       S.cash.push({
         br: BR(),
@@ -18997,19 +19207,38 @@ Object.assign(ACT, {
       date: TODAY,
       time: t,
       clientId: U.saleClient,
-      items: U.cart.map(l => ({ name: l.name, qty: l.qty, price: l.price })),
+      items: U.cart.map(l => ({
+        name: l.name,
+        qty: l.qty,
+        price: l.price,
+        ...(l.desc ? { base: l.base, desc: l.desc.txt } : {})
+      })),
+      ...(T.adj.length ? { adj: T.adj } : {}),
       total,
       pay: U.pay,
       doc: num
     });
-    const lines = U.cart
-      .map(
-        l =>
-          `<div class="row"><span>${esc(l.name)}${l.qty > 1 ? ' ×' + l.qty : ''}</span><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`
-      )
-      .join('');
-    log(`Registró una venta de ${money(total)} (${U.pay})`);
+    const lines =
+      U.cart
+        .map(
+          l =>
+            `<div class="row"><span>${esc(l.name)}${l.qty > 1 ? ' ×' + l.qty : ''}${l.desc ? `<span class="small" style="display:block">${esc(l.desc.txt)} · antes ${money(l.base * l.qty)}</span>` : ''}</span><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`
+        )
+        .join('') +
+      T.adj
+        .map(
+          x =>
+            `<div class="row"><span>${esc(x.name)}</span><b style="white-space:nowrap">${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</b></div>`
+        )
+        .join('');
+    const dto =
+      sum(U.cart.filter(l => l.desc).map(l => (l.base - l.price) * l.qty)) -
+      sum(T.adj.filter(x => x.amt < 0).map(x => x.amt));
+    log(
+      `Registró una venta de ${money(total)} (${U.pay})${dto > 0 ? ` con ${money(dto)} de descuento` : ''}`
+    );
     U.cart = [];
+    U.cartAdj = null;
     U.saleClient = '';
     save();
     render();
@@ -19020,7 +19249,7 @@ Object.assign(ACT, {
   verventa(b, id, e, a) {
     const s = S.sales.find(x => x.id === id);
     modal(
-      `${mh(s.doc || 'Venta sin comprobante')}<p>${fmt(s.date)} ${esc(s.time)} · ${esc(saleWho(s))} · ${esc(s.pay)}</p>${s.items.map(i => `<div class="row"><span>${esc(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}<div class="total"><span>Total</span><b>${money(s.total)}</b></div><p class="note">En el sistema real acá se reenvía la factura por WhatsApp o email, o se hace una nota de crédito.</p><div class="mf"><button class="btn pri" data-act="close">Cerrar</button></div>`
+      `${mh(s.doc || 'Venta sin comprobante')}<p>${fmt(s.date)} ${esc(s.time)} · ${esc(saleWho(s))} · ${esc(s.pay)}</p>${s.items.map(i => `<div class="row"><span>${esc(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}${i.desc ? `<span class="small" style="display:block">${esc(i.desc)} · antes ${money(i.base * i.qty)}</span>` : ''}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}${(s.adj || []).map(x => `<div class="row"><span>${esc(x.name)}</span><b>${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</b></div>`).join('')}<div class="total"><span>Total</span><b>${money(s.total)}</b></div><p class="note">En el sistema real acá se reenvía la factura por WhatsApp o email, o se hace una nota de crédito.</p><div class="mf"><button class="btn pri" data-act="close">Cerrar</button></div>`
     );
   },
   cerrarcaja(b, id, e, a) {
@@ -21284,7 +21513,10 @@ document.addEventListener('submit', async e => {
       const old = ch.amount;
       ch.amount = a;
       const ln = U.cart.find(l => l.k === 'c:' + ch.id);
-      if (ln) ln.price = a;
+      if (ln) {
+        ln.price = ln.base = a;
+        delete ln.desc;
+      }
       log(
         `Ajustó ${ch.concept}: ${money(old)} → ${money(a)}${(fd.why || '').trim() ? ' (' + fd.why.trim() + ')' : ''}`
       );
@@ -22118,6 +22350,10 @@ document.addEventListener('submit', async e => {
         email: fd.email,
         zona: fd.zona.trim()
       });
+      if ('grupo' in fd) {
+        if (fd.grupo) c.grupo = fd.grupo;
+        else delete c.grupo;
+      }
       log(`Editó los datos de ${c.name}`);
       save();
       closeModal();
@@ -22618,6 +22854,92 @@ document.addEventListener('submit', async e => {
       toast(img ? 'Firma guardada' : 'Firma guardada sin dibujo: firmás con tu nombre y matrícula');
       break;
     }
+    case 'lnprecio': {
+      const l = U.cart.find(x => x.k === f.dataset.k);
+      if (!l) break;
+      const why = (fd.why || '').trim(),
+        fx = plata(fd.fix),
+        pc = num(fd.pct);
+      if (String(fd.fix || '').trim() && !isNaN(fx) && fx >= 0) {
+        l.price = fx;
+        l.desc = {
+          src: 'manual',
+          fix: fx,
+          why,
+          txt:
+            (fx < l.base
+              ? 'Precio especial'
+              : fx > l.base
+                ? 'Precio cambiado'
+                : 'Precio de lista') + (why ? ' · ' + why : '')
+        };
+      } else if (!isNaN(pc) && pc > 0 && pc <= 100) {
+        l.price = Math.round(l.base * (1 - pc / 100));
+        l.desc = { src: 'manual', pct: pc, why, txt: `−${pctTxt(pc)}` + (why ? ' · ' + why : '') };
+      } else {
+        toast('Poné un porcentaje o un precio');
+        break;
+      }
+      closeModal();
+      render();
+      break;
+    }
+    case 'cartadj': {
+      const pc = num(fd.pct),
+        am = plata(fd.amt),
+        why = (fd.why || '').trim();
+      if (!isNaN(pc) && pc > 0 && pc <= 100) U.cartAdj = { kind: fd.kind, pct: pc, why };
+      else if (!isNaN(am) && am > 0) U.cartAdj = { kind: fd.kind, amt: am, why };
+      else {
+        toast('Poné un porcentaje o un monto');
+        break;
+      }
+      closeModal();
+      render();
+      break;
+    }
+    case 'grupo': {
+      const c = precCfg(),
+        pc = num(fd.pct),
+        name = (fd.name || '').trim();
+      if (!name || isNaN(pc) || pc <= 0 || pc > 100) {
+        toast('Poné el nombre y un descuento entre 1 y 100%');
+        break;
+      }
+      const cats = fd.todo ? [] : precCats().filter(x => fd['cat_' + x]);
+      if (!fd.todo && !cats.length) {
+        toast('Elegí en qué se aplica');
+        break;
+      }
+      const id = f.dataset.id || uid(),
+        g = { id, name, pct: pc, cats };
+      S.settings.precios = {
+        ...c,
+        grupos: f.dataset.id ? c.grupos.map(x => (x.id === id ? g : x)) : [...c.grupos, g]
+      };
+      log(
+        `${f.dataset.id ? 'Editó' : 'Creó'} el grupo de precio especial ${name} (−${pctTxt(pc)})`
+      );
+      save();
+      closeModal();
+      render();
+      toast('Guardado');
+      break;
+    }
+    case 'recargos': {
+      const c = precCfg(),
+        rec = {};
+      PAYS.filter(x => x !== 'Efectivo').forEach((x, i) => {
+        const v = num(fd['r' + i]);
+        if (!isNaN(v) && v > 0) rec[x] = v;
+      });
+      S.settings.precios = { ...c, rec };
+      log('Actualizó los recargos por medio de pago');
+      save();
+      render();
+      toast('Guardado');
+      break;
+    }
     case 'cobrocfg': {
       S.settings.cobro = {
         sena: !!fd.sena,
@@ -23092,7 +23414,10 @@ document.addEventListener('change', e => {
     U.saleClient = t.value;
     render();
   }
-  if (t.id === 'pay') U.pay = t.value;
+  if (t.id === 'pay') {
+    U.pay = t.value;
+    if (U.view === 'mostrador' && U.cart.length) render();
+  }
   if (t.id === 'doc') U.doc = t.value;
   if (t.id === 'role') {
     if (!isAdminSess()) {

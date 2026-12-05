@@ -2,6 +2,15 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.20.0 — 5 de diciembre de 2026
+- **Precios especiales y descuentos al cobrar:**
+  - En el ticket del mostrador, tocando el precio de un renglón se le puede poner un descuento (%) o un precio final, con el motivo (cliente frecuente, personal, redondeo…). Se ve el precio de lista tachado.
+  - «Descuento o recargo» abajo del ticket: para descontar o sumar un % o un monto a todo el ticket.
+  - Todo queda guardado en la venta, con quién lo hizo y por qué, y se ve al abrir la venta.
+- **Clientes con precio especial (opcional):** en Configuración → Veterinaria → «Precios especiales y recargos» se arman grupos (por ejemplo «Protectora −15%»), en todo o solo en algunas categorías. A cada cliente se le elige su grupo en «Editar datos» y el descuento se aplica solo al cobrarle.
+- **Recargo por medio de pago (opcional):** en la misma sección, un % por medio de pago (por ejemplo tarjeta de crédito 10%). Se suma solo en el ticket al elegir ese medio.
+- Si la vete no configura nada, el mostrador se ve igual que antes.
+
 ## 0.19.2 — 5 de diciembre de 2026
 - Al tocar «Atender» en un turno (desde la sala de espera, la agenda o el cartel verde de la ficha), el cartel verde ya no desaparece: pasa a decir «Atendiendo · Turno de hoy · 16:00» (o «en sala, Nº 3») y aclara que lo que cargues queda en ese turno. Sigue mostrando si está pagado y el botón «Cobrar» si corresponde.
 
