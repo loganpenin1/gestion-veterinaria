@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.26.0 — 5 de diciembre de 2026
+- **«Cerrar caja» desde el inicio:** con la caja abierta, la sección «Mostrador» del inicio tiene el botón «Cerrar caja» (el mismo de la pantalla Caja: contás el efectivo y queda la diferencia, si hay). Una vez cerrada dice «Caja cerrada a las …».
+
 ## 0.25.1 — 5 de diciembre de 2026
 - Inicio: los cuadros ya no cortan el texto. «Desparasitaciones» (y otros rótulos largos) pasa al renglón de abajo con guion en vez de cortarse o mostrar una barrita de scroll, y los montos grandes de «Caja chica» bajan debajo del ícono si no entran al lado.
 

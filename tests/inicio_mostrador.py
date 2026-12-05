@@ -39,6 +39,18 @@ with sync_playwright() as p:
     A.locator('.tile[data-id=mostrador]').click(); A.wait_for_timeout(300)
     ok(E("location.hash") == '#mostrador', 'tocar el cuadro lleva al mostrador')
 
+    # caja: sin abrir no hay «Cerrar caja»; abierta, se cierra desde el inicio
+    E("location.hash='inicio'"); A.wait_for_timeout(300)
+    if E("!!(window.__T.S.cajaOpen[Object.keys(window.__T.S.cajaOpen)[0]]||{}).date") is False or A.locator('#mostradorini [data-act=cerrarcaja]').count() == 0:
+        ok(A.locator('#mostradorini [data-act=cerrarcaja]').count() == 0, 'con la caja sin abrir no aparece «Cerrar caja»')
+        A.locator('[data-act=abrircaja]').first.click(); A.wait_for_selector('form[data-form=abrircaja]')
+        A.click('form[data-form=abrircaja] .btn.pri'); A.wait_for_timeout(300)
+    ok(A.locator('#mostradorini [data-act=cerrarcaja]').count() == 1, 'con la caja abierta aparece «Cerrar caja» en la sección')
+    A.locator('#mostradorini').screenshot(path=os.path.join(SALIDA, 'inicio_mostrador_caja.png'))
+    A.click('#mostradorini [data-act=cerrarcaja]'); A.wait_for_selector('form[data-form=cerrarcaja]')
+    A.click('form[data-form=cerrarcaja] .btn.pri'); A.wait_for_timeout(300)
+    ok('Caja cerrada a las' in A.inner_text('#mostradorini') and A.locator('#mostradorini [data-act=cerrarcaja]').count() == 0, 'después de cerrarla dice «Caja cerrada a las …»')
+
     # preferencias guardadas de antes, sin el cuadro: aparece al lado de «Ventas de hoy»
     E("""(()=>{const u=window.__T.S.users.find(u=>u.id===window.__T.U.uid);u.prefs.tiles=u.prefs.tiles.filter(t=>t.id!=='mostrador');window.__T.prefsFromUser(u)})()""")
     ids = E("window.__T.P.tiles.map(t=>t.id)")

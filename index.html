@@ -6145,7 +6145,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.25.1';
+const APP_VER = '0.26.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8439,8 +8439,9 @@ function mostradorInicio() {
     }))
     .filter(x => x.c && x.tot > 0)
     .sort((a, b) => b.last.localeCompare(a.last));
-  const N = 5;
-  return `<section class="panel" id="mostradorini"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Mostrador</h2><a class="btn sm" href="#mostrador">${ic('plus', 16)} Nueva venta</a></div>
+  const N = 5,
+    cj = cajaHoy();
+  return `<section class="panel" id="mostradorini"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Mostrador</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${cj.open ? (cj.open.closed ? `<span class="small">Caja cerrada a las ${esc(cj.open.closed.time)}</span>` : '<button class="btn sm" data-act="cerrarcaja">Cerrar caja</button>') : ''}<a class="btn sm" href="#mostrador">${ic('plus', 16)} Nueva venta</a></div></div>
   ${
     cs
       .slice(0, N)
