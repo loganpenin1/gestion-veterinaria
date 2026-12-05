@@ -2,6 +2,13 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.22.0 — 5 de diciembre de 2026
+- **Promociones con fecha:** botón «Promociones» en Productos y stock (y en Configuración → Veterinaria). Cada promoción tiene nombre, a qué se aplica (un producto, un servicio, una categoría o todos los servicios), un descuento en % o un precio final, y desde cuándo hasta cuándo. Se aplica sola al cobrar mientras está vigente.
+  - En la lista de productos y servicios se ve la etiqueta «Promo −20%», y en el buscador del mostrador el precio de lista tachado y el de promoción.
+  - Si el cliente tiene precio especial y además hay promoción, se cobra el precio más bajo: no se suman.
+  - En Configuración cada promoción figura como «Activa», «Programada» o «Terminada».
+- En el ticket, el precio de cada renglón ya no queda pegado al nombre cuando no tiene descuento.
+
 ## 0.21.0 — 5 de diciembre de 2026
 - **Certificados con plantillas:** el botón «Certificado» de la ficha abre una ventana con plantillas por botones: Vacunación, Buena salud, Apto para viajar, Desparasitación y Libre.
   - Cada una deja el texto empezado («Se deja constancia de que el paciente Bruno, perro…, propiedad de… (DNI…)») y lo completa según la plantilla, por ejemplo con las vacunas de la libreta. En «Libre» queda solo el comienzo, para seguirlo.

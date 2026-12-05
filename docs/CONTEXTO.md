@@ -93,7 +93,7 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - Todo lo que es fijo (grupos de clientes, recargos por medio de pago) se configura en Configuración → Veterinaria y es **opcional**: si no se configura, el mostrador se ve como antes. Lucas pidió que «no abrume».
 - Orden de prioridad en un renglón: precio puesto a mano > grupo del cliente > precio de lista. No se acumulan. El descuento o recargo del ticket va sobre el subtotal, y el recargo del medio de pago sobre lo que queda.
 - **Cómo está guardado:** `S.settings.precios` = {grupos:[{id,name,pct,cats}], rec:{<medio>:pct}}; el cliente lleva `grupo`. En la venta, cada ítem lleva `base` (precio de lista) y `desc` ({src:'manual'|'cli', txt, pct|fix, why}); la venta lleva `adj` (descuentos y recargos del ticket). Funciones: `precCfg`, `cartPrecios`, `cartTot`, `precCfgHTML`. Prueba: `tests/precios.py`.
-- **Lo que sigue (0.21.0):** promociones con fecha (producto, servicio o categoría; % o precio fijo; desde–hasta; etiqueta «Promo»). Gana el mejor descuento, no se suman.
+- **Promociones con fecha (0.22.0):** `precios.promos` = [{id, name, k ('p:id' | 's:id' | 'cat:Nombre', con 'cat:Servicios' = todos los servicios), pct o fix, desde, hasta ('' = sin fin)}]. Precio final (`fix`) solo para un producto o servicio, no para una categoría, y no se aplica sobre cargos ya hechos (pueden tener la seña descontada). Se arman desde Productos y stock («Promociones») o desde Configuración. Funciones: `promoOn`, `promoPrecio`, `promosHTML`; en el ticket `desc.src = 'promo'`.
 
 ### Avisos y emails
 - **Recordatorios por email:**

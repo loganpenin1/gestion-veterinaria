@@ -1829,6 +1829,8 @@ label {
 }
 .lnp {
   all: unset;
+  display: block;
+  width: fit-content;
   cursor: pointer;
   font-size: 13px;
   color: var(--muted);
@@ -1852,6 +1854,18 @@ label {
 }
 .tadj .lnkb {
   margin-top: 4px;
+}
+.promotag {
+  all: unset;
+  cursor: pointer;
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
 .cfgh3 {
   font-size: 16px;
@@ -6093,7 +6107,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.21.0';
+const APP_VER = '0.22.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8975,13 +8989,13 @@ function catalog() {
     .filter(p => norm(p.name + ' ' + p.cat).includes(q))
     .map(
       p =>
-        `<button class="item" data-act="add" data-k="p:${p.id}"><b>${esc(p.name)}</b><span><span>${money(p.price)}</span><span>${p.stock} u.</span></span></button>`
+        `<button class="item" data-act="add" data-k="p:${p.id}"><b>${esc(p.name)}</b><span><span>${precioCat('p:' + p.id, p.cat, p.price)}</span><span>${p.stock} u.</span></span></button>`
     );
   const ss = S.services
     .filter(s => norm(s.name + ' servicio').includes(q))
     .map(
       s =>
-        `<button class="item" data-act="add" data-k="s:${s.id}"><b>${esc(s.name)}</b><span><span>${money(s.price)}</span><span>servicio</span></span></button>`
+        `<button class="item" data-act="add" data-k="s:${s.id}"><b>${esc(s.name)}</b><span><span>${precioCat('s:' + s.id, 'Servicios', s.price)}</span><span>servicio</span></span></button>`
     );
   return ss.concat(ps).join('') || '<p class="small">Sin resultados.</p>';
 }
@@ -9041,11 +9055,11 @@ V.stock = () => {
     )
     .join('')}</div>`;
   if (U.prodTab === 'servicios')
-    return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${S.services.length} servicios con precio · se cobran desde el mostrador o la consulta</p></div><button class="btn pri" data-act="editsvc">Nuevo servicio</button></div>${tabs}
-  <div class="panel scroll"><table class="tbl"><thead><tr><th>Servicio</th><th class="num">Precio</th><th></th></tr></thead><tbody>${S.services.map(s => `<tr><td><b>${esc(s.name)}</b></td><td class="num">${money(s.price)}</td><td style="text-align:right"><button class="btn sm" data-act="editsvc" data-id="${s.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`;
-  return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${act.length} productos · ${act.filter(p => p.stock <= p.min).length} con stock bajo · valor al costo ${money(sum(act.map(p => p.stock * p.cost)))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${allowed('compras') ? '<button class="btn" data-act="compra">Registrar compra</button>' : ''}<button class="btn pri" data-act="editprod">Nuevo producto</button></div></div>${tabs}
+    return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${S.services.length} servicios con precio · se cobran desde el mostrador o la consulta</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="promos">Promociones</button><button class="btn pri" data-act="editsvc">Nuevo servicio</button></div></div>${tabs}
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Servicio</th><th class="num">Precio</th><th></th></tr></thead><tbody>${S.services.map(s => `<tr><td><b>${esc(s.name)}</b></td><td class="num">${money(s.price)}${promoTag('s:' + s.id, 'Servicios', s.price)}</td><td style="text-align:right"><button class="btn sm" data-act="editsvc" data-id="${s.id}">Editar</button></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="head"><div><h1>Productos y stock</h1><p class="sub">${act.length} productos · ${act.filter(p => p.stock <= p.min).length} con stock bajo · valor al costo ${money(sum(act.map(p => p.stock * p.cost)))}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="promos">Promociones</button>${allowed('compras') ? '<button class="btn" data-act="compra">Registrar compra</button>' : ''}<button class="btn pri" data-act="editprod">Nuevo producto</button></div></div>${tabs}
   <div class="chips">${cats.map(c => `<button class="chip${c === U.cat ? ' on' : ''}" data-act="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-  <div class="panel scroll"><table class="tbl"><thead><tr><th>Producto</th><th>Estado</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Lote</th><th>Vence</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Margen</th><th></th></tr></thead><tbody>${ps.map(p => `<tr><td><b>${esc(p.name)}</b><div class="small">${esc(p.cat)}${p.kind ? ' · se repite cada ' + p.every + ' días' : ''}${provNames(p).length ? ' · ' + esc(provNames(p).join(', ')) : ''}</div></td><td>${flag(p)}</td><td class="num">${p.stock}</td><td class="num">${p.min}</td><td>${esc(p.lote || '—')}</td><td style="white-space:nowrap">${p.venc ? fmtS(p.venc) : '—'}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}</td><td class="num">${marg(p.cost, p.price)}</td><td><span style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-act="editprod" data-id="${p.id}">Editar</button>${allowed('compras') ? `<button class="btn sm" data-act="compra" data-id="${p.id}">Compra</button>` : ''}</span></td></tr>`).join('')}</tbody></table></div>
+  <div class="panel scroll"><table class="tbl"><thead><tr><th>Producto</th><th>Estado</th><th class="num">Stock</th><th class="num">Mínimo</th><th>Lote</th><th>Vence</th><th class="num">Costo</th><th class="num">Precio</th><th class="num">Margen</th><th></th></tr></thead><tbody>${ps.map(p => `<tr><td><b>${esc(p.name)}</b><div class="small">${esc(p.cat)}${p.kind ? ' · se repite cada ' + p.every + ' días' : ''}${provNames(p).length ? ' · ' + esc(provNames(p).join(', ')) : ''}</div></td><td>${flag(p)}</td><td class="num">${p.stock}</td><td class="num">${p.min}</td><td>${esc(p.lote || '—')}</td><td style="white-space:nowrap">${p.venc ? fmtS(p.venc) : '—'}</td><td class="num">${money(p.cost)}</td><td class="num">${money(p.price)}${promoTag('p:' + p.id, p.cat, p.price)}</td><td class="num">${marg(p.cost, p.price)}</td><td><span style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-act="editprod" data-id="${p.id}">Editar</button>${allowed('compras') ? `<button class="btn sm" data-act="compra" data-id="${p.id}">Compra</button>` : ''}</span></td></tr>`).join('')}</tbody></table></div>
   ${arch.length ? `<div class="archw"><button class="lnkb" data-act="prodarch">${U.prodArch ? 'Ocultar' : 'Ver'} archivados (${arch.length})</button>${U.prodArch ? `<div class="panel">${arch.map(p => `<div class="row"><div><b>${esc(p.name)}</b><div class="small">${esc(p.cat)} · archivado${p.offAt ? ' el ' + fmtS(p.offAt) : ''} · ${p.stock} u.</div></div><button class="btn sm" data-act="prodrest" data-id="${p.id}">Restaurar</button></div>`).join('')}</div>` : ''}</div>` : ''}`;
 };
 
@@ -14796,7 +14810,7 @@ function cobroCfgHTML() {
 /* ---------- precios especiales: grupos de clientes, descuentos en el momento y recargos por medio de pago.
    Se configuran en Configuración → Precios especiales y recargos. En el ticket, cada renglón guarda su precio
    de lista (`base`) y el que se cobra (`price`); `desc` dice por qué cambió (src: 'manual' o 'cli'). ---------- */
-const precCfg = () => Object.assign({ grupos: [], rec: {} }, S.settings.precios || {});
+const precCfg = () => Object.assign({ grupos: [], rec: {}, promos: [] }, S.settings.precios || {});
 const grupoDe = c => (c && c.grupo ? precCfg().grupos.find(g => g.id === c.grupo) || null : null);
 const pctTxt = n => String(Math.round(n * 10) / 10).replace('.', ',') + '%';
 const plata = v =>
@@ -14835,21 +14849,74 @@ function catLinea(l) {
 }
 const grupoTxt = g =>
   `−${pctTxt(g.pct)} ${g.cats && g.cats.length ? 'en ' + g.cats.join(', ') : 'en todo'}`;
-// lo puesto a mano manda; si no, el descuento del grupo del cliente
+// promociones con fecha: a un producto, un servicio o una categoría ('p:id', 's:id', 'cat:Nombre')
+const promoOn = pr => pr.desde <= TODAY && (!pr.hasta || pr.hasta >= TODAY);
+const promoTxt = pr => (pr.fix ? 'a ' + money(pr.fix) : '−' + pctTxt(pr.pct));
+function promoBlanco(k) {
+  if (k.startsWith('cat:')) return k === 'cat:Servicios' ? 'Todos los servicios' : k.slice(4);
+  const [t, i] = k.split(':'),
+    x = t === 'p' ? prod(i) : S.services.find(v => v.id === i);
+  return x ? x.name : '(ya no está en la lista)';
+}
+function lineItem(l) {
+  const [t, i] = l.k.split(':');
+  if (t === 'p' || t === 's') return l.k;
+  const ch = t === 'c' && S.charges.find(x => x.id === i);
+  return (ch && ch.item) || '';
+}
+// la promoción activa que deja el precio más bajo (fix: precio final; no en cargos ya hechos)
+function promoPrecio(k, cat, base, fix = true) {
+  let best = null;
+  for (const pr of precCfg().promos) {
+    if (!promoOn(pr) || (pr.k !== k && pr.k !== 'cat:' + cat) || (pr.fix && !fix)) continue;
+    const v = pr.fix ? Math.min(base, pr.fix) : Math.round(base * (1 - pr.pct / 100));
+    if (v < base && (!best || v < best.v)) best = { v, pr };
+  }
+  return best;
+}
+const promoTag = (k, cat, base) => {
+  const pm = promoPrecio(k, cat, base);
+  return pm
+    ? `<button type="button" class="promotag" data-act="promoed" data-id="${pm.pr.id}" title="${esc(pm.pr.name)}">Promo ${esc(promoTxt(pm.pr))}</button>`
+    : '';
+};
+const precioCat = (k, cat, base) => {
+  const pm = promoPrecio(k, cat, base);
+  return pm ? `<s>${money(base)}</s> <b class="ok">${money(pm.v)}</b>` : money(base);
+};
+function promosHTML() {
+  const ps = [...precCfg().promos].sort((a, b) => b.desde.localeCompare(a.desde)),
+    est = pr =>
+      promoOn(pr)
+        ? pill(['Activa', 'ok'])
+        : pr.desde > TODAY
+          ? pill(['Programada', 'info'])
+          : pill(['Terminada', '']);
+  return `${ps.map(pr => `<div class="row"><div><b>${esc(pr.name)}</b> ${est(pr)}<div class="small">${esc(promoBlanco(pr.k))} ${esc(promoTxt(pr))} · ${pr.hasta ? `del ${fmtS(pr.desde)} al ${fmtS(pr.hasta)}` : `desde el ${fmtS(pr.desde)}`}</div></div><button class="btn sm" data-act="promoed" data-id="${pr.id}">Editar</button></div>`).join('') || '<p class="small" style="margin:0 0 8px">Ninguna todavía.</p>'}
+  <button class="btn sm" data-act="promoed" style="margin-top:6px">${ic('plus', 16)} Nueva promoción</button>`;
+}
+// lo puesto a mano manda; si no, el mejor entre el grupo del cliente y las promociones (no se suman)
 function cartPrecios() {
   const g = grupoDe(U.saleClient ? client(U.saleClient) : null);
   for (const l of U.cart) {
     if (l.base === undefined) l.base = l.price;
     if (l.desc && l.desc.src === 'manual') continue;
-    const va =
-      g && g.pct > 0 && l.base > 0 && (!g.cats || !g.cats.length || g.cats.includes(catLinea(l)));
+    const cat = catLinea(l),
+      va = g && g.pct > 0 && l.base > 0 && (!g.cats || !g.cats.length || g.cats.includes(cat));
+    let v = l.base,
+      d = null;
     if (va) {
-      l.price = Math.round(l.base * (1 - g.pct / 100));
-      l.desc = { src: 'cli', txt: `${g.name} −${pctTxt(g.pct)}` };
-    } else {
-      l.price = l.base;
-      delete l.desc;
+      v = Math.round(l.base * (1 - g.pct / 100));
+      d = { src: 'cli', txt: `${g.name} −${pctTxt(g.pct)}` };
     }
+    const pm = l.base > 0 && promoPrecio(lineItem(l), cat, l.base, !l.k.startsWith('c:'));
+    if (pm && pm.v < v) {
+      v = pm.v;
+      d = { src: 'promo', txt: 'Promo ' + pm.pr.name };
+    }
+    l.price = v;
+    if (d) l.desc = d;
+    else delete l.desc;
   }
 }
 // subtotal, descuento o recargo de todo el ticket, recargo del medio de pago y total
@@ -14885,6 +14952,8 @@ function precCfgHTML() {
   ${c.grupos.map(g => `<div class="row"><div><b>${esc(g.name)}</b><div class="small">${esc(grupoTxt(g))} · ${S.clients.filter(x => x.grupo === g.id).length} cliente${S.clients.filter(x => x.grupo === g.id).length === 1 ? '' : 's'}</div></div><button class="btn sm" data-act="grupoed" data-id="${g.id}">Editar</button></div>`).join('') || '<p class="small" style="margin:0 0 8px">Ninguno todavía.</p>'}
   <button class="btn sm" data-act="grupoed" style="margin-top:6px">${ic('plus', 16)} Agregar grupo</button>
   <p class="note">Por ejemplo protectoras, criaderos o personal. A cada cliente se le elige su grupo en «Editar datos», y el descuento se aplica solo al cobrar.</p>
+  <h3 class="cfgh3" id="promos">Promociones con fecha</h3>${promosHTML()}
+  <p class="note">Si un cliente tiene precio especial y además hay promoción, se aplica el precio más bajo; no se suman.</p>
   <h3 class="cfgh3">Recargo por medio de pago</h3>
   <form data-form="recargos"><div class="fg">${pays.map((x, i) => `<label>${esc(x)} (%)<input name="r${i}" inputmode="decimal" value="${c.rec[x] ? String(c.rec[x]).replace('.', ',') : ''}" placeholder="0"></label>`).join('')}</div>
   <p class="note" style="margin-top:0">Se suma solo en el ticket al elegir ese medio de pago.</p>
@@ -19210,6 +19279,44 @@ Object.assign(ACT, {
         )}</fieldset><div class="mf">${id ? `<button type="button" class="btn" data-act="grupodel" data-id="${id}" style="margin-right:auto">Borrar grupo</button>` : ''}<button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
     );
   },
+  promos(b, id, e, a) {
+    modal(
+      `${mh('Promociones')}${promosHTML()}<div class="mf"><button type="button" class="btn" data-act="close">Cerrar</button></div>`
+    );
+  },
+  promoed(b, id, e, a) {
+    const pr = precCfg().promos.find(x => x.id === id) || {
+        name: '',
+        k: '',
+        desde: TODAY,
+        hasta: ''
+      },
+      opt = (v, t) =>
+        `<option value="${esc(v)}"${pr.k === v ? ' selected' : ''}>${esc(t)}</option>`;
+    modal(
+      `${mh(id ? 'Editar promoción' : 'Nueva promoción')}<form data-form="promo" data-id="${id || ''}"><label>Nombre<input name="name" value="${esc(pr.name)}" required placeholder="Ej.: Mes de la vacunación"></label><label>En qué se aplica<select name="k" required><option value="">Elegí…</option><optgroup label="Categorías">${precCats()
+        .map(c => opt('cat:' + c, c === 'Servicios' ? 'Todos los servicios' : c))
+        .join('')}</optgroup><optgroup label="Servicios">${S.services
+        .map(v => opt('s:' + v.id, v.name))
+        .join('')}</optgroup><optgroup label="Productos">${PR()
+        .sort((x, y) => x.name.localeCompare(y.name))
+        .map(v => opt('p:' + v.id, v.name))
+        .join(
+          ''
+        )}</optgroup></select></label><div class="fg"><label>Descuento (%)<input name="pct" inputmode="decimal" value="${pr.pct ? String(pr.pct).replace('.', ',') : ''}" placeholder="Ej.: 20"></label><label>o precio final ($)<input name="fix" inputmode="numeric" value="${pr.fix || ''}" placeholder="Ej.: 15.000"></label></div><div class="fg"><label>Desde<input type="date" name="desde" value="${pr.desde}" required></label><label>Hasta (opcional)<input type="date" name="hasta" value="${pr.hasta || ''}"></label></div><div class="mf">${id ? `<button type="button" class="btn" data-act="promodel" data-id="${id}" style="margin-right:auto">Borrar</button>` : ''}<button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
+    );
+  },
+  promodel(b, id, e, a) {
+    const c = precCfg(),
+      pr = c.promos.find(x => x.id === id);
+    if (!pr) return;
+    S.settings.precios = { ...c, promos: c.promos.filter(x => x.id !== id) };
+    log(`Borró la promoción ${pr.name}`);
+    save();
+    closeModal();
+    render();
+    toast('Promoción borrada');
+  },
   grupodel(b, id, e, a) {
     const c = precCfg(),
       g = c.grupos.find(x => x.id === id);
@@ -23026,6 +23133,49 @@ document.addEventListener('submit', async e => {
       };
       log(
         `${f.dataset.id ? 'Editó' : 'Creó'} el grupo de precio especial ${name} (−${pctTxt(pc)})`
+      );
+      save();
+      closeModal();
+      render();
+      toast('Guardado');
+      break;
+    }
+    case 'promo': {
+      const c = precCfg(),
+        name = (fd.name || '').trim(),
+        k = fd.k || '',
+        pc = num(fd.pct),
+        fx = plata(fd.fix) || 0;
+      if (!name || !k) {
+        toast('Poné el nombre y en qué se aplica');
+        break;
+      }
+      if (!pc === !fx) {
+        toast('Poné un descuento en % o un precio final, uno de los dos');
+        break;
+      }
+      if (pc > 100) {
+        toast('El descuento va de 1 a 100%');
+        break;
+      }
+      if (fx && k.startsWith('cat:')) {
+        toast('Para una categoría entera usá un descuento en %');
+        break;
+      }
+      if (!fd.desde || (fd.hasta && fd.hasta < fd.desde)) {
+        toast('Revisá las fechas');
+        break;
+      }
+      const id = f.dataset.id || uid(),
+        pr = { id, name, k, desde: fd.desde, hasta: fd.hasta || '' };
+      if (pc) pr.pct = pc;
+      else pr.fix = fx;
+      S.settings.precios = {
+        ...c,
+        promos: f.dataset.id ? c.promos.map(x => (x.id === id ? pr : x)) : [...c.promos, pr]
+      };
+      log(
+        `${f.dataset.id ? 'Editó' : 'Creó'} la promoción ${name} (${promoBlanco(k)} ${promoTxt(pr)})`
       );
       save();
       closeModal();

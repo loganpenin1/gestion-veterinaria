@@ -1,4 +1,4 @@
-# Precios especiales (0.20.0): grupos de clientes con descuento (en todo o por categoría), descuento o precio
+# Precios especiales (0.20.0) y promociones con fecha (0.22.0): grupos de clientes con descuento (en todo o por categoría), descuento o precio
 # a mano en un renglón del ticket, descuento o recargo de todo el ticket y recargo por medio de pago.
 # Uso: python tests/precios.py   (modo local, sin nube)
 import sys, os, math
@@ -12,7 +12,7 @@ def ok(cond, msg):
     if not cond: fallas.append(msg)
 
 src = con_gancho(open(os.path.join(RAIZ, 'index.html'), encoding='utf8').read(),
-                 "window.__T={get S(){return S},get U(){return U},render};")
+                 "window.__T={get S(){return S},get U(){return U},get TODAY(){return TODAY},render};")
 html = os.path.join(SALIDA, 'precios.html')
 open(html, 'w', encoding='utf8', newline='').write(src)
 
@@ -109,6 +109,49 @@ with sync_playwright() as p:
     A.click('[data-act=cobrar]'); A.wait_for_timeout(400); A.keyboard.press('Escape')
     deuda = E("window.__T.S.charges.filter(c=>c.clientId==='pc1'&&!c.paid).reduce((t,c)=>t+c.amount,0)")
     ok(deuda == prod['price'] * 2 + esp[1] - 500, f'a cuenta corriente queda lo cobrado menos el descuento ({deuda})')
+
+    # 9) Promociones con fecha, desde la lista de productos
+    hoy = E("window.__T.TODAY")
+    manana = E("(()=>{const d=new Date(window.__T.TODAY+'T12:00');d.setDate(d.getDate()+1);return d.toISOString().slice(0,10)})()")
+    def promo(k, name, pct='', fix='', desde=None, hasta=''):
+        E("location.hash='stock'"); A.wait_for_timeout(250)
+        A.click('[data-act=promos]'); A.wait_for_selector('.modal [data-act=promoed]')
+        A.click('.modal [data-act=promoed]:not([data-id])'); A.wait_for_selector('form[data-form=promo]')
+        F = 'form[data-form=promo] '
+        A.fill(F + '[name=name]', name); A.select_option(F + '[name=k]', k)
+        A.fill(F + '[name=pct]', pct); A.fill(F + '[name=fix]', fix)
+        A.fill(F + '[name=desde]', desde or hoy); A.fill(F + '[name=hasta]', hasta)
+        if name == 'Mes de la vacunación': A.locator('.modal').screenshot(path=os.path.join(SALIDA, 'precios_promo_form.png'))
+        A.click(F + '.btn.pri'); A.wait_for_timeout(300)
+    promo('p:' + prod['id'], 'Mes de la vacunación', pct='20', hasta=manana)
+    ok(len(E("window.__T.S.settings.precios.promos")) == 1, 'se crea la promoción desde «Productos y stock»')
+    E("location.hash='stock'"); A.wait_for_timeout(250)
+    ok(A.locator(f'.promotag').count() >= 1 and 'Promo −20%' in A.inner_text('.promotag >> nth=0'), 'en la lista de productos se ve la etiqueta «Promo −20%»')
+    A.locator('table.tbl tr:has(.promotag)').first.screenshot(path=os.path.join(SALIDA, 'precios_promo_lista.png'))
+    ticket(cart, cli='')
+    l0 = E("window.__T.U.cart[0]")
+    ok(l0['price'] == rd(prod['price'] * 0.8) and l0['desc']['txt'] == 'Promo Mes de la vacunación', f'la promoción se aplica sola en el ticket ({l0["price"]})')
+    ok('<s>' in A.inner_html(f'#catalog [data-k="p:{prod["id"]}"]'), 'en el buscador del mostrador se ve el precio de promoción')
+    A.locator('section.panel:has(h2:text-is("Ticket"))').screenshot(path=os.path.join(SALIDA, 'precios_promo_ticket.png'))
+
+    # grupo del cliente (15% en Servicios) contra promo 10% en todos los servicios: gana el más bajo, no se suman
+    promo('cat:Servicios', 'Servicios de verano', pct='10')
+    ticket(cart)
+    ok(E("window.__T.U.cart[1].price") == esp[1] and 'Protectora' in E("window.__T.U.cart[1].desc.txt"), 'grupo 15% gana a promo 10%: no se suman')
+    promo(f"s:{consulta['id']}", 'Consulta a precio fijo', fix='10.000')
+    ticket(cart)
+    ok(E("window.__T.U.cart[1].price") == 10000 and 'precio fijo' in E("window.__T.U.cart[1].desc.txt"), 'promo de precio final más bajo gana al grupo')
+
+    # programada (empieza mañana) no se aplica; precio final en una categoría no se acepta
+    E("window.__T.S.settings.precios.promos=[]")
+    promo('p:' + prod['id'], 'Desde mañana', pct='50', desde=manana)
+    ticket(cart, cli='')
+    ok(E("window.__T.U.cart[0].price") == prod['price'], 'una promoción que empieza mañana todavía no se aplica')
+    promo('cat:Servicios', 'Mal cargada', fix='5000')
+    ok(len(E("window.__T.S.settings.precios.promos")) == 1, 'precio final para una categoría entera no se guarda')
+    A.keyboard.press('Escape')
+    E("location.hash='config'"); A.wait_for_timeout(300); A.click('[data-act=cfgtab][data-k=vet]'); A.wait_for_timeout(300)
+    ok('Programada' in A.inner_text('section:has(#promos)'), 'en Configuración la promoción figura como «Programada»')
     b.close()
 
 ok(not errs, 'sin errores de JavaScript ' + ('; '.join(errs) if errs else ''))
