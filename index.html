@@ -1912,6 +1912,52 @@ label {
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
+.vrow.anul b,
+.vrow.anul .small {
+  color: var(--muted);
+}
+.cajafr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ok) 10%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+}
+.cajafr > span {
+  flex: 1 1 260px;
+}
+.cajafr.warn {
+  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+.vto {
+  font-size: 18px;
+  margin-top: 8px;
+}
+.pagacon {
+  margin-top: 12px;
+  align-items: end;
+}
+.pagacon .vto {
+  margin: 0 0 10px;
+}
+.anulbox {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bad) 10%, var(--panel));
+}
+.anulef {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+.cierre {
+  margin-bottom: 10px;
+}
 .vrow.nueva {
   background: color-mix(in srgb, var(--ok) 12%, transparent);
   border-radius: 10px;
@@ -6196,7 +6242,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.27.1';
+const APP_VER = '0.28.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -7765,6 +7811,20 @@ const cajaHoy = () => {
     open = co && co.date === TODAY ? co : null;
   return { ms, tin, tout, open, saldo: (open ? open.amount : 0) + tin - tout };
 };
+// efectivo que tendría que haber: fondo inicial + cobros en efectivo − pagos en efectivo
+const efeEsperado = c =>
+  (c.open ? c.open.amount : 0) +
+  sum(c.ms.filter(m => m.pay === 'Efectivo').map(m => (m.type === 'in' ? m.amount : -m.amount)));
+// franja con el estado de la caja, arriba del mostrador
+function cajaFranja() {
+  const c = cajaHoy(),
+    o = c.open;
+  if (!o)
+    return `<div class="cajafr warn">${ic('cash', 18)}<span><b>Caja chica sin abrir.</b> Lo que cobres igual queda registrado.</span><button class="btn sm pri" data-act="abrircaja">Abrir caja</button></div>`;
+  if (o.closed)
+    return `<div class="cajafr warn">${ic('cash', 18)}<span><b>Caja cerrada a las ${esc(o.closed.time)}.</b> Lo que cobres ahora igual entra al día.</span><button class="btn sm pri" data-act="reabrircaja">Reabrir caja</button></div>`;
+  return `<div class="cajafr">${ic('cash', 18)}<span>Caja abierta desde las ${esc(o.time)} · en efectivo debería haber <b>${money(efeEsperado(c))}</b></span>${allowed('caja') ? '<a class="btn sm" href="#caja">Ver caja</a>' : ''}<button class="btn sm" data-act="cerrarcaja">Cerrar caja</button></div>`;
+}
 const pill = ([t, c]) => `<span class="pill ${c}">${esc(t)}</span>`;
 const daysTxt = d =>
   d === 0
@@ -8433,7 +8493,7 @@ function tileData(id) {
     case 'avisos':
       return [pendRem().length, 'vacunas por avisar'];
     case 'ventas': {
-      const s = B(S.sales).filter(x => x.date === TODAY);
+      const s = B(S.sales).filter(x => x.date === TODAY && !x.anulada);
       return [s.length, money(sum(s.map(x => x.total)))];
     }
     case 'visitas':
@@ -9138,7 +9198,7 @@ V.mostrador = () => {
     total = T.total,
     gr = grupoDe(cl);
   return `<div class="head"><div><h1>Mostrador</h1><p class="sub">Venta de productos y servicios, cobro de consultas e internación</p></div></div>
-  ${cobrosHTML()}
+  ${cajaFranja()}${cobrosHTML()}
   <div class="pos">
     <section class="panel"><input id="ps" type="search" placeholder="Buscá producto o servicio, o escaneá el código" value="${esc(U.ps)}" aria-label="Buscar producto"><div class="catalog" id="catalog">${catalog()}</div></section>
     <section class="panel"><h2>Ticket</h2>
@@ -9161,19 +9221,97 @@ V.mostrador = () => {
     </section>
   </div>${ultimasVentas()}`;
 };
+// paso de confirmación antes de cobrar; en efectivo, «Paga con» y el vuelto
+function cobroConfirmar() {
+  const T = cartTot(),
+    cl = U.saleClient ? client(U.saleClient) : null,
+    efe = U.pay === 'Efectivo';
+  modal(
+    `${mh('Confirmar cobro')}<form data-form="cobrok"><div class="okhero" style="padding-bottom:8px"><div class="okt" style="margin-top:0">${money(T.total)}</div><p class="small" style="margin:2px 0 0">${esc(cl ? cl.name : 'Consumidor final')} · ${esc(U.pay)} · ${esc(U.doc)}</p></div>${U.cart.map(l => `<div class="row"><span>${esc(l.name)}${l.qty > 1 ? ' ×' + l.qty : ''}</span><span style="white-space:nowrap">${money(l.price * l.qty)}</span></div>`).join('')}${T.adj.map(x => `<div class="row"><span>${esc(x.name)}</span><span style="white-space:nowrap">${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</span></div>`).join('')}${efe ? `<div class="fg pagacon"><label>Paga con<input id="pagacon" name="paga" inputmode="numeric" placeholder="${esc(money(T.total))}" autocomplete="off" data-total="${T.total}"></label><div class="vto" id="vuelto">Vuelto <b>—</b></div></div>` : ''}<div class="mf"><button type="button" class="btn" data-act="close">Volver</button><button class="btn pri">Confirmar cobro</button></div></form>`
+  );
+  setTimeout(() => {
+    const i = $('#pagacon') || $('#modal .btn.pri');
+    if (i) i.focus();
+  }, 60);
+}
+document.addEventListener('input', e => {
+  const i = e.target;
+  if (i.id !== 'pagacon') return;
+  const v = plata(i.value),
+    out = $('#vuelto');
+  if (!out) return;
+  const d = v - +i.dataset.total;
+  out.innerHTML =
+    !v || isNaN(v)
+      ? 'Vuelto <b>—</b>'
+      : d >= 0
+        ? `Vuelto <b>${money(d)}</b>`
+        : `<span class="bad">Faltan <b>${money(-d)}</b></span>`;
+});
+// anular: la venta queda marcada (no se borra) y todo vuelve atrás: caja, stock y lo que estaba para cobrar
+function anularVenta(s, why) {
+  const t = nowT();
+  for (const i of s.items) {
+    const [k, id] = (i.k || '').split(':'),
+      p = k === 'p' ? prod(id) : !i.k ? S.products.find(x => x.name === i.name) : null;
+    if (p) p.stock += i.qty;
+  }
+  for (const cid of s.chs || []) {
+    const ch = S.charges.find(x => x.id === cid);
+    if (!ch) continue;
+    if (ch.venta) {
+      S.charges = S.charges.filter(x => x !== ch);
+      continue;
+    }
+    ch.paid = false;
+    delete ch.cc;
+    if (ch.orig !== undefined) {
+      ch.amount = ch.orig;
+      delete ch.orig;
+    }
+  }
+  for (const cid of s.ccNew || []) {
+    const ch = S.charges.find(x => x.id === cid);
+    if (!ch) continue;
+    if (!ch.paid) S.charges = S.charges.filter(x => x !== ch);
+    else
+      S.charges.push({
+        id: uid(),
+        clientId: ch.clientId,
+        petId: '',
+        date: TODAY,
+        concept: 'Anulación: ' + ch.concept,
+        amount: -ch.amount,
+        paid: false
+      });
+  }
+  if (s.pay !== 'Cuenta corriente' && s.total > 0)
+    S.cash.push({
+      br: s.br || BR(),
+      id: uid(),
+      date: TODAY,
+      time: t,
+      type: 'out',
+      amount: s.total,
+      pay: s.pay,
+      concept: `Anulación de venta${s.doc ? ' ' + s.doc : ''} (${saleWho(s)}): ${why}`
+    });
+  s.anulada = { date: TODAY, time: t, who: ME().name, why };
+  log(`Anuló una venta de ${money(s.total)} (${saleWho(s)}): ${why}`);
+}
 // registro de las últimas ventas, abajo del mostrador; la recién hecha se resalta
 function ultimasVentas() {
   const ss = B(S.sales)
       .slice()
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)),
-    hoy = ss.filter(s => s.date === TODAY);
+    hoy = ss.filter(s => s.date === TODAY && !s.anulada);
   return `<section class="panel" id="ultventas" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Últimas ventas</h2><div style="display:flex;gap:10px;align-items:center"><span class="small">Hoy: ${hoy.length} · ${money(sum(hoy.map(s => s.total)))}</span><a class="btn sm" href="#ventas">Historial</a></div></div>
   ${
     ss
       .slice(0, 10)
       .map(
         s =>
-          `<div class="vrow${s.id === U.lastSale ? ' nueva' : ''}"><span class="small">${s.date === TODAY ? esc(s.time) : fmtS(s.date)}</span><div style="min-width:0"><b>${esc(saleWho(s))}</b><div class="small mini1">${esc(s.items.map(i => i.name + (i.qty > 1 ? ' ×' + i.qty : '')).join(', '))}</div></div><span class="small vpay">${esc(s.pay)}</span><b style="white-space:nowrap">${money(s.total)}</b><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></div>`
+          `<div class="vrow${s.id === U.lastSale && !s.anulada ? ' nueva' : ''}${s.anulada ? ' anul' : ''}"><span class="small">${s.date === TODAY ? esc(s.time) : fmtS(s.date)}</span><div style="min-width:0"><b>${esc(saleWho(s))}</b><div class="small mini1">${esc(s.items.map(i => i.name + (i.qty > 1 ? ' ×' + i.qty : '')).join(', '))}</div></div><span class="small vpay">${s.anulada ? pill(['Anulada', 'bad']) : esc(s.pay)}</span><b style="white-space:nowrap">${s.anulada ? `<s>${money(s.total)}</s>` : money(s.total)}</b><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></div>`
       )
       .join('') || '<p class="small">Todavía no hay ventas.</p>'
   }</section>`;
@@ -9230,14 +9368,15 @@ function ventasList() {
             ).includes(q))
       )
       .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  const tot = sum(ss.map(s => s.total));
-  return `<div class="figs"><div class="panel"><span class="fn">${ss.length}</span><span class="fl">ventas</span></div><div class="panel"><span class="fn">${money(tot)}</span><span class="fl">facturado</span></div><div class="panel"><span class="fn">${money(ss.length ? tot / ss.length : 0)}</span><span class="fl">ticket promedio</span></div></div>
+  const vs = ss.filter(s => !s.anulada),
+    tot = sum(vs.map(s => s.total));
+  return `<div class="figs"><div class="panel"><span class="fn">${vs.length}</span><span class="fl">ventas</span></div><div class="panel"><span class="fn">${money(tot)}</span><span class="fl">facturado</span></div><div class="panel"><span class="fn">${money(vs.length ? tot / vs.length : 0)}</span><span class="fl">ticket promedio</span></div></div>
   <div class="panel scroll"><table class="tbl"><thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Detalle</th><th>Medio</th><th class="num">Total</th><th></th></tr></thead><tbody>${
     ss
       .slice(0, 80)
       .map(
         s =>
-          `<tr><td style="white-space:nowrap">${fmtS(s.date)} ${esc(s.time)}</td><td style="white-space:nowrap">${esc(s.doc || 'Sin comprobante')}</td><td>${esc(saleWho(s))}</td><td>${esc(s.items.map(i => i.name + (i.qty > 1 ? ' ×' + i.qty : '')).join(', '))}</td><td>${esc(s.pay)}</td><td class="num">${money(s.total)}</td><td><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></td></tr>`
+          `<tr><td style="white-space:nowrap">${fmtS(s.date)} ${esc(s.time)}</td><td style="white-space:nowrap">${esc(s.doc || 'Sin comprobante')}</td><td>${esc(saleWho(s))}</td><td>${esc(s.items.map(i => i.name + (i.qty > 1 ? ' ×' + i.qty : '')).join(', '))}</td><td>${esc(s.pay)}</td><td class="num">${s.anulada ? `<s>${money(s.total)}</s> ${pill(['Anulada', 'bad'])}` : money(s.total)}</td><td><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></td></tr>`
       )
       .join('') || '<tr><td colspan="7" class="small">No hay ventas en este período.</td></tr>'
   }</tbody></table>${ss.length > 80 ? `<p class="note">Se muestran las 80 más recientes de ${ss.length}.</p>` : ''}</div>`;
@@ -9314,7 +9453,7 @@ V.estadisticas = () => {
   const inc = sum(dates.map(cin)),
     out = sum(dates.map(cout)),
     pinc = sum(prevDates.map(cin));
-  const sales = SB(S.sales).filter(s => inLast(s.date, days)),
+  const sales = SB(S.sales).filter(s => inLast(s.date, days) && !s.anulada),
     visits = sum(dates.map(vis)),
     pvis = sum(prevDates.map(vis)),
     turnos = sum(dates.map(tur));
@@ -9421,7 +9560,7 @@ V.caja = () => {
     .slice(0, 100);
   const closed = open && open.closed;
   return (
-    `<div class="head"><div><h1>Caja</h1><p class="sub">${esc(cap(longDate()))} · ${open ? (closed ? `cerrada a las ${esc(closed.time)} · diferencia ${money(closed.diff)}` : `abierta a las ${esc(open.time)} con ${money(open.amount)}`) : 'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open ? '' : '<button class="btn pri" data-act="abrircaja">Abrir caja</button>'}${open && !closed ? '<button class="btn pri" data-act="cerrarcaja">Cerrar caja</button>' : ''}<button class="btn" data-act="ingreso">Registrar ingreso</button><button class="btn" data-act="egreso">Registrar egreso</button></div></div>
+    `<div class="head"><div><h1>Caja</h1><p class="sub">${esc(cap(longDate()))} · ${open ? (closed ? `cerrada a las ${esc(closed.time)} · diferencia ${money(closed.diff)}` : `abierta a las ${esc(open.time)} con ${money(open.amount)}`) : 'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open ? '' : '<button class="btn pri" data-act="abrircaja">Abrir caja</button>'}${open && !closed ? '<button class="btn pri" data-act="cerrarcaja">Cerrar caja</button>' : ''}${closed ? '<button class="btn pri" data-act="reabrircaja">Reabrir caja</button>' : ''}${allowed('mostrador') ? '<a class="btn" href="#mostrador">Ir al mostrador</a>' : ''}<button class="btn" data-act="ingreso">Registrar ingreso</button><button class="btn" data-act="egreso">Registrar egreso</button></div></div>
   ${perChips('cPer', [
     ['hoy', 'Hoy'],
     ['semana', '7 días'],
@@ -9768,7 +9907,7 @@ function buildReport(id) {
   switch (id) {
     case 'ventas': {
       const ss = RB(S.sales)
-        .filter(s => inP(s.date))
+        .filter(s => inP(s.date) && !s.anulada)
         .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
       return {
         cols: [
@@ -9796,7 +9935,7 @@ function buildReport(id) {
     }
     case 'productos': {
       const agg = {};
-      for (const s of RB(S.sales).filter(s => inP(s.date)))
+      for (const s of RB(S.sales).filter(s => inP(s.date) && !s.anulada))
         for (const i of s.items) {
           const a = agg[i.name] || (agg[i.name] = { q: 0, t: 0 });
           a.q += i.qty;
@@ -14766,9 +14905,20 @@ const consultSvc = att => {
    Las cuentas de cada turno son cargos (S.charges) con `ord` = 'a:<turno>' o 'q:<sala>'. ---------- */
 const cobroCfg = () =>
   Object.assign(
-    { sena: false, senaMonto: 0, ahora: 'venta', libre: true, doc: 'Sin comprobante' },
+    {
+      sena: false,
+      senaMonto: 0,
+      ahora: 'venta',
+      libre: true,
+      doc: 'Sin comprobante',
+      confirmar: true,
+      anular: 'venta'
+    },
     S.settings.cobro || {}
   );
+// anular ventas y cambiar el medio de pago: quien cobra, o solo administración si la vete lo eligió
+const puedeAnular = () => can('venta') && (cobroCfg().anular !== 'admin' || can('admin'));
+const esSena = s => s.items.length === 1 && /^Seña · /.test(s.items[0].name);
 const itemDe = k => {
   const [t, i] = String(k || '').split(':'),
     x = t === 'p' ? prod(i) : t === 's' ? S.services.find(y => y.id === i) : null;
@@ -14967,8 +15117,9 @@ function cobroCfgHTML() {
   return `<section class="panel" style="margin-bottom:18px"><h2>Cobros y turnos</h2><form data-form="cobrocfg">
   <label class="check"><input type="checkbox" name="sena"${c.sena ? ' checked' : ''}> Ofrecer cobrar seña al dar un turno</label>
   <label class="check"><input type="checkbox" name="libre"${c.libre ? ' checked' : ''}> Permitir cobrar un monto a mano (algo que no está en la lista, o un precio distinto al guardar una consulta)</label>
+  <label class="check"><input type="checkbox" name="confirmar"${c.confirmar ? ' checked' : ''}> Pedir confirmación al cobrar (en efectivo calcula el vuelto)</label>
   <div class="fg" style="margin-top:8px"><label>Monto sugerido de la seña<input name="senaMonto" inputmode="numeric" value="${c.senaMonto || ''}" placeholder="$"></label>
-  <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label><label>Comprobante que viene elegido en el mostrador<select name="doc">${DOCS.map(x => `<option${x === c.doc ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
+  <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label><label>Anular ventas y cambiar su medio de pago<select name="anular"><option value="venta"${c.anular !== 'admin' ? ' selected' : ''}>Quienes tienen permiso de cobros y caja</option><option value="admin"${c.anular === 'admin' ? ' selected' : ''}>Solo administración</option></select></label><label>Comprobante que viene elegido en el mostrador<select name="doc">${DOCS.map(x => `<option${x === c.doc ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <p class="note" style="margin-top:0">La seña es opcional para quien da el turno y se descuenta al cobrarlo. Si el paciente no viene, queda a favor en su cuenta. Lo que el profesional hace en un turno que ya se pagó no se vuelve a cobrar; lo que agrega aparte queda en «Para cobrar» del mostrador.</p>
   <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form></section>`;
 }
@@ -19516,6 +19667,14 @@ Object.assign(ACT, {
       toast('Para cuenta corriente elegí un cliente');
       return;
     }
+    if (cobroCfg().confirmar && !(b && b.dataset && b.dataset.ok)) {
+      cobroConfirmar();
+      return;
+    }
+    if (!(b && b.dataset && b.dataset.ok)) U.pagaCon = 0;
+    let cashId = '';
+    const chs = [],
+      ccNew = [];
     const T = cartTot(),
       total = T.total,
       t = nowT(),
@@ -19532,6 +19691,7 @@ Object.assign(ACT, {
           ch.orig = ch.amount;
           ch.amount = l.price;
         }
+        if (ch) chs.push(ch.id);
         if (ch && U.pay !== 'Cuenta corriente') ch.paid = true;
         else if (ch) ch.cc = true;
       }
@@ -19546,6 +19706,7 @@ Object.assign(ACT, {
           .find(o => o && !ordChs(o).length && (ordItem(o) || {}).k === l.k);
         const ch = o && ordCargo(o);
         if (ch) {
+          chs.push(ch.id);
           ch.amount = l.price;
           if (U.pay === 'Cuenta corriente') ch.cc = true;
           else ch.paid = true;
@@ -19556,7 +19717,7 @@ Object.assign(ACT, {
       for (const l of U.cart)
         if (!l.k.startsWith('c:'))
           S.charges.push({
-            id: uid(),
+            id: ccNew[ccNew.push(uid()) - 1],
             clientId: cl.id,
             petId: '',
             date: TODAY,
@@ -19566,7 +19727,7 @@ Object.assign(ACT, {
           });
       for (const x of T.adj)
         S.charges.push({
-          id: uid(),
+          id: ccNew[ccNew.push(uid()) - 1],
           clientId: cl.id,
           petId: '',
           date: TODAY,
@@ -19577,7 +19738,7 @@ Object.assign(ACT, {
     } else
       S.cash.push({
         br: BR(),
-        id: uid(),
+        id: (cashId = uid()),
         date: TODAY,
         time: t,
         type: 'in',
@@ -19595,12 +19756,17 @@ Object.assign(ACT, {
       time: t,
       clientId: U.saleClient,
       items: U.cart.map(l => ({
+        k: l.k,
         name: l.name,
         qty: l.qty,
         price: l.price,
         ...(l.desc ? { base: l.base, desc: l.desc.txt } : {})
       })),
       ...(T.adj.length ? { adj: T.adj } : {}),
+      ...(cashId ? { cashId } : {}),
+      ...(chs.length ? { chs } : {}),
+      ...(ccNew.length ? { ccNew } : {}),
+      ...(U.pagaCon > total ? { paga: U.pagaCon, vuelto: U.pagaCon - total } : {}),
       total,
       pay: U.pay,
       doc: num
@@ -19631,9 +19797,43 @@ Object.assign(ACT, {
     U.lastSale = S.sales[S.sales.length - 1].id;
     save();
     render();
-    const ccte = U.pay === 'Cuenta corriente';
+    const ccte = U.pay === 'Cuenta corriente',
+      vto = U.pagaCon > total ? U.pagaCon - total : 0;
+    U.pagaCon = 0;
     modal(
-      `${mh('')}<div class="okhero"><div class="okc">${ic('check', 38)}</div><h2>${ccte ? 'Cargado a la cuenta corriente' : 'Venta cobrada'}</h2><div class="okt">${money(total)}</div><p class="small" style="margin:2px 0 0">${esc(cl ? cl.name : 'Consumidor final')} · ${esc(U.pay)}${num ? ' · ' + esc(num) : ''}</p></div>${lines}<p class="note">${num ? (AUTH() ? 'Comprobante interno: no reemplaza la factura electrónica de ARCA. ' : 'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ') : ''}${U.pay === 'Cuenta corriente' ? 'Quedó cargado en la cuenta corriente.' : 'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close" autofocus>Nueva venta</button></div>`
+      `${mh('')}<div class="okhero"><div class="okc">${ic('check', 38)}</div><h2>${ccte ? 'Cargado a la cuenta corriente' : 'Venta cobrada'}</h2><div class="okt">${money(total)}</div><p class="small" style="margin:2px 0 0">${esc(cl ? cl.name : 'Consumidor final')} · ${esc(U.pay)}${num ? ' · ' + esc(num) : ''}</p>${vto ? `<div class="vto">Vuelto <b>${money(vto)}</b></div>` : ''}</div>${lines}<p class="note">${num ? (AUTH() ? 'Comprobante interno: no reemplaza la factura electrónica de ARCA. ' : 'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ') : ''}${U.pay === 'Cuenta corriente' ? 'Quedó cargado en la cuenta corriente.' : 'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close" autofocus>Nueva venta</button></div>`
+    );
+  },
+  anularventa(b, id, e, a) {
+    const s = S.sales.find(x => x.id === id);
+    if (!s || s.anulada || !puedeAnular() || esSena(s)) return;
+    const pr = s.items.some(i =>
+        i.k ? i.k.startsWith('p:') : S.products.some(p => p.name === i.name)
+      ),
+      ef = [
+        s.pay === 'Cuenta corriente'
+          ? s.ccNew
+            ? 'Se saca de la cuenta corriente del cliente.'
+            : 'Es una venta anterior a esta versión: revisá a mano la cuenta corriente del cliente.'
+          : `Sale ${money(s.total)} de la caja (${s.pay}), como egreso de hoy.`,
+        pr ? 'Los productos vuelven al stock.' : '',
+        s.chs ? 'Lo que se cobró de «Para cobrar» vuelve a quedar pendiente.' : ''
+      ].filter(Boolean);
+    modal(
+      `${mh('Anular venta')}<form data-form="anularventa" data-id="${s.id}"><p style="margin-top:0"><b>${money(s.total)}</b> · ${esc(saleWho(s))} · ${esc(s.pay)} · ${fmtS(s.date)} ${esc(s.time)}</p><label>Motivo<input name="why" list="motanul" required autocomplete="off" placeholder="Ej.: se cobró dos veces"><datalist id="motanul">${['Error al cobrar', 'Se cobró dos veces', 'Devolución', 'Cambio de producto'].map(x => `<option>${x}</option>`).join('')}</datalist></label><ul class="anulef">${ef.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="note">La venta no se borra: queda tachada como «Anulada», con tu nombre, la hora y el motivo.</p><div class="mf"><button type="button" class="btn" data-act="verventa" data-id="${s.id}">Volver</button><button class="btn pri">Anular venta</button></div></form>`
+    );
+  },
+  cambiarpago(b, id, e, a) {
+    const s = S.sales.find(x => x.id === id);
+    if (!s || s.anulada || s.pay === 'Cuenta corriente' || !puedeAnular()) return;
+    modal(
+      `${mh('Cambiar medio de pago')}<form data-form="cambiarpago" data-id="${s.id}"><p style="margin-top:0"><b>${money(s.total)}</b> · ${esc(saleWho(s))} · cobrada en <b>${esc(s.pay)}</b></p><label>Medio de pago correcto<select name="pay">${PAYS.filter(
+        p => p !== 'Cuenta corriente' && p !== s.pay
+      )
+        .map(p => `<option>${p}</option>`)
+        .join(
+          ''
+        )}</select></label><p class="note">La caja se corrige sola y queda registrado quién lo cambió.</p><div class="mf"><button type="button" class="btn" data-act="verventa" data-id="${s.id}">Volver</button><button class="btn pri">Cambiar</button></div></form>`
     );
   },
   libre(b, id, e, a) {
@@ -19661,19 +19861,37 @@ Object.assign(ACT, {
   verventa(b, id, e, a) {
     const s = S.sales.find(x => x.id === id);
     modal(
-      `${mh(s.doc || 'Venta sin comprobante')}<p>${fmt(s.date)} ${esc(s.time)} · ${esc(saleWho(s))} · ${esc(s.pay)}</p>${s.items.map(i => `<div class="row"><span>${esc(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}${i.desc ? `<span class="small" style="display:block">${esc(i.desc)} · antes ${money(i.base * i.qty)}</span>` : ''}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}${(s.adj || []).map(x => `<div class="row"><span>${esc(x.name)}</span><b>${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</b></div>`).join('')}<div class="total"><span>Total</span><b>${money(s.total)}</b></div><p class="note">En el sistema real acá se reenvía la factura por WhatsApp o email, o se hace una nota de crédito.</p><div class="mf"><button class="btn pri" data-act="close">Cerrar</button></div>`
+      `${mh(s.doc || 'Venta sin comprobante')}<p>${fmt(s.date)} ${esc(s.time)} · ${esc(saleWho(s))} · ${esc(s.pay)}</p>${s.items.map(i => `<div class="row"><span>${esc(i.name)}${i.qty > 1 ? ' ×' + i.qty : ''}${i.desc ? `<span class="small" style="display:block">${esc(i.desc)} · antes ${money(i.base * i.qty)}</span>` : ''}</span><b>${money(i.price * i.qty)}</b></div>`).join('')}${(s.adj || []).map(x => `<div class="row"><span>${esc(x.name)}</span><b>${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</b></div>`).join('')}<div class="total"><span>Total</span><b>${s.anulada ? `<s>${money(s.total)}</s>` : money(s.total)}</b></div>${s.anulada ? `<div class="anulbox"><b>Anulada</b> el ${fmtS(s.anulada.date)} a las ${esc(s.anulada.time)} por ${esc(s.anulada.who)}: ${esc(s.anulada.why)}</div>` : ''}${s.vuelto ? `<p class="small">Pagó con ${money(s.paga)} · vuelto ${money(s.vuelto)}</p>` : ''}${(s.payCambios || []).map(x => `<p class="small">Medio de pago cambiado de ${esc(x.de)} a ${esc(x.a)} · ${esc(x.who)}, ${fmtS(x.date)} ${esc(x.time)}</p>`).join('')}${s.anulada ? '' : '<p class="note">En el sistema real acá se reenvía la factura por WhatsApp o email, o se hace una nota de crédito.</p>'}<div class="mf">${!s.anulada && puedeAnular() && !esSena(s) ? `<button type="button" class="btn" data-act="anularventa" data-id="${s.id}" style="margin-right:auto">Anular venta</button>${s.pay !== 'Cuenta corriente' ? `<button type="button" class="btn" data-act="cambiarpago" data-id="${s.id}">Cambiar medio de pago</button>` : ''}` : ''}<button class="btn pri" data-act="close">Cerrar</button></div>`
     );
   },
   cerrarcaja(b, id, e, a) {
-    const c = cajaHoy(),
-      efe =
-        c.open.amount +
-        sum(
-          c.ms.filter(m => m.pay === 'Efectivo').map(m => (m.type === 'in' ? m.amount : -m.amount))
-        );
+    const c = cajaHoy();
+    if (!c.open || c.open.closed) return;
+    const efe = efeEsperado(c),
+      med = PAYS.filter(p => p !== 'Cuenta corriente')
+        .map(p => {
+          const x = c.ms.filter(m => m.pay === p);
+          return [
+            p,
+            sum(x.filter(m => m.type === 'in').map(m => m.amount)),
+            sum(x.filter(m => m.type === 'out').map(m => m.amount))
+          ];
+        })
+        .filter(x => x[1] || x[2]);
     modal(
-      `${mh('Cerrar caja')}<form data-form="cerrarcaja" data-exp="${efe}"><p>Según el sistema tendría que haber <b>${money(efe)}</b> en efectivo (fondo inicial + cobros en efectivo − pagos en efectivo).</p><label>Efectivo contado<input name="counted" type="number" min="0" value="${efe}" required></label><p class="note">Si hay diferencia queda registrada con tu nombre y la hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar caja</button></div></form>`
+      `${mh('Cerrar caja')}<form data-form="cerrarcaja" data-exp="${efe}"><table class="tbl cierre"><thead><tr><th>Medio de pago</th><th class="num">Entró</th><th class="num">Salió</th></tr></thead><tbody>${med.map(([p, i, o]) => `<tr><td>${esc(p)}</td><td class="num ok">${money(i)}</td><td class="num${o ? ' bad' : ''}">${o ? money(o) : '—'}</td></tr>`).join('') || '<tr><td colspan="3" class="small">Sin movimientos hoy.</td></tr>'}</tbody></table><p>En efectivo tendría que haber <b>${money(efe)}</b> (fondo inicial ${money(c.open.amount)} + cobros en efectivo − pagos en efectivo).</p><label>Efectivo contado<input name="counted" type="number" min="0" value="${efe}" required></label><p class="note">Si hay diferencia queda registrada con tu nombre y la hora.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cerrar caja</button></div></form>`
     );
+  },
+  reabrircaja(b, id, e, a) {
+    const o = cajaHoy().open;
+    if (!o || !o.closed || !can('venta')) return;
+    (o.cierres || (o.cierres = [])).push(o.closed);
+    log(`Reabrió la caja (estaba cerrada desde las ${o.closed.time})`);
+    delete o.closed;
+    o.reab = { time: nowT(), who: ME().name };
+    save();
+    render();
+    toast('Caja reabierta');
   },
   egreso(b, id, e, a) {
     modal(
@@ -22963,7 +23181,7 @@ document.addEventListener('submit', async e => {
     case 'cerrarcaja': {
       const exp = +f.dataset.exp,
         cnt = +fd.counted || 0;
-      S.cajaOpen[BR()].closed = { time: nowT(), counted: cnt, diff: cnt - exp, who };
+      S.cajaOpen[BR()].closed = { time: nowT(), counted: cnt, diff: cnt - exp, who, exp };
       log(`Cerró la caja: contó ${money(cnt)}, diferencia ${money(cnt - exp)}`);
       save();
       closeModal();
@@ -23214,6 +23432,75 @@ document.addEventListener('submit', async e => {
       toast('Turno pedido desde la app');
       break;
     }
+    case 'cobrok': {
+      const T = cartTot(),
+        paga = plata(fd.paga) || 0;
+      if (U.pay === 'Efectivo' && paga && paga < T.total) {
+        toast(`Faltan ${money(T.total - paga)}`);
+        break;
+      }
+      U.pagaCon = U.pay === 'Efectivo' ? paga : 0;
+      closeModal();
+      ACT.cobrar({ dataset: { ok: '1' } });
+      break;
+    }
+    case 'anularventa': {
+      const s = S.sales.find(x => x.id === f.dataset.id),
+        why = (fd.why || '').trim();
+      if (!s || s.anulada || !puedeAnular()) break;
+      if (!why) {
+        toast('Poné el motivo');
+        break;
+      }
+      anularVenta(s, why);
+      save();
+      closeModal();
+      render();
+      toast('Venta anulada');
+      break;
+    }
+    case 'cambiarpago': {
+      const s = S.sales.find(x => x.id === f.dataset.id),
+        np = fd.pay;
+      if (!s || s.anulada || !puedeAnular() || !PAYS.includes(np) || np === s.pay) break;
+      const c = cajaHoy(),
+        m = s.cashId && S.cash.find(x => x.id === s.cashId),
+        t = nowT();
+      if (m && m.date === TODAY && !(c.open && c.open.closed)) m.pay = np;
+      else {
+        const cc = `Cambio de medio de pago: venta ${s.doc || fmtS(s.date) + ' ' + s.time} (${saleWho(s)})`;
+        S.cash.push(
+          {
+            br: s.br || BR(),
+            id: uid(),
+            date: TODAY,
+            time: t,
+            type: 'out',
+            amount: s.total,
+            pay: s.pay,
+            concept: cc
+          },
+          {
+            br: s.br || BR(),
+            id: uid(),
+            date: TODAY,
+            time: t,
+            type: 'in',
+            amount: s.total,
+            pay: np,
+            concept: cc
+          }
+        );
+      }
+      (s.payCambios || (s.payCambios = [])).push({ de: s.pay, a: np, date: TODAY, time: t, who });
+      log(`Cambió el medio de pago de una venta de ${money(s.total)}: ${s.pay} → ${np}`);
+      s.pay = np;
+      save();
+      closeModal();
+      render();
+      toast('Medio de pago cambiado');
+      break;
+    }
     case 'libre': {
       const name = (fd.name || '').trim(),
         amt = plata(fd.amount);
@@ -23435,7 +23722,9 @@ document.addEventListener('submit', async e => {
         senaMonto: Math.max(0, Math.round(num(fd.senaMonto)) || 0),
         ahora: fd.ahora === 'no' ? 'no' : 'venta',
         libre: !!fd.libre,
-        doc: DOCS.includes(fd.doc) ? fd.doc : 'Sin comprobante'
+        doc: DOCS.includes(fd.doc) ? fd.doc : 'Sin comprobante',
+        confirmar: !!fd.confirmar,
+        anular: fd.anular === 'admin' ? 'admin' : 'venta'
       };
       U.doc = S.settings.cobro.doc;
       log('Actualizó la configuración de cobros y turnos');

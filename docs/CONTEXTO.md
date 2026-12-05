@@ -95,6 +95,15 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - **Cómo está guardado:** `S.settings.precios` = {grupos:[{id,name,pct,cats}], rec:{<medio>:pct}}; el cliente lleva `grupo`. En la venta, cada ítem lleva `base` (precio de lista) y `desc` ({src:'manual'|'cli', txt, pct|fix, why}); la venta lleva `adj` (descuentos y recargos del ticket). Funciones: `precCfg`, `cartPrecios`, `cartTot`, `precCfgHTML`. Prueba: `tests/precios.py`.
 - **Promociones con fecha (0.22.0):** `precios.promos` = [{id, name, k ('p:id' | 's:id' | 'cat:Nombre', con 'cat:Servicios' = todos los servicios), pct o fix, desde, hasta ('' = sin fin)}]. Precio final (`fix`) solo para un producto o servicio, no para una categoría, y no se aplica sobre cargos ya hechos (pueden tener la seña descontada). Se arman desde Productos y stock («Promociones») o desde Configuración. Funciones: `promoOn`, `promoPrecio`, `promosHTML`; en el ticket `desc.src = 'promo'`.
 
+### Mostrador, caja y ventas (decidido con Lucas el 5/12/2026, versiones 0.27.0 y 0.28.0)
+- **Las ventas no se editan ni se borran: se anulan.** Con motivo, quién y cuándo, y todo vuelve atrás solo: egreso en caja, stock, cargos otra vez pendientes, y en cuenta corriente se quitan los cargos (o se pone uno negativo si ya se habían pagado). Para corregir: anular y volver a hacer. La única edición permitida es cambiar el medio de pago: si es de hoy con la caja abierta se corrige el movimiento; si no, se agrega un par egreso/ingreso de hoy. Quién puede: `cobroCfg().anular` ('venta' o 'admin').
+- Las señas (`esSena`) no se anulan desde la venta: se manejan desde el turno.
+- La caja se puede reabrir el mismo día (`o.cierres` guarda los cierres anteriores, `o.reab` quién reabrió). Vender con la caja cerrada o sin abrir no se bloquea: la franja de arriba del mostrador (`cajaFranja`) lo avisa.
+- Confirmar el cobro (`cobroConfirmar`, form 'cobrok') viene prendido y la vete lo puede apagar (`cobroCfg().confirmar`). En efectivo pide «Paga con» y guarda `paga`/`vuelto` en la venta.
+- **Qué guarda la venta para poder anularla:** `items[].k` (clave del renglón), `cashId` (movimiento de caja), `chs` (cargos que cobró), `ccNew` (cargos que creó en cuenta corriente), `anulada` {date, time, who, why}, `payCambios`. Las ventas anteriores a 0.28.0 no tienen esos datos: el stock se devuelve buscando por nombre y la cuenta corriente hay que revisarla a mano.
+- Monto a mano: renglones con clave 'x:…', sin grupo ni promoción. Comprobante por defecto «Sin comprobante» (`cobroCfg().doc`).
+- Referencias: de MyVete solo se sabe lo público (caja con ingresos, egresos y cierre diario; la venta puede salir de la «comanda» del veterinario). El resto sigue lo habitual en sistemas de comercio.
+
 ### Avisos y emails
 - **Recordatorios por email:**
   - Turnos, vacunas y desparasitaciones, el día anterior.

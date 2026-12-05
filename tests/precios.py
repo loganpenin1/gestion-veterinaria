@@ -76,7 +76,7 @@ with sync_playwright() as p:
     captura(A, 'precios_ticket.png')
     A.locator('section.panel:has(h2:text-is("Ticket"))').screenshot(path=os.path.join(SALIDA, 'precios_ticket_panel.png'))
     n0 = E("window.__T.S.sales.length")
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(400)
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400)
     s = E("window.__T.S.sales[window.__T.S.sales.length-1]")
     ok(E("window.__T.S.sales.length") == n0 + 1 and s['total'] == tot, f'total cobrado: subtotal {sub} − 10% + recargo 10% = {tot} ({s["total"]})')
     ok(len(s.get('adj', [])) == 2 and s['items'][0].get('base') == prod['price'], 'la venta guarda los descuentos y el precio de lista')
@@ -106,7 +106,7 @@ with sync_playwright() as p:
     ticket(cart, pay='Cuenta corriente')
     A.click('[data-act=cartadj]'); A.wait_for_selector('form[data-form=cartadj]')
     A.fill('form[data-form=cartadj] [name=amt]', '500'); A.click('form[data-form=cartadj] .btn.pri'); A.wait_for_timeout(300)
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(400); A.keyboard.press('Escape')
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400); A.keyboard.press('Escape')
     deuda = E("window.__T.S.charges.filter(c=>c.clientId==='pc1'&&!c.paid).reduce((t,c)=>t+c.amount,0)")
     ok(deuda == prod['price'] * 2 + esp[1] - 500, f'a cuenta corriente queda lo cobrado menos el descuento ({deuda})')
 

@@ -1,5 +1,6 @@
 # Mostrador: renglón con monto a mano (desde el ticket o desde una búsqueda sin resultados; la vete lo puede apagar), cartel grande de venta
-# cobrada, «Últimas ventas» con la recién hecha resaltada, y «Registrar ingreso» en la caja.
+# cobrada (antes, confirmar con vuelto), «Últimas ventas», caja (franja, ingreso, cerrar por medio de pago, reabrir),
+# anular ventas y cambiar el medio de pago.
 # Uso: python tests/mostrador.py   (modo local, sin nube)
 import sys, os
 from playwright.sync_api import sync_playwright
@@ -46,7 +47,15 @@ with sync_playwright() as p:
 
     # 3) cobrar: cartel grande y registro abajo
     n0 = E("window.__T.S.sales.length"); c0 = E("window.__T.S.cash.length")
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(500)
+    A.click('[data-act=cobrar]'); A.wait_for_selector('form[data-form=cobrok]')
+    ok(E("window.__T.S.sales.length") == n0 and '15.500' in A.inner_text('form[data-form=cobrok]'), 'antes de cobrar pide confirmar, con el total')
+    A.fill('#pagacon', '10000'); A.wait_for_timeout(100)
+    ok('Faltan' in A.inner_text('#vuelto'), 'si paga con menos, avisa cuánto falta')
+    A.fill('#pagacon', '20.000'); A.wait_for_timeout(100)
+    ok('4.500' in A.inner_text('#vuelto'), 'paga con $20.000: vuelto $4.500')
+    A.locator('.modal').screenshot(path=os.path.join(SALIDA, 'mostrador_confirmar.png'))
+    A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(500)
+    ok('4.500' in A.inner_text('.okhero') and E("window.__T.S.sales[window.__T.S.sales.length-1].vuelto") == 4500, 'el cartel de venta cobrada muestra el vuelto y queda guardado')
     ok(A.locator('.okhero').count() == 1 and 'Venta cobrada' in A.inner_text('.okhero') and '15.500' in A.inner_text('.okhero'), 'al cobrar sale el cartel grande «Venta cobrada $ 15.500»')
     A.locator('.modal').screenshot(path=os.path.join(SALIDA, 'mostrador_cobrada.png'))
     ok(E("window.__T.S.sales.length") == n0 + 1 and E("window.__T.S.cash.length") == c0 + 1, 'quedó la venta y entró a la caja')
@@ -73,7 +82,7 @@ with sync_playwright() as p:
     E("location.hash='mostrador'"); A.wait_for_timeout(300)
     ok(A.input_value('#doc') == 'Factura C', 'si la vete elige «Factura C», el mostrador viene con esa')
     A.select_option('#doc', 'Factura B'); E("window.__T.U.cart=[{k:'x:zz',name:'Prueba',price:100,qty:1}];window.__T.render()"); A.wait_for_timeout(200)
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(400); A.click('.modal .btn.pri'); A.wait_for_timeout(300)
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400); A.click('.modal .btn.pri'); A.wait_for_timeout(300)
     ok(E("window.__T.S.sales[window.__T.S.sales.length-1].doc").startswith('Factura B') and A.input_value('#doc') == 'Factura C', 'se puede cambiar en una venta y después vuelve al de la vete')
 
     # 4) caja: registrar ingreso
@@ -84,6 +93,61 @@ with sync_playwright() as p:
     m = E("window.__T.S.cash[window.__T.S.cash.length-1]")
     ok(m['type'] == 'in' and m['amount'] == 5000 and m['concept'] == 'Cambio para la caja', 'la caja registra un ingreso a mano')
     ok('Cambio para la caja' in A.inner_text('table.tbl'), 'el ingreso se ve en los movimientos')
+    ok(A.locator('a.btn[href="#mostrador"]').count() == 1, 'en la caja está «Ir al mostrador»')
+
+    # 5) franja de la caja en el mostrador: abrir, cerrar (con lo de cada medio) y reabrir
+    E("location.hash='mostrador'"); A.wait_for_timeout(300)
+    if 'sin abrir' in A.inner_text('.cajafr'):
+        A.click('.cajafr [data-act=abrircaja]'); A.wait_for_selector('form[data-form=abrircaja]')
+        A.click('form[data-form=abrircaja] .btn.pri'); A.wait_for_timeout(300)
+    elif 'cerrada' in A.inner_text('.cajafr'):
+        A.click('.cajafr [data-act=reabrircaja]'); A.wait_for_timeout(300)
+    ok('Caja abierta desde' in A.inner_text('.cajafr'), 'arriba del mostrador se ve «Caja abierta desde… · en efectivo debería haber…»')
+    A.locator('.cajafr').screenshot(path=os.path.join(SALIDA, 'mostrador_franja.png'))
+    A.click('.cajafr [data-act=cerrarcaja]'); A.wait_for_selector('form[data-form=cerrarcaja]')
+    ok(A.locator('.cierre tbody tr').count() >= 1 and 'Efectivo' in A.inner_text('.cierre'), 'al cerrar muestra lo que entró y salió por cada medio de pago')
+    A.locator('.modal').screenshot(path=os.path.join(SALIDA, 'mostrador_cierre.png'))
+    A.click('form[data-form=cerrarcaja] .btn.pri'); A.wait_for_timeout(300)
+    ok('Caja cerrada' in A.inner_text('.cajafr') and A.locator('.cajafr [data-act=reabrircaja]').count() == 1, 'cerrada: la franja avisa y ofrece «Reabrir caja»')
+    A.click('.cajafr [data-act=reabrircaja]'); A.wait_for_timeout(300)
+    ok('Caja abierta desde' in A.inner_text('.cajafr') and E("(()=>{const S=window.__T.S;return Object.values(S.cajaOpen).some(o=>o&&o.cierres&&o.cierres.length===1&&!o.closed)})()"), 'se reabre y el cierre anterior queda guardado')
+
+    # 6) anular: vuelve el stock, sale la plata de la caja y lo cobrado vuelve a «Para cobrar»
+    pr = E("(()=>{const p=window.__T.S.products.find(p=>!p.off&&p.stock>3&&p.price>0);return {id:p.id,name:p.name,price:p.price,stock:p.stock}})()")
+    E("window.__T.S.charges.push({id:'chA',clientId:'mc1',petId:'',date:new Date().toISOString().slice(0,10),concept:'Consulta · Prueba',amount:9000,paid:false})")
+    E(f"(()=>{{const U=window.__T.U;U.saleClient='mc1';U.pay='Efectivo';U.cartAdj=null;U.cart=[{{k:'p:{pr['id']}',name:{repr(pr['name'])},price:{pr['price']},qty:2}},{{k:'c:chA',name:'Consulta · Prueba',price:9000,qty:1}}]}})()")
+    E("window.__T.render()"); A.wait_for_timeout(200)
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400); A.click('.modal .btn.pri'); A.wait_for_timeout(300)
+    sv = E("window.__T.S.sales[window.__T.S.sales.length-1]")
+    ok(E(f"window.__T.S.products.find(p=>p.id==='{pr['id']}').stock") == pr['stock'] - 2 and E("window.__T.S.charges.find(c=>c.id==='chA').paid"), 'venta con producto y una consulta pendiente: baja el stock y la consulta queda pagada')
+    c0 = E("window.__T.S.cash.length")
+    A.locator('#ultventas .vrow.nueva [data-act=verventa]').click(); A.wait_for_selector('.modal [data-act=anularventa]')
+    A.click('.modal [data-act=anularventa]'); A.wait_for_selector('form[data-form=anularventa]')
+    A.locator('.modal').screenshot(path=os.path.join(SALIDA, 'mostrador_anular.png'))
+    A.click('form[data-form=anularventa] .btn.pri'); A.wait_for_timeout(200)
+    ok(not E(f"window.__T.S.sales.find(s=>s.id==='{sv['id']}').anulada"), 'sin motivo no anula')
+    A.fill('form[data-form=anularventa] [name=why]', 'Se cobró dos veces'); A.click('form[data-form=anularventa] .btn.pri'); A.wait_for_timeout(400)
+    s2 = E(f"window.__T.S.sales.find(s=>s.id==='{sv['id']}')")
+    ok(s2['anulada']['why'] == 'Se cobró dos veces', 'la venta queda marcada como anulada, con el motivo')
+    ok(E(f"window.__T.S.products.find(p=>p.id==='{pr['id']}').stock") == pr['stock'], 'los productos vuelven al stock')
+    m = E("window.__T.S.cash[window.__T.S.cash.length-1]")
+    ok(E("window.__T.S.cash.length") == c0 + 1 and m['type'] == 'out' and m['amount'] == sv['total'], f'sale de la caja el total ({sv["total"]}) como egreso')
+    ok(E("window.__T.S.charges.find(c=>c.id==='chA').paid") is False, 'la consulta vuelve a quedar para cobrar')
+    ok(A.locator(f'#ultventas .vrow.anul').count() >= 1, 'en «Últimas ventas» se ve tachada')
+    A.locator('#ultventas').screenshot(path=os.path.join(SALIDA, 'mostrador_ultimas_anulada.png'))
+
+    # 7) cambiar el medio de pago de la venta del collar (hoy, caja abierta: se corrige el movimiento)
+    sc = E("window.__T.S.sales.find(s=>s.items.some(i=>i.name==='Collar de cuero'))")
+    E(f"window.__T.U.lastSale=''"); E("window.__T.render()")
+    A.locator(f'[data-act=verventa][data-id="{sc["id"]}"]').first.click(); A.wait_for_selector('.modal [data-act=cambiarpago]')
+    A.click('.modal [data-act=cambiarpago]'); A.wait_for_selector('form[data-form=cambiarpago]')
+    A.select_option('form[data-form=cambiarpago] [name=pay]', 'Débito'); A.click('form[data-form=cambiarpago] .btn.pri'); A.wait_for_timeout(300)
+    ok(E(f"window.__T.S.sales.find(s=>s.id==='{sc['id']}').pay") == 'Débito' and E(f"window.__T.S.cash.find(m=>m.id==='{sc['cashId']}').pay") == 'Débito', 'cambiar a Débito corrige la venta y el movimiento de caja')
+
+    # 8) la vete puede dejar anular solo para administración
+    E("window.__T.S.settings.cobro.anular='admin'; const u=window.__T.S.users.find(u=>u.id===window.__T.U.uid); u.perms=['venta']")
+    A.locator(f'[data-act=verventa][data-id="{sc["id"]}"]').first.click(); A.wait_for_timeout(300)
+    ok(A.locator('.modal [data-act=anularventa]').count() == 0, 'con «Solo administración», quien solo cobra no ve «Anular venta»')
     b.close()
 
 ok(not errs, 'sin errores de JavaScript ' + ('; '.join(errs) if errs else ''))

@@ -79,7 +79,7 @@ with sync_playwright() as p:
     precio = E("window.__T.S.services.find(s=>s.name==='Consulta').price")
     linea = E("window.__T.U.cart.map(l=>l.price*l.qty)")
     ok(E("location.hash") == '#mostrador' and linea == [precio - 5000], f'el mostrador tiene la consulta con la seña descontada ({linea})')
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(400); A.keyboard.press('Escape')
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400); A.keyboard.press('Escape')
     ok(pago(P1) == 'pagado', 'estado: Pagado')
 
     # 5) Agenda: el turno pagado tiene la marca $
@@ -143,7 +143,7 @@ with sync_playwright() as p:
     sid = E("window.__T.S.services.find(s=>s.name==='Baño y corte').id")
     E(f"(()=>{{const U=window.__T.U;U.saleClient='{cli4}';U.cart=[{{k:'s:{sid}',name:'Baño y corte',price:28000,qty:1}}];U.pay='Efectivo'}})()")
     E("location.hash='mostrador'"); A.wait_for_timeout(300); E("window.__T.render()"); A.wait_for_timeout(200)
-    A.click('[data-act=cobrar]'); A.wait_for_timeout(400); A.keyboard.press('Escape')
+    A.click('[data-act=cobrar]'); A.click('form[data-form=cobrok] .btn.pri'); A.wait_for_timeout(400); A.keyboard.press('Escape')
     ok(pago(P4) == 'pagado', 'vender el mismo servicio suelto en el mostrador deja el turno pagado')
     b.close()
 

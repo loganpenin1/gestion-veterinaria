@@ -119,7 +119,7 @@ python tests/sala.py           # sala de espera: botón en la ficha y «Pasar a 
 python tests/cobro_turno.py    # cobro por turno: seña, «Cobrar», cartel verde en la ficha, sin cobro doble
 python tests/precios.py        # precios especiales: grupos de clientes, descuento por renglón y del ticket, recargo por medio de pago, promociones con fecha
 python tests/inicio_mostrador.py # cuadro y sección «Mostrador» del inicio: lo ve quien cobra (recepción sí, vet no), «Cobrar» abre el mostrador
-python tests/mostrador.py       # mostrador: monto a mano (se puede apagar), comprobante por defecto, «Venta cobrada», últimas ventas, ingreso en caja
+python tests/mostrador.py       # mostrador: monto a mano, comprobante, confirmar con vuelto, «Venta cobrada», últimas ventas, franja de caja, cerrar y reabrir, anular, cambiar medio de pago
 python tests/formato.py --revisar # index.html en renglones cortos (sin --revisar, los reacomoda)
 ```
 - La base falsa está en `tests/fixtures/mockdb.json`: vete `demo`, usuario `vet1` / `prueba123`, soporte `admin` / `soporte123`. Son datos inventados.

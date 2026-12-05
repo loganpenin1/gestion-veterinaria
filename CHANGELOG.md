@@ -2,6 +2,24 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.28.0 — 5 de diciembre de 2026
+- **La caja, a la vista en el mostrador:** arriba del mostrador hay una franja con el estado de la caja.
+  - Abierta: desde qué hora y cuánto efectivo debería haber, con «Ver caja» y «Cerrar caja».
+  - Sin abrir: lo avisa, con «Abrir caja».
+  - Cerrada: lo avisa, con «Reabrir caja».
+- **Reabrir la caja:** si se cerró y después se sigue cobrando, se puede reabrir el mismo día y volver a cerrar. El cierre anterior queda guardado con quién y a qué hora.
+- **Cerrar caja con el detalle por medio de pago:** al cerrar se ve cuánto entró y salió en efectivo, débito, crédito, transferencia y Mercado Pago, además del efectivo que tendría que haber.
+- En la pantalla Caja, botón «Ir al mostrador».
+- **Confirmar antes de cobrar:** al tocar «Cobrar» aparece el resumen (total, cliente, medio, comprobante y renglones) y el botón «Confirmar cobro».
+  - En efectivo pide «Paga con» y calcula el vuelto, o avisa cuánto falta. El vuelto también sale en el cartel de venta cobrada.
+  - La vete lo puede apagar en Configuración → Veterinaria → Cobros y turnos.
+- **Anular ventas:** desde «Ver» en Últimas ventas o en el Historial de ventas, «Anular venta» con motivo.
+  - La venta no se borra: queda tachada como «Anulada», con quién, cuándo y por qué, y no cuenta en los totales.
+  - Todo vuelve atrás solo: sale la plata de la caja como egreso, los productos vuelven al stock, y lo que se había cobrado de «Para cobrar» vuelve a quedar pendiente. En cuenta corriente, se saca de la cuenta.
+  - Las señas no se anulan desde acá; se manejan desde el turno.
+- **Cambiar el medio de pago de una venta** (por ejemplo, se marcó efectivo y era débito). La caja se corrige sola y queda registrado.
+- Quién puede anular y cambiar el medio de pago: por defecto, quienes tienen permiso de cobros y caja. La vete puede dejarlo solo para administración.
+
 ## 0.27.1 — 5 de diciembre de 2026
 - El precio a mano de «Agregar para cobrar» (al guardar una consulta) respeta la opción de la vete «Permitir cobrar un monto a mano». Si está apagada, el campo no aparece y se cobra el precio de la lista.
 
