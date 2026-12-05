@@ -6057,7 +6057,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.19.0';
+const APP_VER = '0.19.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -17271,17 +17271,33 @@ Object.assign(ACT, {
   },
   sala(b, id, e, a) {
     const pp = b && b.dataset.pet,
-      ya = pp && enSala(pp);
-    if (ya) return toast(`${pet(pp).name} ya está en la sala con el número ${ya.n}`);
+      ya = pp && enSala(pp),
+      pn = pp ? esc(pet(pp).name) : '',
+      kv = (k, v) => `<div class="kv"><span class="small">${k}</span><b>${v}</b></div>`;
+    // ya está esperando: dónde está y qué se puede hacer
+    if (ya) {
+      const llamado = ya.status === 'llamado',
+        m = waitMin(ya.arrived);
+      return modal(
+        `${mh('En la sala de espera')}<p style="margin-top:0"><b>${pn}</b> ya está en la sala de espera.</p>${kv('Número', ya.n)}${kv('Llegó', `${esc(ya.arrived)} · ${m < 1 ? 'recién' : `hace ${m} min`}`)}${kv('Motivo', esc(ya.reason || '—'))}${kv('Lo atiende', esc(colName(ya.col) || '—'))}${kv('Estado', llamado ? 'Llamado al consultorio' : 'Esperando')}<div class="mf"><button type="button" class="btn" data-act="qquitar" data-id="${ya.id}">Sacar de la sala</button><button type="button" class="btn" data-act="close">Cerrar</button>${llamado ? (canClin() ? `<button type="button" class="btn pri" data-act="qatender" data-id="${ya.id}">Atender</button>` : '') : `<button type="button" class="btn pri" data-act="llamar" data-id="${ya.id}">Llamar</button>`}</div>`
+      );
+    }
+    // tiene turno hoy y todavía no llegó: se pasa a la sala con su turno
+    const ap = pp && (ordHoy(pp) || {}).ap;
+    if (ap)
+      return modal(
+        `${mh('Pasar a la sala de espera')}<p style="margin-top:0"><b>${pn}</b> todavía no está en la sala de espera. Tiene turno hoy:</p>${kv('Hora', esc(ap.start))}${kv('Motivo', esc(ap.type || '—'))}${kv('Lo atiende', esc(colName(ap.col) || '—'))}<p class="note">Se le asigna el número ${nextTicket(true)}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button type="button" class="btn pri" data-act="st" data-id="${ap.id}" data-s="sala">Llegó: pasar a la sala</button></div>`
+      );
     modal(
-      `${mh('Agregar a la sala de espera')}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick(pp)}</label><label>Motivo<input name="reason" required value="${esc((b && b.dataset.reason) || '')}" placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols()
+      `${mh(pp ? 'Pasar a la sala de espera' : 'Agregar a la sala de espera')}${pp ? `<p style="margin-top:0"><b>${pn}</b> todavía no está en la sala de espera.</p>` : ''}<form data-form="sala"><div class="fg"><label class="full">Paciente${petPick(pp)}</label><label>Motivo<input name="reason" required value="${esc((b && b.dataset.reason) || '')}" placeholder="Consulta, vacuna, control…"></label><label>Lo atiende<select name="col">${cols()
         .map(c => `<option value="${c.id}">${esc(c.name)}</option>`)
         .join(
           ''
-        )}</select></label></div><p class="note">Se le asigna el número ${nextTicket(true)}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar</button></div></form>`
+        )}</select></label></div><p class="note">Se le asigna el número ${nextTicket(true)}.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${pp ? 'Pasar a la sala' : 'Agregar'}</button></div></form>`
     );
   },
   llamar(b, id, e, a) {
+    closeModal();
     const q = S.queue.find(x => x.id === id);
     q.status = 'llamado';
     log(`Llamó a ${pet(q.petId).name} (Nº ${q.n})`);
@@ -17290,6 +17306,7 @@ Object.assign(ACT, {
     toast(`Número ${q.n}: ${pet(q.petId).name} al consultorio`);
   },
   qatender(b, id, e, a) {
+    closeModal();
     const q = S.queue.find(x => x.id === id);
     U.fromQueue = id;
     U.fromAppt = q.apptId || null;
@@ -17331,6 +17348,7 @@ Object.assign(ACT, {
     );
   },
   qquitar(b, id, e, a) {
+    closeModal();
     const q = S.queue.find(x => x.id === id);
     S.queue = S.queue.filter(x => x.id !== id);
     if (q.apptId) {

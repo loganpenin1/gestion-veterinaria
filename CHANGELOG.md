@@ -2,6 +2,12 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.19.1 — 5 de diciembre de 2026
+- **«Sala de espera» en la ficha, más claro:** al tocarlo siempre sale un cartel que dice si la mascota está o no en la sala.
+  - Si ya está: muestra su número, a qué hora llegó, el motivo, quién la atiende y si está esperando o ya la llamaron, con los botones «Llamar» (o «Atender»), «Sacar de la sala» y «Cerrar».
+  - Si tiene turno hoy y todavía no llegó: muestra el turno y el botón «Llegó: pasar a la sala», que la pasa a la sala unida a su turno.
+  - Si no está y no tiene turno: «Pasar a la sala de espera», con motivo y quién la atiende, como antes.
+
 ## 0.19.0 — 5 de diciembre de 2026
 - **Cobro por turno:** cada turno (y cada paciente que se agrega a la sala sin turno) muestra si está «Sin cobrar», con «Seña», «Para cobrar» o «Pagado». Se ve en la agenda (marca $), en la sala de espera y en la ficha.
 - **Cobrar antes de la atención:** botón «Cobrar» en el turno (agenda, sala de espera y ficha). Lleva al mostrador con lo del turno listo y la seña descontada. Si en el mostrador se vende suelto el mismo servicio de un turno de hoy de ese cliente, el turno también queda pagado.
