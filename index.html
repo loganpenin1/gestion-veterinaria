@@ -5448,6 +5448,46 @@ button.turn:hover b {
   font-size: 15px;
   overflow-wrap: anywhere;
 }
+.otras {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.otras .pplab {
+  margin-bottom: 4px;
+}
+.otra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.otra:hover {
+  background: var(--soft);
+}
+.otrach {
+  font-size: 20px;
+  opacity: 0.5;
+}
+.otra > span:nth-child(2) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.otras .lnk {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .nturn {
   display: grid;
   gap: 1px;
@@ -6242,7 +6282,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.28.0';
+const APP_VER = '0.29.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -9013,7 +9053,8 @@ V.cliente = () => {
     .filter(s => s.clientId === c.id)
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time))
     .slice(0, 10);
-  return `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>
+  const vuelve = U.cliBack && pet(U.cliBack);
+  return `${vuelve ? `<button class="back" data-act="ficha" data-id="${vuelve.id}">‹ Volver a la historia clínica de ${esc(vuelve.name)}</button>` : `<button class="back" data-act="go" data-v="pacientes">‹ Clientes y mascotas</button>`}
   <div class="fhead"><div><span class="sp">Cliente${c.since ? ' desde ' + fmt(c.since) : ''}</span><h1 style="margin-top:6px">${esc(c.name)}</h1>${grupoDe(c) ? `<p style="margin:4px 0 0">${pill([grupoDe(c).name + ' · ' + grupoTxt(grupoDe(c)), 'info'])}</p>` : ''}<p class="sub">DNI ${esc(c.dni || '—')} · ${esc(c.tel)}${c.email ? ' · ' + esc(c.email) : ''}${c.zona ? ' · ' + esc(c.zona) : ''}</p></div>
   <div class="acts"><a class="btn" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic}.`)}" target="_blank" rel="noopener">WhatsApp</a>${FEAT.sms ? `<button class="btn" data-act="msg" data-id="${c.id}">SMS o email</button>` : c.email && mailAvail() ? `<button class="btn" data-act="msg" data-id="${c.id}">Email</button>` : ''}<button class="btn" data-act="editcli" data-id="${c.id}">Editar datos</button><button class="btn pri" data-act="addpet" data-id="${c.id}">Agregar mascota</button></div></div>
   <div class="cols2"><div class="stackv">
@@ -9084,7 +9125,7 @@ V.ficha = () => {
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni || '—')}${c.zona ? ' · ' + esc(c.zona) : ''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email ? `<div class="small">${esc(c.email)}</div>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a>${sal > 0 && can('venta') ? `<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar ${money(sal)}</button>` : ''}</div>
       ${can('venta') ? `<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal > 0 ? pill([money(sal) + ' a cobrar', 'bad']) : sal < 0 ? pill([money(-sal) + ' a favor', 'ok']) : pill(['Al día', 'ok'])}</div>` : ''}
-      ${others.length ? `<div class="row"><span>Otras mascotas</span><span>${others.map(o => `<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>` : ''}
+      <div class="otras">${others.length ? `<div class="pplab">Otras mascotas de ${esc(c.name.split(' ')[0])}</div>${others.map(o => `<button class="otra" data-act="ficha" data-id="${o.id}">${avatar(o, 30)}<span><b>${esc(o.name)}</b><span class="small">${esc([o.sp, o.dead ? 'fallecido' : age(o.birth)].filter(Boolean).join(' · '))}</span></span><span class="otrach">›</span></button>`).join('')}` : ''}<button class="lnk small" data-act="addpet" data-id="${c.id}">${ic('plus', 14)} Agregar otra mascota</button></div>
       ${next.length ? `<div class="kv"><span class="small">Próximos turnos</span>${next.map(a => `<div class="nturn"><b>${a.date === TODAY ? 'Hoy' : fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('')}</div>` : ''}</section>
   </aside>
   <div class="hcol"><section class="panel hc">
@@ -12421,6 +12462,7 @@ const toThumb = file =>
 function openCliente(id) {
   const g = $('#gq');
   if (g) g.value = '';
+  U.cliBack = U.view === 'ficha' && U.petId ? U.petId : null;
   U.clientId = id;
   U.view = 'cliente';
   closeModal();

@@ -2,6 +2,11 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.29.0 — 5 de diciembre de 2026
+
+- **Otras mascotas del dueño en la historia clínica:** en el recuadro «Dueño» aparecen las demás mascotas, con foto, especie y edad, y se abren con un toque. También está «Agregar otra mascota», aunque sea la única.
+- **Volver desde el perfil del dueño:** si entrás al dueño desde la historia clínica de una mascota, el botón de arriba dice «Volver a la historia clínica de…» y te lleva de nuevo ahí, en vez de a la lista de clientes.
+
 ## 0.28.0 — 5 de diciembre de 2026
 - **La caja, a la vista en el mostrador:** arriba del mostrador hay una franja con el estado de la caja.
   - Abierta: desde qué hora y cuánto efectivo debería haber, con «Ver caja» y «Cerrar caja».
