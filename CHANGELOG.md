@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.25.0 — 5 de diciembre de 2026
+- **Sección «Mostrador» en el inicio**, abajo de «Para resolver hoy», para quien cobra (recepción, administración, facturación). Lista los clientes con algo para cobrar, qué es y cuánto, con el botón «Cobrar» que abre el mostrador con todo cargado. Arriba tiene «Nueva venta». Los veterinarios y enfermería no la ven.
+- **Cuadros del inicio en colores suaves (pastel) por defecto** para los usuarios nuevos. Quien ya eligió su estilo lo mantiene, y cada uno lo puede cambiar en Configuración → Apariencia.
+
 ## 0.24.0 — 5 de diciembre de 2026
 - **Cuadro «Mostrador» en el inicio:** viene prendido para quien cobra (recepción, administración, facturación). Muestra cuántos clientes tienen algo para cobrar y cuánto suman, y al tocarlo lleva al mostrador. Los veterinarios y enfermería no lo ven.
 - A quien ya tenía sus cuadros acomodados le aparece al lado de «Ventas de hoy». Se puede apagar o mover como los demás, desde la apariencia.

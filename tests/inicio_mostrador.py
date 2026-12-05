@@ -1,4 +1,4 @@
-# Cuadro «Mostrador» en el inicio: viene prendido, lo ve quien cobra (permiso «venta», por ejemplo recepción), lleva al mostrador
+# Cuadro y sección «Mostrador» en el inicio: viene prendido, lo ve quien cobra (permiso «venta», por ejemplo recepción), lleva al mostrador
 # y a quien ya tenía sus cuadros guardados le aparece al lado de «Ventas de hoy».
 # Uso: python tests/inicio_mostrador.py   (modo local, sin nube)
 import sys, os
@@ -29,8 +29,15 @@ with sync_playwright() as p:
     deben = E("(()=>{const by={};for(const c of window.__T.S.charges.filter(x=>!x.paid))by[c.clientId]=(by[c.clientId]||0)+c.amount;return Object.values(by).filter(v=>v>0).length})()")
     ok(t.locator('.tn').inner_text().strip() == str(deben), f'muestra cuántos tienen algo para cobrar ({deben})')
     A.locator('.tiles').screenshot(path=os.path.join(SALIDA, 'inicio_mostrador.png'))
-    t.click(); A.wait_for_timeout(300)
-    ok(E("location.hash") == '#mostrador', 'tocarlo lleva al mostrador')
+    sec = A.locator('#mostradorini')
+    ok(sec.count() == 1 and sec.locator('[data-act=cobrarcli]').count() == deben, 'la sección «Mostrador» lista las cuentas para cobrar, con «Cobrar»')
+    sec.screenshot(path=os.path.join(SALIDA, 'inicio_mostrador_seccion.png'))
+    cid = sec.locator('[data-act=cobrarcli]').first.get_attribute('data-id')
+    sec.locator('[data-act=cobrarcli]').first.click(); A.wait_for_timeout(500)
+    ok(E("location.hash") == '#mostrador' and E("window.__T.U.saleClient") == cid and E("window.__T.U.cart.length") > 0, '«Cobrar» abre el mostrador con lo de ese cliente en el ticket')
+    E("location.hash='inicio'"); A.wait_for_timeout(300)
+    A.locator('.tile[data-id=mostrador]').click(); A.wait_for_timeout(300)
+    ok(E("location.hash") == '#mostrador', 'tocar el cuadro lleva al mostrador')
 
     # preferencias guardadas de antes, sin el cuadro: aparece al lado de «Ventas de hoy»
     E("""(()=>{const u=window.__T.S.users.find(u=>u.id===window.__T.U.uid);u.prefs.tiles=u.prefs.tiles.filter(t=>t.id!=='mostrador');window.__T.prefsFromUser(u)})()""")
@@ -40,12 +47,12 @@ with sync_playwright() as p:
     # recepción (permisos del rol, sin cambios) lo ve
     E("""(()=>{const S=window.__T.S,U=window.__T.U;const u=S.users.find(u=>u.id===U.uid);delete u.perms;u.role='rec';location.hash='inicio';window.__T.render()})()""")
     A.wait_for_timeout(300)
-    ok(A.locator('.tile[data-id=mostrador]').count() == 1, 'recepción lo ve')
+    ok(A.locator('.tile[data-id=mostrador]').count() == 1 and A.locator('#mostradorini').count() == 1, 'recepción ve el cuadro y la sección')
 
     # un usuario sin permiso de cobrar no lo ve
     E("""(()=>{const S=window.__T.S,U=window.__T.U;const u=S.users.find(u=>u.id===U.uid);u.perms=['clin'];location.hash='inicio';window.__T.render()})()""")
     A.wait_for_timeout(300)
-    ok(A.locator('.tile[data-id=mostrador]').count() == 0 and A.locator('.tile').count() > 0, 'sin permiso de cobrar no aparece')
+    ok(A.locator('.tile[data-id=mostrador]').count() == 0 and A.locator('#mostradorini').count() == 0 and A.locator('.tile').count() > 0, 'sin permiso de cobrar no aparecen')
     b.close()
 
 ok(not errs, 'sin errores de JavaScript ' + ('; '.join(errs) if errs else ''))

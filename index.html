@@ -1867,6 +1867,11 @@ label {
   color: var(--ok);
   background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
+.mini1 {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .cfgh3 {
   font-size: 16px;
   margin: 14px 0 6px;
@@ -6062,7 +6067,7 @@ const DEFAULT_P = () => ({
   accent: '#6B2FA3',
   side: 'color',
   menu: 'desplegable',
-  tileStyle: 'colores',
+  tileStyle: 'suaves',
   density: 'comoda',
   font: 'normal',
   tiles: TILES.map(([id, , color, on]) => ({ id, color, on })),
@@ -6133,7 +6138,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.24.0';
+const APP_VER = '0.25.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8413,6 +8418,33 @@ function tilesHTML(list, style) {
     .join('')}</div>`;
 }
 
+// sección «Mostrador» del inicio, para quien cobra: cuentas con algo pendiente y acceso a vender
+function mostradorInicio() {
+  const by = {};
+  for (const ch of S.charges.filter(x => !x.paid))
+    (by[ch.clientId] || (by[ch.clientId] = [])).push(ch);
+  const cs = Object.entries(by)
+    .map(([cid, chs]) => ({
+      c: client(cid),
+      chs,
+      tot: sum(chs.map(x => x.amount)),
+      last: chs.reduce((m, x) => (x.date + (x.time || '') > m ? x.date + (x.time || '') : m), '')
+    }))
+    .filter(x => x.c && x.tot > 0)
+    .sort((a, b) => b.last.localeCompare(a.last));
+  const N = 5;
+  return `<section class="panel" id="mostradorini"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Mostrador</h2><a class="btn sm" href="#mostrador">${ic('plus', 16)} Nueva venta</a></div>
+  ${
+    cs
+      .slice(0, N)
+      .map(
+        ({ c, chs, tot }) =>
+          `<div class="todo"><div style="flex:1 1 200px;min-width:0"><b>${esc(c.name)}</b><div class="small mini1">${esc(chs.map(x => x.concept).join(' · '))}</div></div><b style="white-space:nowrap">${money(tot)}</b><button class="btn sm pri" data-act="cobrarcli" data-id="${c.id}">Cobrar</button></div>`
+      )
+      .join('') || '<p class="small">Nada para cobrar.</p>'
+  }${cs.length > N ? `<a class="lnkb" href="#mostrador" style="display:inline-block;margin-top:8px">Ver las ${cs.length} cuentas para cobrar</a>` : ''}</section>`;
+}
+
 /* ---------- Vistas ---------- */
 const V = {};
 V.inicio = () => {
@@ -8545,6 +8577,7 @@ V.inicio = () => {
       }
       </section>
       <section class="panel"><h2>Para resolver hoy</h2>${todo.map(([n, t, d, b, act, cls]) => `<div class="todo"><div class="big ${cls}">${esc(n)}</div><div style="flex:1 1 240px;min-width:0"><b>${esc(t)}</b>${d ? `<div class="small">${esc(d)}</div>` : ''}</div><button class="btn" data-act="${act}">${esc(b)}</button></div>`).join('') || '<p class="small">Todo en orden por ahora.</p>'}</section>
+      ${can('venta') ? mostradorInicio() : ''}
     </div>
     <aside class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Agenda</h2><a class="btn sm" href="#agenda">Abrir agenda</a></div>
       <div class="tabs" role="tablist">${[
