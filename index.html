@@ -1756,6 +1756,81 @@ label {
   display: inline-flex;
   color: var(--ok, #2b8a3e);
 }
+.pgk {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: 1px;
+  color: var(--info);
+}
+.pgk.ok {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+/* cartel del turno de hoy en la ficha */
+.ordban {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid light-dark(#2f9e44, #51cf66);
+  border-left-width: 6px;
+  background: light-dark(#ebfbee, #16301d);
+}
+.ordban .obi {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: light-dark(#2f9e44, #2b8a3e);
+  color: #fff;
+  flex: none;
+}
+.ordban .obt {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ordban .obt b {
+  font-size: 17px;
+}
+.ordban .obt span {
+  color: var(--muted);
+}
+.ordban .obb {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ordban .btn.pri {
+  background: light-dark(#2f9e44, #2b8a3e);
+  border-color: transparent;
+  color: #fff;
+}
+.chip.sug {
+  border-color: light-dark(#2f9e44, #51cf66);
+  background: light-dark(#ebfbee, #16301d);
+}
+.cobx {
+  margin-top: 12px;
+}
+.cobx.off .cob-si,
+.cobx:not(.off) .cob-no {
+  display: none;
+}
 .thint {
   margin: -2px 0 0;
   font-size: 14px;
@@ -5982,7 +6057,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.18.2';
+const APP_VER = '0.19.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -8371,7 +8446,16 @@ V.inicio = () => {
               cl = client(p.clientId),
               w = waitMin(x.arrived),
               called = x.status === 'llamado';
-            return `<div class="q"><div class="ticket${called ? ' on' : ''}"><small>Nº</small><b>${x.n}</b></div>${avatar(p, 44)}<div style="flex:1 1 200px;min-width:0"><div><button class="lnk pn" data-act="ficha" data-id="${p.id}" title="Abrir la historia clínica">${esc(p.name)}</button> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length ? ' <span class="pill bad">Alerta</span>' : ''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))}</div></div><div class="wait"><b class="${w > 20 ? 'warn' : ''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${called ? (canClin() ? `<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>` : pill(['En consultorio', 'info'])) : `<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`;
+            return `<div class="q"><div class="ticket${called ? ' on' : ''}"><small>Nº</small><b>${x.n}</b></div>${avatar(p, 44)}<div style="flex:1 1 200px;min-width:0"><div><button class="lnk pn" data-act="ficha" data-id="${p.id}" title="Abrir la historia clínica">${esc(p.name)}</button> <span class="small">· ${esc(p.sp)} · ${esc(cl.name)}</span>${p.alerts.length ? ' <span class="pill bad">Alerta</span>' : ''}</div><div class="small">${esc(x.reason)} · ${esc(colName(x.col))} ${(() => {
+              const o = (x.apptId && ordDe('a:' + x.apptId)) || { ap: null, q: x };
+              return pill(ordPago(o));
+            })()}</div></div><div class="wait"><b class="${w > 20 ? 'warn' : ''}">${w} min</b><span class="small">llegó ${esc(x.arrived)}</span></div><div style="display:flex;gap:6px;flex:none">${(() => {
+              const o = (x.apptId && ordDe('a:' + x.apptId)) || { ap: null, q: x },
+                pg = ordPago(o)[2];
+              return can('venta') && !['pagado', 'cc', 'pend'].includes(pg)
+                ? `<button class="btn sm" data-act="cobrarord" data-id="${ordKey(o)}">Cobrar</button>`
+                : '';
+            })()}${called ? (canClin() ? `<button class="btn sm pri" data-act="qatender" data-id="${x.id}">Atender</button>` : pill(['En consultorio', 'info'])) : `<button class="btn sm pri" data-act="llamar" data-id="${x.id}">Llamar</button>`}<button class="btn sm" data-act="qquitar" data-id="${x.id}" aria-label="Quitar de la sala">×</button></div></div>`;
           })
           .join('') || '<p class="small">Nadie esperando.</p>'
       }
@@ -8558,9 +8642,10 @@ V.agenda = () => {
           L.n > 1
             ? `;justify-self:start;width:calc((100% - 6px)/${L.n} - 2px);margin-left:calc(3px + (100% - 6px)/${L.n}*${L.k})`
             : '',
-        chk = a.rem
-          ? `<span class="remk" title="${esc(remTxt(a.rem))}">${ic('check', 13)}</span>`
-          : '';
+        chk =
+          (a.rem
+            ? `<span class="remk" title="${esc(remTxt(a.rem))}">${ic('check', 13)}</span>`
+            : '') + pgBadge(a);
       return `<button class="appt${sm ? ' sm' : span === 5 ? ' md' : ''} c-${ST[a.status][1]}" style="grid-row:${r + 2} / span ${span};grid-column:${ci + 2}${lane}" data-act="appt" data-id="${a.id}" title="${esc(`${a.start} a ${end} · ${p.name} · ${a.type} (${durTxt(+a.dur || 30)})`)}">${sm ? `<b>${a.start} ${esc(p.name)}${a.online ? ' · app' : ''} <span class="sub">${esc(a.type)}</span>${chk}</b>` : `<b>${a.start} ${esc(p.name)}${a.online ? ' · app' : ''}${chk}</b><span>${esc(a.type)}</span>`}</button>`;
     })
     .join('');
@@ -8665,7 +8750,7 @@ function listClients() {
     .map(c => {
       const ps = S.pets.filter(p => p.clientId === c.id),
         sal = saldo(c.id);
-      return `<button class="prow" data-act="cliente" data-id="${c.id}"><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.tel)}</span></span><span class="hm">${ps.map(p => esc(p.name)).join(', ') || 'Sin mascotas'}<br><span class="small">${esc(c.zona || '')}</span></span><span class="small hm">${c.since ? 'Cliente desde ' + fmtS(c.since) : ''}</span>${sal ? pill(['Debe ' + money(sal), 'bad']) : pill(['Al día', 'ok'])}</button>`;
+      return `<button class="prow" data-act="cliente" data-id="${c.id}"><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.tel)}</span></span><span class="hm">${ps.map(p => esc(p.name)).join(', ') || 'Sin mascotas'}<br><span class="small">${esc(c.zona || '')}</span></span><span class="small hm">${c.since ? 'Cliente desde ' + fmtS(c.since) : ''}</span>${sal > 0 ? pill(['Debe ' + money(sal), 'bad']) : sal < 0 ? pill(['A favor ' + money(-sal), 'ok']) : pill(['Al día', 'ok'])}</button>`;
     })
     .join('');
 }
@@ -8699,7 +8784,7 @@ V.cliente = () => {
     <section class="panel"><h2>Mascotas</h2><div class="petgrid">${ps.map(p => `<button class="petcard" data-act="ficha" data-id="${p.id}">${avatar(p, 56)}<span class="sp">${esc(p.sp)}${p.dead ? ' · fallecido' : ''}</span><b>${esc(p.name)}</b><span class="small">${esc(p.breed)} · ${age(p.birth)}</span>${pill(petStatus(p.id))}</button>`).join('') || '<p class="small">Todavía no tiene mascotas cargadas.</p>'}</div></section>
     <section class="panel scroll"><h2>Últimas compras</h2>${sales.length ? `<table class="tbl"><thead><tr><th>Fecha</th><th>Detalle</th><th>Medio</th><th class="num">Total</th></tr></thead><tbody>${sales.map(s => `<tr><td style="white-space:nowrap">${fmtS(s.date)}</td><td>${esc(s.items.map(i => i.name).join(', '))}</td><td>${esc(s.pay)}</td><td class="num">${money(s.total)}</td></tr>`).join('')}</tbody></table>` : '<p class="small">Todavía no compró nada.</p>'}</section>
   </div>
-  <section class="panel"><h2>Cuenta corriente</h2><div class="total" style="border-top:0;margin-top:0;padding-top:0"><span>${sal ? 'Debe' : 'Saldo'}</span><b class="${sal ? 'bad' : 'ok'}">${money(sal)}</b></div>${pend.map(ch => `<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><b>${money(ch.amount)}</b></div>`).join('') || '<p class="small">No tiene nada pendiente.</p>'}${sal ? `<button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)} en mostrador</button>` : ''}</section>
+  <section class="panel"><h2>Cuenta corriente</h2><div class="total" style="border-top:0;margin-top:0;padding-top:0"><span>${sal > 0 ? 'Debe' : sal < 0 ? 'A favor' : 'Saldo'}</span><b class="${sal > 0 ? 'bad' : 'ok'}">${money(Math.abs(sal))}</b></div>${pend.map(ch => `<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><b>${money(ch.amount)}</b></div>`).join('') || '<p class="small">No tiene nada pendiente.</p>'}${sal > 0 ? `<button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrarcli" data-id="${c.id}">Cobrar ${money(sal)} en mostrador</button>` : ''}</section>
   </div>
   <section class="panel msgs" style="margin-top:18px"><h2>Mensajes enviados</h2>${
     S.messages
@@ -8761,13 +8846,14 @@ V.ficha = () => {
     <section class="panel"><div class="ph"><h2>Libreta sanitaria</h2>${canClin() ? `<button class="btn sm" data-act="aplicar">${ic('syringe', 16)} Aplicar</button>` : ''}</div>${lib.map(a => `<div class="row"><div><b>${esc(prod(a.prod).name)}</b><div class="small">Aplicada ${fmtS(a.date)}${a.lote ? ' · lote ' + esc(a.lote) : ''}<br>Próxima ${fmtS(a.next)} (${daysTxt(a.days)})</div></div>${pill(status(a.days))}</div>`).join('') || '<p class="small" style="margin:0">Sin vacunas ni desparasitaciones registradas.</p>'}</section>
     <section class="panel"><div class="ph"><h2>Alimentación</h2>${canClin() ? `<button class="btn sm" data-act="nutri">${p.nutri ? 'Editar' : 'Cargar plan'}</button>` : ''}</div>${p.nutri ? `<div class="kv"><span class="small">Alimento</span><b>${esc(p.nutri.food)}</b></div><div class="kv"><span class="small">Ración diaria</span><b>${p.nutri.grams} g en ${p.nutri.meals} comidas</b></div>${p.nutri.notes ? `<p class="small" style="margin:8px 0 0">${esc(p.nutri.notes)}</p>` : ''}` : '<p class="small" style="margin:0">Sin plan cargado.</p>'}</section>
     <section class="panel"><h2>Dueño</h2><button class="lnk" data-act="cliente" data-id="${c.id}">${esc(c.name)}</button><div class="small">DNI ${esc(c.dni || '—')}${c.zona ? ' · ' + esc(c.zona) : ''}</div><div style="margin:6px 0 10px">${esc(c.tel)}${c.email ? `<div class="small">${esc(c.email)}</div>` : ''}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a>${sal && can('venta') ? `<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar ${money(sal)}</button>` : ''}</div>
-      ${can('venta') ? `<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal ? pill([money(sal) + ' a cobrar', 'bad']) : pill(['Al día', 'ok'])}</div>` : ''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, te escribimos de ${P.clinic} por ${p.name}.`)}" target="_blank" rel="noopener">${ic('chat', 16)} WhatsApp</a>${sal > 0 && can('venta') ? `<button class="btn sm" data-act="cobrarcli" data-id="${c.id}">${ic('cash', 16)} Cobrar ${money(sal)}</button>` : ''}</div>
+      ${can('venta') ? `<div class="row" style="margin-top:10px"><span>Cuenta</span>${sal > 0 ? pill([money(sal) + ' a cobrar', 'bad']) : sal < 0 ? pill([money(-sal) + ' a favor', 'ok']) : pill(['Al día', 'ok'])}</div>` : ''}
       ${others.length ? `<div class="row"><span>Otras mascotas</span><span>${others.map(o => `<button class="btn sm" data-act="ficha" data-id="${o.id}">${esc(o.name)}</button>`).join(' ')}</span></div>` : ''}
       ${next.length ? `<div class="kv"><span class="small">Próximos turnos</span>${next.map(a => `<div class="nturn"><b>${a.date === TODAY ? 'Hoy' : fmtS(a.date)} · ${a.start}</b><span class="small">${esc(a.type)} · ${esc(colName(a.col))}</span></div>`).join('')}</div>` : ''}</section>
   </aside>
   <div class="hcol"><section class="panel hc">
     <div class="hchead"><h2>Historia clínica</h2>${canClin() ? `<div class="hcbtns"><button class="btn pri" data-act="compose" data-k="evo">${ic('plus', 18)} Nueva evolución</button><button class="btn estb" data-act="compose" data-k="est">${ic('flask', 18)} Estudio complementario</button></div>` : ''}</div>
+    ${ordBanner(p)}
     ${U.compose && canClin() ? composer(p, U.compose) : ''}
     <div class="secbar" role="tablist" aria-label="Qué ver de la historia">${[
       ['todo', 'Todo', 'all', all.length, 'var(--ink)'],
@@ -9268,6 +9354,7 @@ V.config = () => {
     <label>Web o Instagram<input name="web" value="${esc(bd.web)}" placeholder="@tuveterinaria"></label>
   </div><p class="note">La dirección y el teléfono del membrete salen de cada sucursal (acá abajo, en Sucursales y agendas).</p><div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button><button type="button" class="btn" data-act="pdfdemo">${ic('dl', 16)} Ver un informe de muestra</button></div></form></section>
   ${signCfgHTML()}
+  ${cobroCfgHTML()}
   <section class="panel" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h2 style="margin:0">Sucursales y agendas</h2>${canAddBranch() ? '<button class="btn pri" data-act="editbranch">Agregar sucursal</button>' : '<span class="small">Para sumar otra sucursal, pedíselo a soporte</span>'}</div>
     ${S.branches
       .map(
@@ -9924,8 +10011,18 @@ const ctSort = (l, kind) =>
         ctOrder(kind).indexOf(a.cat) - ctOrder(kind).indexOf(b.cat) || a.name.localeCompare(b.name)
     );
 function ctBar(kind) {
-  const q = [...ctSort(ctMine(), kind), ...ctSort(ctGen(), kind)].slice(0, 5);
-  return `<div class="cmptpl"><span class="small">Plantillas:</span>${q.map(t => `<button type="button" class="chip sm" data-act="ctuse" data-id="${t.id}" title="${esc(CT_CATS[t.cat] + (t.owner ? ' · tuya' : ' · general'))}">${esc(t.name)}</button>`).join('')}<button type="button" class="chip sm" data-act="ctpick" data-k="${kind}">${ic('search', 13)} Todas…</button><button type="button" class="lnkb" data-act="ctfromcmp" data-k="${kind}">Guardar como plantilla</button></div>`;
+  const all = [...ctSort(ctMine(), kind), ...ctSort(ctGen(), kind)],
+    att = U.attend && U.attend.petId === U.petId ? U.attend : null,
+    oh = !att && U.petId ? ordHoy(U.petId) : null,
+    r = norm(att ? att.reason || '' : oh ? ordTipo(oh) : '').trim(),
+    sug = r
+      ? all.find(t => {
+          const n = norm(t.title || t.name).trim();
+          return n && (n.includes(r) || r.includes(n));
+        })
+      : null,
+    q = [...(sug ? [sug] : []), ...all.filter(t => t !== sug)].slice(0, 5);
+  return `<div class="cmptpl"><span class="small">Plantillas:</span>${q.map(t => `<button type="button" class="chip sm${t === sug ? ' sug' : ''}" data-act="ctuse" data-id="${t.id}" title="${esc(CT_CATS[t.cat] + (t.owner ? ' · tuya' : ' · general') + (t === sug ? ' · sugerida para este turno' : ''))}">${t === sug ? '★ ' : ''}${esc(t.name)}</button>`).join('')}<button type="button" class="chip sm" data-act="ctpick" data-k="${kind}">${ic('search', 13)} Todas…</button><button type="button" class="lnkb" data-act="ctfromcmp" data-k="${kind}">Guardar como plantilla</button></div>`;
 }
 function ctApply(f, t) {
   if (!f || !t) return;
@@ -11735,11 +11832,24 @@ function turnoModal(col, time, petId, date, dur) {
     .join('')}</select></label>
   <label>Duración<select name="dur">${DURS.map(m => `<option value="${m}"${m === dd ? ' selected' : ''}>${durTxt(m)}</option>`).join('')}</select></label>
   <p class="full thint" id="thint" aria-live="polite"></p>
-  <label class="full">Tipo de turno${comboHTML('tipos', `name="type" placeholder="Elegí o escribí: control, vacunación, ecografía…" required value="${esc(U.reprogType || '')}"`)}</label>
+  <label class="full">Tipo de turno${comboHTML('turno', `name="type" placeholder="Elegí o escribí: control, vacunación, ecografía…" required value="${esc(U.reprogType || '')}"`)}</label>
+  <p class="full thint" id="tprice" aria-live="polite"></p>
+  ${cobroCfg().sena && can('venta') && !U.reprog ? senaHTML() : ''}
   <label class="check full"><input type="checkbox" name="avisar" ${mailOn() ? 'checked' : ''}> Mandarle la confirmación al dueño por email <span class="small">${mailOn() ? 'si tiene email cargado' : '(simulado: el envío no está conectado)'}</span></label>
   </div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">${U.reprog ? 'Reprogramar' : 'Dar turno'}</button></div></form>`);
   turnoHint();
+  turnoPrecio();
 }
+function turnoPrecio() {
+  const f = $('form[data-form=turno]'),
+    h = $('#tprice');
+  if (!f || !h) return;
+  const it = can('venta') ? itemTipo(f.querySelector('[name=type]').value) : null;
+  h.textContent = it ? `Se cobra: ${it.name} · ${money(it.price)}` : '';
+}
+document.addEventListener('input', e => {
+  if (e.target.matches && e.target.matches('form[data-form=turno] [name=type]')) turnoPrecio();
+});
 function turnoHint() {
   const f = $('form[data-form=turno]'),
     h = $('#thint');
@@ -12122,6 +12232,34 @@ function showSearch(q) {
 }
 
 /* ---------- Render ---------- */
+/* qué pasa con el turno y el cobro al guardar una evolución o un estudio */
+function cobroAsk(p, att, k, fd) {
+  const vta = can('venta'),
+    linea = o => {
+      if (ordPagado(o))
+        return `<span class="ok">${ic('check', 16)} El turno ya está pagado: no se cobra de nuevo.</span>`;
+      if (ordChs(o).length) return 'Ya está para cobrar en el mostrador.';
+      const it =
+        ordItem(o) || svIt(k === 'evo' ? consultSvc({ reason: ordTipo(o) }) : estSvc(fd.name));
+      return it
+        ? `Queda para cobrar en el mostrador${vta ? `: ${esc(it.name)}, ${money(Math.max(0, it.price - ordSena(o)))}${ordSena(o) ? ' (seña descontada)' : ''}` : ''}.`
+        : '';
+    },
+    aparte = `<label class="check" style="min-height:0"><input type="checkbox" id="addcob"> Agregar para cobrar</label><select id="addcobsv" aria-label="Qué se cobra" style="width:auto;min-height:34px;margin-left:30px">${S.services.map(x => `<option value="${x.id}"${/^consulta$/i.test(x.name) ? ' selected' : ''}>${esc(x.name)}${vta ? ' · ' + money(x.price) : ''}</option>`).join('')}</select>`;
+  if (att) {
+    const o = ordAtt();
+    if (o)
+      return `<div class="cobx"><p style="margin:0">El turno queda como atendido. ${linea(o)}</p></div>`;
+    const it = svIt(k === 'evo' ? consultSvc(att) : estSvc(fd.name));
+    return it
+      ? `<div class="cobx"><p style="margin:0">Queda para cobrar en el mostrador${vta ? `: ${esc(it.name)}, ${money(it.price)}` : ''}.</p></div>`
+      : '';
+  }
+  const oh = ordHoy(p.id);
+  if (!oh) return `<div class="cobx off">${aparte}</div>`;
+  const ap = oh.ap;
+  return `<div class="cobx"><label class="check" style="min-height:0"><input type="checkbox" id="asturno" data-ord="${ordKey(oh)}" checked onchange="this.closest('.cobx').classList.toggle('off',!this.checked)"> <b>Corresponde al ${ap ? `turno de hoy de las ${esc(ap.start)}` : `paciente en sala, Nº ${oh.q.n}`}</b> <span class="small">(${esc(ordTipo(oh))}): queda como atendido</span></label><p class="cob-si" style="margin:4px 0 0 30px">${linea(oh)}</p><div class="cob-no">${aparte}</div></div>`;
+}
 function askSave(f, fd, k) {
   const p = pet(U.petId),
     att = U.attend && U.attend.petId === p.id ? U.attend : null,
@@ -12180,7 +12318,7 @@ function askSave(f, fd, k) {
     if (st)
       extra += `<div class="detbox est"><label class="check" style="min-height:0"><input type="checkbox" id="asest" checked> Guardar en <b>Estudios complementarios</b> como «${esc(st.name)}»</label><p class="small" style="margin:4px 0 0 30px">Lo detecté por ${st.by}. Si es una evolución común, destildalo.</p></div>`;
     if (ap)
-      extra += `<div class="detbox lib"><b>${ic('syringe', 16)} Libreta sanitaria</b><p class="small" style="margin:2px 0 6px">Parece ${ap.kinds.map(k => (k === 'vacuna' ? 'una vacunación' : 'una desparasitación')).join(' y ')}. Tildá lo que aplicaste: queda en la libreta con la fecha de la próxima dosis.</p>${ap.prods.map(x => `<label class="check" style="min-height:0"><input type="checkbox" data-app="${x.id}" ${ap.checked.includes(x.id) ? 'checked' : ''}> ${esc(x.name)} <span class="small">${x.lote ? '· lote ' + esc(x.lote) + ' ' : ''}· próxima ${fmtS(addDays(TODAY, x.every))}</span></label>`).join('')}</div>`;
+      extra += `<div class="detbox lib"><b>${ic('syringe', 16)} Libreta sanitaria</b><p class="small" style="margin:2px 0 6px">Parece ${ap.kinds.map(k => (k === 'vacuna' ? 'una vacunación' : 'una desparasitación')).join(' y ')}. Tildá lo que aplicaste: queda en la libreta con la fecha de la próxima dosis.</p>${ap.prods.map(x => `<label class="check" style="min-height:0"><input type="checkbox" data-app="${x.id}" ${ap.checked.includes(x.id) ? 'checked' : ''}> ${esc(x.name)} <span class="small">${x.lote ? '· lote ' + esc(x.lote) + ' ' : ''}· próxima ${fmtS(addDays(TODAY, x.every))}</span></label>`).join('')}<label class="check" style="min-height:0;margin-top:8px"><input type="checkbox" id="appcob" checked> Agregar lo aplicado para cobrar <span class="small">(si ya se cobró con el turno, no se repite)</span></label></div>`;
     if (st) rows[3] = ['Se guarda como', 'Estudio complementario'];
   } else {
     const name = (fd.name || '').trim();
@@ -12199,8 +12337,8 @@ function askSave(f, fd, k) {
       ['Cargado por', prof]
     ];
   }
-  const sv = att ? (k === 'evo' ? consultSvc(att) : estSvc(fd.name)) : null;
   const isSt = k !== 'evo' || /id="asest"/.test(extra);
+  extra += cobroAsk(p, att, k, fd);
   if (isSt) {
     const cc = client(p.clientId) || {},
       hasT = !!String(cc.tel || '').replace(/\D/g, ''),
@@ -12210,9 +12348,8 @@ function askSave(f, fd, k) {
   modal(`${mh(isSt ? '¿Guardar el estudio?' : '¿Guardar la evolución?')}<dl class="cfm">${rows.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
     ${note ? `<div class="cfmtxt">${esc(note)}</div>` : `<p class="small">${k === 'evo' ? 'Sin texto.' : 'Sin informe escrito: queda el archivo adjunto.'}</p>`}${extra}
     ${files.length ? `<p style="margin:8px 0 0"><b>Adjuntos:</b> ${esc(files.join(', '))}</p>` : ''}
-    ${sv || att ? `<p style="margin:10px 0 0">${att ? 'El turno queda como atendido. ' : ''}${sv ? `Caja lo va a ver para cobrar${can('venta') ? ` (${esc(sv.name.toLowerCase())}, ${money(sv.price)})` : ''}.` : ''}</p>` : ''}
     <p class="note">Queda registrada con tu nombre, fecha y hora, y después no se puede modificar.</p>
-    <div class="mf"><button type="button" class="btn" data-act="close">Seguir editando</button><button type="button" class="btn pri" data-act="cmpok" data-k="${k}">${ic('check', 18)} Sí, guardar</button></div>`);
+    <div class="mf"><button type="button" class="btn" data-act="close">Seguir editando</button>${cobroCfg().ahora !== 'no' && can('venta') ? `<button type="button" class="btn" data-act="cmpok" data-k="${k}" data-cobrar="1">${ic('cash', 18)} Guardar y cobrar</button>` : ''}<button type="button" class="btn pri" data-act="cmpok" data-k="${k}">${ic('check', 18)} Sí, guardar</button></div>`);
   setTimeout(() => {
     const b = $('#modal [data-act=cmpok]');
     if (b) b.focus();
@@ -12239,6 +12376,26 @@ function openProbMan() {
 }
 const pmOpen = () => !!document.querySelector('#modal .pm');
 
+// la evolución se guarda como atención del turno tildado en la confirmación
+function ordUnir(f) {
+  const key = f.dataset.ord;
+  delete f.dataset.ord;
+  if (!key || (U.attend && U.attend.petId === U.petId)) return;
+  const o = ordDe(key);
+  if (!o) return;
+  U.fromAppt = o.ap ? o.ap.id : null;
+  U.fromQueue = o.q ? o.q.id : null;
+  U.attend = {
+    petId: (o.ap || o.q).petId,
+    reason: ordTipo(o),
+    label: o.ap ? `Turno ${o.ap.start}` : `Nº ${o.q.n}`
+  };
+}
+// «Guardar y cobrar»: al mostrador con lo pendiente del dueño
+function cobrarAhora(cid) {
+  if (pending(cid).some(c => c.amount > 0)) setTimeout(() => ACT.cobrarcli(null, cid), 300);
+  else toast('No queda nada para cobrar');
+}
 function startAttend(k) {
   if (!canClin() || !U.attend) return;
   U.compose = k;
@@ -12409,6 +12566,18 @@ const COMBOS = {
     ['Peluquería', ['Baño y corte', 'Corte de uñas']]
   ]
 };
+// tipo de turno: los de siempre, más los servicios y productos de la lista de precios
+Object.defineProperty(COMBOS, 'turno', {
+  get() {
+    const sv = S.services.map(x => x.name),
+      pr = PR().map(x => x.name);
+    return [
+      ...COMBOS.tipos,
+      ...(sv.length ? [['Servicios', sv]] : []),
+      ...(pr.length ? [['Productos', pr]] : [])
+    ];
+  }
+});
 Object.defineProperty(COMBOS, 'prob', {
   get() {
     const p = U.petId ? pet(U.petId) : null,
@@ -14323,6 +14492,211 @@ const consultSvc = att => {
   if (/vacun|desparasit|bano|baño|corte|peluq|unas|uñas/.test(r)) return null;
   return svc(/urgen/.test(r) ? 'Consulta de urgencia' : 'Consulta');
 };
+/* ---------- cobro por turno: el turno es la «orden». Recepción lo cobra (antes o después) y el profesional
+   lo atiende sin ocuparse de la plata. Un paciente agregado a la sala sin turno funciona igual.
+   Las cuentas de cada turno son cargos (S.charges) con `ord` = 'a:<turno>' o 'q:<sala>'. ---------- */
+const cobroCfg = () =>
+  Object.assign({ sena: false, senaMonto: 0, ahora: 'venta' }, S.settings.cobro || {});
+const itemDe = k => {
+  const [t, i] = String(k || '').split(':'),
+    x = t === 'p' ? prod(i) : t === 's' ? S.services.find(y => y.id === i) : null;
+  return x ? { k, name: x.name, price: +x.price || 0 } : null;
+};
+const svIt = sv => (sv ? { k: 's:' + sv.id, name: sv.name, price: +sv.price || 0 } : null);
+// el servicio o producto elegido de la lista con el mismo nombre que el tipo de turno
+function itemExacto(type) {
+  const n = norm(type || '').trim();
+  if (!n) return '';
+  const sv = S.services.find(x => norm(x.name) === n);
+  if (sv) return 's:' + sv.id;
+  const pr = PR().find(x => norm(x.name) === n);
+  return pr ? 'p:' + pr.id : '';
+}
+// lo que se cobra por un tipo de turno: lo elegido de la lista o el servicio que más se parece
+function itemTipo(type, item) {
+  const e = itemDe(item || itemExacto(type));
+  if (e) return e;
+  const t = norm(type || '').trim();
+  if (!t) return null;
+  return svIt(
+    S.services.find(x => norm(x.name).startsWith(t) || t.startsWith(norm(x.name))) ||
+      (/consult|control|urgen|revisi|chequeo/.test(t) ? consultSvc({ reason: type }) : null) ||
+      estSvc(type)
+  );
+}
+const ordKey = o => (o.ap ? 'a:' + o.ap.id : 'q:' + o.q.id);
+function ordDe(key) {
+  const [t, i] = String(key || '').split(':');
+  if (t === 'a') {
+    const ap = S.appts.find(x => x.id === i);
+    return ap
+      ? {
+          ap,
+          q:
+            S.queue.find(x => x.apptId === ap.id && x.date === TODAY && x.status !== 'atendido') ||
+            null
+        }
+      : null;
+  }
+  if (t === 'q') {
+    const q = S.queue.find(x => x.id === i);
+    if (!q) return null;
+    return { ap: (q.apptId && S.appts.find(x => x.id === q.apptId)) || null, q };
+  }
+  return null;
+}
+// el turno (o la llegada a la sala) de hoy de una mascota, si todavía no se atendió
+function ordHoy(petId) {
+  const q = inQueue().find(x => x.petId === petId);
+  if (q) return (q.apptId && ordDe('a:' + q.apptId)) || { ap: null, q };
+  const ap = B(S.appts)
+    .filter(
+      a =>
+        a.petId === petId && a.date === TODAY && ['pedido', 'confirmado', 'sala'].includes(a.status)
+    )
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
+  return ap ? { ap, q: null } : null;
+}
+// el turno que se está atendiendo ahora
+const ordAtt = () => ordDe(U.fromAppt ? 'a:' + U.fromAppt : U.fromQueue ? 'q:' + U.fromQueue : '');
+const ordTipo = o => (o.ap ? o.ap.type : o.q.reason) || '';
+const ordItem = o => itemTipo(ordTipo(o), o.ap && o.ap.item);
+const ordSena = o => (o.ap && o.ap.sena ? +o.ap.sena.amt || 0 : 0);
+const ordChs = o => S.charges.filter(c => c.ord === ordKey(o));
+// [texto, color, código]: pagado, a cuenta corriente, para cobrar, seña o sin cobrar
+function ordPago(o) {
+  const chs = ordChs(o);
+  if (chs.length && chs.every(c => c.paid || c.cc))
+    return chs.some(c => !c.paid)
+      ? ['A cuenta corriente', 'info', 'cc']
+      : ['Pagado', 'ok', 'pagado'];
+  if (chs.length) return ['Para cobrar', 'warn', 'pend'];
+  const sn = ordSena(o);
+  return sn ? ['Seña ' + money(sn), 'info', 'sena'] : ['Sin cobrar', 'mut', 'sin'];
+}
+const ordPagado = o => ['pagado', 'cc'].includes(ordPago(o)[2]);
+// un producto que ya se cobra (o se va a cobrar) con el turno no se anota aparte
+const ordCubre = (o, k) => !!o && ((ordItem(o) || {}).k === k || ordChs(o).some(c => c.item === k));
+// anota una sola vez lo que se cobra por el turno; la seña ya pagada se descuenta
+function ordCargo(o, it) {
+  const ya = ordChs(o)[0];
+  if (ya) return ya;
+  it = it || ordItem(o);
+  if (!it) return null;
+  const p = pet((o.ap || o.q).petId),
+    sn = ordSena(o),
+    ch = {
+      id: uid(),
+      clientId: p.clientId,
+      petId: p.id,
+      date: TODAY,
+      time: nowT(),
+      concept: `${it.name} · ${p.name}${sn ? ` (seña de ${money(sn)} descontada)` : ''}`,
+      amount: Math.max(0, it.price - sn),
+      paid: false,
+      by: ME().name,
+      src: 'turno',
+      ord: ordKey(o),
+      item: it.k
+    };
+  S.charges.push(ch);
+  return ch;
+}
+// lleva al mostrador con lo del turno listo para cobrar
+function ordAlMostrador(o) {
+  const chs = ordChs(o).filter(c => !c.paid && !c.cc);
+  if (!chs.length) return;
+  U.saleClient = chs[0].clientId;
+  U.cart = [];
+  chs.forEach(c => addToCart('c:' + c.id));
+  closeModal();
+  go('mostrador');
+}
+function senaCobrar(ap, amt, pay) {
+  const p = pet(ap.petId),
+    t = nowT();
+  ap.sena = { amt, pay, date: TODAY, time: t, who: ME().name };
+  S.cash.push({
+    br: BR(),
+    id: uid(),
+    date: TODAY,
+    time: t,
+    type: 'in',
+    amount: amt,
+    pay,
+    concept: `Seña: ${ap.type} de ${p.name} (${fmtS(ap.date)} ${ap.start})`
+  });
+  S.sales.push({
+    br: BR(),
+    id: uid(),
+    date: TODAY,
+    time: t,
+    clientId: p.clientId,
+    items: [{ name: `Seña · ${ap.type} · ${p.name}`, qty: 1, price: amt }],
+    total: amt,
+    pay,
+    doc: ''
+  });
+  log(`Cobró una seña de ${money(amt)} por el turno de ${p.name}`);
+}
+// si el paciente no viene o se cancela el turno, la seña queda a favor en su cuenta
+function senaFavor(ap, why) {
+  if (!ap.sena || ap.senaFav || ordChs({ ap }).some(c => c.paid)) return;
+  const p = pet(ap.petId),
+    ch = {
+      id: uid(),
+      clientId: p.clientId,
+      petId: p.id,
+      date: TODAY,
+      time: nowT(),
+      concept: `Seña a favor · ${p.name} (${why})`,
+      amount: -ap.sena.amt,
+      paid: false,
+      by: ME().name,
+      src: 'sena'
+    };
+  S.charges.push(ch);
+  ap.senaFav = ch.id;
+}
+function senaFavorQuitar(ap) {
+  if (!ap.senaFav) return;
+  S.charges = S.charges.filter(c => !(c.id === ap.senaFav && !c.paid));
+  delete ap.senaFav;
+}
+const senaHTML = () => {
+  const c = cobroCfg();
+  return `<label class="check full"><input type="checkbox" name="sena"> Cobrar seña</label><label>Monto de la seña<input name="senaamt" inputmode="numeric" value="${c.senaMonto || ''}" placeholder="$"></label><label>Medio de pago<select name="senapay">${PAYS.filter(
+    x => x !== 'Cuenta corriente'
+  )
+    .map(x => `<option>${esc(x)}</option>`)
+    .join('')}</select></label>`;
+};
+// cartel verde de la ficha: el turno de hoy, para que no se pase por alto
+function ordBanner(p) {
+  if (U.attend && U.attend.petId === p.id) return '';
+  const o = ordHoy(p.id);
+  if (!o) return '';
+  const { ap, q } = o,
+    key = ordKey(o),
+    quien = colName((ap || q).col),
+    pg = ordPago(o);
+  return `<div class="ordban" role="note"><span class="obi">${ic(ap ? 'cal' : 'sala', 22)}</span><div class="obt"><b>${ap ? `Turno de hoy · ${esc(ap.start)}` : `En sala de espera · Nº ${q.n}`}</b><span>${esc(ordTipo(o))}${quien ? ' · ' + esc(quien) : ''}${ap && q ? ` · en sala, Nº ${q.n}` : ''}</span></div>${pill(pg)}<span class="obb">${!ordPagado(o) && pg[2] !== 'pend' && can('venta') ? `<button class="btn" data-act="cobrarord" data-id="${key}">Cobrar</button>` : ''}${canClin() ? `<button class="btn pri" data-act="ordatender" data-id="${key}">Atender turno</button>` : ''}</span></div>`;
+}
+const pgBadge = a => {
+  const pg = ordPago({ ap: a, q: null });
+  return ['pagado', 'cc', 'sena'].includes(pg[2])
+    ? ` <span class="pgk${pg[2] === 'sena' ? '' : ' ok'}" title="${esc(pg[0])}">$</span>`
+    : '';
+};
+function cobroCfgHTML() {
+  const c = cobroCfg();
+  return `<section class="panel" style="margin-bottom:18px"><h2>Cobros y turnos</h2><form data-form="cobrocfg">
+  <label class="check"><input type="checkbox" name="sena"${c.sena ? ' checked' : ''}> Ofrecer cobrar seña al dar un turno</label>
+  <div class="fg" style="margin-top:8px"><label>Monto sugerido de la seña<input name="senaMonto" inputmode="numeric" value="${c.senaMonto || ''}" placeholder="$"></label>
+  <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label></div>
+  <p class="note" style="margin-top:0">La seña es opcional para quien da el turno y se descuenta al cobrarlo. Si el paciente no viene, queda a favor en su cuenta. Lo que el profesional hace en un turno que ya se pagó no se vuelve a cobrar; lo que agrega aparte queda en «Para cobrar» del mostrador.</p>
+  <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form></section>`;
+}
 function cobrosHTML() {
   const by = {};
   for (const ch of S.charges.filter(c => !c.paid))
@@ -14333,7 +14707,7 @@ function cobrosHTML() {
       chs: chs.sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || ''))),
       last: chs.reduce((m, x) => (x.date + (x.time || '') > m ? x.date + (x.time || '') : m), '')
     }))
-    .filter(x => x.c)
+    .filter(x => x.c && sum(x.chs.map(c => c.amount)) > 0)
     .sort((a, b) => b.last.localeCompare(a.last));
   if (!cs.length)
     return `<section class="panel cobros"><h2>Para cobrar</h2><p class="small" style="margin:0">No hay prestaciones pendientes.</p></section>`;
@@ -16924,6 +17298,38 @@ Object.assign(ACT, {
     openFicha(pid);
     startAttend((S.cols.find(c => c.id === q.col) || {}).kind === 'est' ? 'est' : 'evo');
   },
+  ordatender(b, id, e, a) {
+    const o = ordDe(id);
+    if (!o) return;
+    if (o.ap) return ACT.atender(b, o.ap.id);
+    return ACT.qatender(b, o.q.id);
+  },
+  cobrarord(b, id, e, a) {
+    const o = ordDe(id);
+    if (!o) return;
+    if (ordPagado(o)) return toast('Ya está pagado');
+    const it = ordItem(o);
+    if (!ordChs(o).length && !it) {
+      // el tipo de turno no está en la lista de precios: se elige qué se cobra
+      const opts = [
+        ...S.services.map(x => [`s:${x.id}`, x.name, x.price]),
+        ...PR().map(x => [`p:${x.id}`, x.name, x.price])
+      ];
+      return modal(
+        `${mh('Cobrar · ' + ordTipo(o))}<form data-form="ordcargo" data-id="${id}"><div class="fg"><label class="full">Qué se cobra<select name="item" onchange="this.form.amount.value=this.selectedOptions[0].dataset.p">${opts.map(([k, n, pr], i) => `<option value="${k}" data-p="${Math.max(0, pr - ordSena(o))}"${i === 0 ? ' selected' : ''}>${esc(n)} · ${money(pr)}</option>`).join('')}</select></label><label>Monto${ordSena(o) ? ' (seña descontada)' : ''}<input name="amount" inputmode="numeric" value="${opts.length ? Math.max(0, opts[0][2] - ordSena(o)) : ''}"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Ir a cobrar</button></div></form>`
+      );
+    }
+    ordCargo(o, it);
+    save();
+    ordAlMostrador(o);
+  },
+  senamod(b, id, e, a) {
+    const ap = S.appts.find(x => x.id === id);
+    if (!ap) return;
+    modal(
+      `${mh('Seña · ' + pet(ap.petId).name)}<form data-form="sena" data-id="${id}"><p class="small" style="margin-top:0">${esc(ap.type)} · ${fmtS(ap.date)} ${esc(ap.start)}</p><div class="fg">${senaHTML().replace('<label class="check full"><input type="checkbox" name="sena"> Cobrar seña</label>', '')}</div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Cobrar seña</button></div></form>`
+    );
+  },
   qquitar(b, id, e, a) {
     const q = S.queue.find(x => x.id === id);
     S.queue = S.queue.filter(x => x.id !== id);
@@ -16943,6 +17349,8 @@ Object.assign(ACT, {
     const ap = S.appts.find(x => x.id === id);
     ap.status = b.dataset.s;
     if (ap.status === 'sala') toQueue(ap);
+    if (ap.status === 'ausente') senaFavor(ap, `no vino el ${fmtS(ap.date)}`);
+    else senaFavorQuitar(ap);
     log(`Marcó el turno de ${pet(ap.petId).name} como ${ST[ap.status][0].toLowerCase()}`);
     save();
     closeModal();
@@ -16980,7 +17388,7 @@ Object.assign(ACT, {
       p = pet(ap.petId),
       c = client(p.clientId);
     modal(
-      `${mh(ap.start + ' · ' + p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online ? ' ' + pill(['Pedido desde la app', 'info']) : ''}${ap.rem ? ' ' + pill([remTxt(ap.rem), 'ok']) : ''}${p.alerts.map(x => ` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type) ? `<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>` : ''}<div class="mf" style="justify-content:flex-start">${[
+      `${mh(ap.start + ' · ' + p.name)}<p>${esc(ap.type)} · ${esc(colName(ap.col))} · ${ap.dur} min<br><span class="small">${esc(c.name)} · ${esc(c.tel)}</span></p><p>${pill(ST[ap.status])}${ap.online ? ' ' + pill(['Pedido desde la app', 'info']) : ''}${ap.rem ? ' ' + pill([remTxt(ap.rem), 'ok']) : ''} ${pill(ordPago({ ap, q: null }))}${p.alerts.map(x => ` <span class="alert">${esc(x)}</span>`).join('')}</p>${/videoconsulta/i.test(ap.type) ? `<div class="row" style="margin-bottom:8px"><span>Sala de la videoconsulta</span><span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="${esc(videoLink(ap))}" target="_blank" rel="noopener">Entrar</a><a class="btn sm" href="${waLink(c, `Hola ${c.name.split(' ')[0]}, este es el link para la videoconsulta de ${p.name} del ${fmtS(ap.date)} a las ${ap.start}: ${videoLink(ap)}`)}" target="_blank" rel="noopener">Mandar link por WhatsApp</a></span></div>` : ''}<div class="mf" style="justify-content:flex-start">${[
         'confirmado',
         'sala',
         'ausente'
@@ -16992,10 +17400,12 @@ Object.assign(ACT, {
         )
         .join(
           ''
-        )}${can('avisos') && canRem(ap) ? `<button class="btn sm" data-act="recordar" data-id="${ap.id}">${ic('chat', 16)} ${ap.rem ? 'Recordar otra vez' : 'Recordar turno'}</button>` : ''}${canClin() && ap.status !== 'atendido' ? `<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>` : ''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Historia clínica</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`
+        )}${can('avisos') && canRem(ap) ? `<button class="btn sm" data-act="recordar" data-id="${ap.id}">${ic('chat', 16)} ${ap.rem ? 'Recordar otra vez' : 'Recordar turno'}</button>` : ''}${can('venta') && !['ausente', 'reprogramado'].includes(ap.status) && !ordPagado({ ap, q: null }) && ordPago({ ap, q: null })[2] !== 'pend' ? `<button class="btn sm" data-act="cobrarord" data-id="a:${ap.id}">${ic('cash', 16)} Cobrar</button>` : ''}${cobroCfg().sena && can('venta') && !ap.sena && ['pedido', 'confirmado'].includes(ap.status) && ordPago({ ap, q: null })[2] === 'sin' ? `<button class="btn sm" data-act="senamod" data-id="${ap.id}">Cobrar seña</button>` : ''}${canClin() && ap.status !== 'atendido' ? `<button class="btn sm pri" data-act="atender" data-id="${ap.id}">Atender</button>` : ''}<button class="btn sm" data-act="ficha" data-id="${p.id}">Historia clínica</button><button class="btn sm" data-act="delappt" data-id="${ap.id}">Cancelar turno</button></div>`
     );
   },
   delappt(b, id, e, a) {
+    const ap0 = S.appts.find(x => x.id === id);
+    if (ap0) senaFavor(ap0, `turno del ${fmtS(ap0.date)} cancelado`);
     S.appts = S.appts.filter(x => x.id !== id);
     S.queue = S.queue.filter(q => q.apptId !== id);
     save();
@@ -17605,7 +18015,9 @@ Object.assign(ACT, {
       sh0 = $('#asshare'),
       shOn = !!(sh0 && sh0.checked && !sh0.disabled),
       as = $('#asest'),
-      ac = { checked: true },
+      ac = $('#appcob') || { checked: true },
+      ast = $('#asturno'),
+      acb = $('#addcob'),
       apps = [...document.querySelectorAll('#modal [data-app]:checked')].map(x => x.dataset.app);
     closeModal();
     if (f) {
@@ -17613,6 +18025,10 @@ Object.assign(ACT, {
       f.dataset.asest = as && as.checked ? '1' : '';
       f.dataset.apps = apps.join(',');
       f.dataset.appcargo = ac && ac.checked ? '1' : '';
+      f.dataset.ord = ast && ast.checked ? ast.dataset.ord : '';
+      f.dataset.addcob =
+        acb && acb.checked && !(ast && ast.checked) ? ($('#addcobsv') || {}).value || '' : '';
+      f.dataset.cobrar = b.dataset.cobrar ? '1' : '';
       f.dataset.share = shOn ? '1' : '';
       f.requestSubmit();
     }
@@ -17817,7 +18233,7 @@ ${esc(h.note || '')}</p></div>`
       },
       opts = PR().filter(x => x.kind && (!b.dataset.k || x.kind === b.dataset.k) && okSp(x));
     modal(
-      `${mh('Aplicar vacuna o antiparasitario · ' + p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x => `<option value="${x.id}">${esc(x.name)}${x.lote ? ' · lote ' + esc(x.lote) : ''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label></div><p class="note">Queda en la libreta y en la historia clínica, se programa el recordatorio de la próxima dosis y caja lo ve para cobrar.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`
+      `${mh('Aplicar vacuna o antiparasitario · ' + p.name)}<form data-form="aplicar"><div class="fg"><label class="full">Producto<select name="prod" required>${opts.map(x => `<option value="${x.id}">${esc(x.name)}${x.lote ? ' · lote ' + esc(x.lote) : ''} (${x.stock} u.)</option>`).join('')}</select></label><label>Fecha<input type="date" name="date" value="${TODAY}" max="${TODAY}" required></label><label class="check full"><input type="checkbox" name="cobrar" checked> Agregar para cobrar <span class="small">(si ya se cobró con el turno de hoy, no se repite)</span></label></div><p class="note">Queda en la libreta y en la historia clínica, y se programa el recordatorio de la próxima dosis.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Aplicar</button></div></form>`
     );
   },
   epsel(b, id, e, a) {
@@ -18507,11 +18923,28 @@ Object.assign(ACT, {
         const p = prod(i);
         p.stock = Math.max(0, p.stock - l.qty);
       }
-      if (k === 'c' && U.pay !== 'Cuenta corriente') {
+      if (k === 'c') {
         const ch = S.charges.find(x => x.id === i);
-        if (ch) ch.paid = true;
+        if (ch && U.pay !== 'Cuenta corriente') ch.paid = true;
+        else if (ch) ch.cc = true;
       }
     }
+    // si se vende suelto el servicio de un turno de hoy de este cliente, el turno queda pagado
+    if (U.saleClient)
+      for (const l of U.cart) {
+        if (l.k.startsWith('c:')) continue;
+        const o = S.pets
+          .filter(x => x.clientId === U.saleClient)
+          .map(x => ordHoy(x.id))
+          .find(o => o && !ordChs(o).length && (ordItem(o) || {}).k === l.k);
+        const ch = o && ordCargo(o);
+        if (ch) {
+          ch.amount = l.price;
+          if (U.pay === 'Cuenta corriente') ch.cc = true;
+          else ch.paid = true;
+          ch.venta = true;
+        }
+      }
     if (U.pay === 'Cuenta corriente') {
       for (const l of U.cart)
         if (!l.k.startsWith('c:'))
@@ -20613,9 +21046,15 @@ document.addEventListener('submit', async e => {
         break;
       }
       delete f.dataset.ok;
+      ordUnir(f);
       const p = pet(U.petId),
         c = client(p.clientId),
-        att = U.attend && U.attend.petId === p.id ? U.attend : null;
+        att = U.attend && U.attend.petId === p.id ? U.attend : null,
+        oAt = att ? ordAtt() : null,
+        wantCob = f.dataset.cobrar === '1',
+        addCob = f.dataset.addcob;
+      delete f.dataset.cobrar;
+      delete f.dataset.addcob;
       const fl = await storeFiles(f.querySelector('[name=files]').files),
         text = [(fd.note || '').trim(), fl.text].filter(Boolean).join('\n\n');
       let w = num(fd.peso);
@@ -20708,7 +21147,9 @@ document.addEventListener('submit', async e => {
       }
       if (applied.length && v.motivo === 'Evolución')
         v.motivo = applied.some(x => x.kind === 'vacuna') ? 'Vacunación' : 'Desparasitación';
-      for (const pr of applied) addCharge(p, pr.name, pr.price, 'vacuna');
+      if (f.dataset.appcargo !== '')
+        for (const pr of applied)
+          if (!ordCubre(oAt, 'p:' + pr.id)) addCharge(p, pr.name, pr.price, 'vacuna');
       const wantSh = f.dataset.share === '1';
       delete f.dataset.share;
       delete f.dataset.asest;
@@ -20719,7 +21160,11 @@ document.addEventListener('submit', async e => {
       if (fd.firmar && hasSig(ME()) && isMe(v.prof) && signable(v)) await signEv(v);
       if (att) {
         const sv = dst ? estSvc(v.motivo) : consultSvc(att);
-        if (sv) addCharge(p, sv.name, sv.price, dst ? 'estudio' : 'consulta');
+        if (oAt) ordCargo(oAt, ordItem(oAt) || svIt(sv));
+        else if (sv) addCharge(p, sv.name, sv.price, dst ? 'estudio' : 'consulta');
+      } else if (addCob) {
+        const sv = S.services.find(x => x.id === addCob);
+        if (sv) addCharge(p, sv.name, sv.price, 'consulta');
       }
       if (att) finishAttend();
       U.compose = null;
@@ -20740,6 +21185,7 @@ document.addEventListener('submit', async e => {
               : 'Evolución guardada'
       );
       if (wantSh && dst) setTimeout(() => shareModal(v), 250);
+      else if (wantCob) cobrarAhora(c.id);
       break;
     }
     case 'estnew': {
@@ -20748,10 +21194,16 @@ document.addEventListener('submit', async e => {
         break;
       }
       delete f.dataset.ok;
+      ordUnir(f);
       const p = pet(U.petId),
         c = client(p.clientId),
         att = U.attend && U.attend.petId === p.id ? U.attend : null,
+        oAt = att ? ordAtt() : null,
+        wantCob = f.dataset.cobrar === '1',
+        addCob = f.dataset.addcob,
         name = (fd.name || '').trim();
+      delete f.dataset.cobrar;
+      delete f.dataset.addcob;
       if (!name) {
         toast('Poné qué estudio es');
         break;
@@ -20782,7 +21234,12 @@ document.addEventListener('submit', async e => {
       const wantSh = f.dataset.share === '1';
       delete f.dataset.share;
       const sv = att && estSvc(name);
-      if (sv) addCharge(p, sv.name, sv.price, 'estudio');
+      if (oAt) ordCargo(oAt, ordItem(oAt) || svIt(sv));
+      else if (sv) addCharge(p, sv.name, sv.price, 'estudio');
+      else if (!att && addCob) {
+        const s2 = S.services.find(x => x.id === addCob);
+        if (s2) addCharge(p, s2.name, s2.price, 'estudio');
+      }
       if (att) finishAttend();
       U.compose = null;
       U.draft = null;
@@ -20794,6 +21251,7 @@ document.addEventListener('submit', async e => {
       render();
       toast('Estudio cargado');
       if (wantSh) setTimeout(() => shareModal(v), 250);
+      else if (wantCob) cobrarAhora(c.id);
       break;
     }
     case 'chadj': {
@@ -20847,7 +21305,8 @@ document.addEventListener('submit', async e => {
         files: [],
         probs: []
       });
-      addCharge(p, pr.name, pr.price, 'vacuna');
+      if (fd.cobrar && !ordCubre(ordHoy(p.id), 'p:' + pr.id))
+        addCharge(p, pr.name, pr.price, 'vacuna');
       log(`Aplicó ${pr.name} a ${p.name}`);
       save();
       closeModal();
@@ -21217,6 +21676,7 @@ document.addEventListener('submit', async e => {
     }
     case 'turno': {
       U.lastDur = +fd.dur || 30;
+      const it0 = itemExacto(fd.type);
       S.appts.push({
         br: BR(),
         id: uid(),
@@ -21226,10 +21686,23 @@ document.addEventListener('submit', async e => {
         petId: fd.pet,
         type: fd.type,
         dur: +fd.dur || 30,
-        status: 'confirmado'
+        status: 'confirmado',
+        ...(it0 ? { item: it0 } : {})
       });
+      const na0 = S.appts[S.appts.length - 1],
+        samt = Math.round(num(fd.senaamt));
+      if (fd.sena && samt > 0) senaCobrar(na0, samt, fd.senapay || 'Efectivo');
       if (U.reprog) {
         const old = S.appts.find(x => x.id === U.reprog);
+        // lo cobrado (seña o pago) pasa al turno nuevo
+        if (old && old.sena) {
+          na0.sena = old.sena;
+          delete old.sena;
+        }
+        if (old)
+          S.charges.forEach(c => {
+            if (c.ord === 'a:' + old.id) c.ord = 'a:' + na0.id;
+          });
         if (old) old.status = 'reprogramado';
         U.reprog = null;
         U.reprogType = '';
@@ -22123,6 +22596,42 @@ document.addEventListener('submit', async e => {
       save();
       render();
       toast(img ? 'Firma guardada' : 'Firma guardada sin dibujo: firmás con tu nombre y matrícula');
+      break;
+    }
+    case 'cobrocfg': {
+      S.settings.cobro = {
+        sena: !!fd.sena,
+        senaMonto: Math.max(0, Math.round(num(fd.senaMonto)) || 0),
+        ahora: fd.ahora === 'no' ? 'no' : 'venta'
+      };
+      log('Actualizó la configuración de cobros y turnos');
+      save();
+      render();
+      toast('Guardado');
+      break;
+    }
+    case 'ordcargo': {
+      const o = ordDe(f.dataset.id),
+        it = itemDe(fd.item);
+      if (!o || !it) break;
+      const amt = num(fd.amount);
+      ordCargo(o, { ...it, price: isNaN(amt) ? it.price : amt + ordSena(o) });
+      save();
+      ordAlMostrador(o);
+      break;
+    }
+    case 'sena': {
+      const ap = S.appts.find(x => x.id === f.dataset.id),
+        amt = Math.round(num(fd.senaamt));
+      if (!ap || !(amt > 0)) {
+        toast('Poné el monto de la seña');
+        break;
+      }
+      senaCobrar(ap, amt, fd.senapay || 'Efectivo');
+      save();
+      closeModal();
+      render();
+      toast(`Seña de ${money(amt)} cobrada`);
       break;
     }
     case 'signcfg': {

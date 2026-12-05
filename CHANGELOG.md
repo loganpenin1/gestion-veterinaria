@@ -2,6 +2,16 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.19.0 — 5 de diciembre de 2026
+- **Cobro por turno:** cada turno (y cada paciente que se agrega a la sala sin turno) muestra si está «Sin cobrar», con «Seña», «Para cobrar» o «Pagado». Se ve en la agenda (marca $), en la sala de espera y en la ficha.
+- **Cobrar antes de la atención:** botón «Cobrar» en el turno (agenda, sala de espera y ficha). Lleva al mostrador con lo del turno listo y la seña descontada. Si en el mostrador se vende suelto el mismo servicio de un turno de hoy de ese cliente, el turno también queda pagado.
+- **Seña (opcional):** se activa en Configuración → Cobros y turnos, con un monto sugerido. Al dar un turno aparece «Cobrar seña», que se puede usar o no. Si el paciente no viene o se cancela el turno, la seña queda a favor en su cuenta.
+- **Tipo de turno:** se sigue escribiendo libre, pero ahora también se puede elegir de la lista de servicios y productos, y muestra qué se cobra.
+- **Cartel verde en la ficha:** si la mascota tiene turno hoy o está en la sala, arriba de la historia clínica aparece el turno con «Atender turno». La plantilla que corresponde al tipo de turno sale primera, marcada con ★.
+- **Al guardar una evolución sin haber tocado «Atender»:** la confirmación trae tildado «Corresponde al turno de hoy de las HH:MM», así el turno queda atendido igual.
+- **Sin cobros dobles:** si el turno ya se pagó, al cerrar la evolución no se vuelve a anotar. Lo que se agrega aparte (por ejemplo una vacuna) queda en «Para cobrar» del mostrador. Una evolución suelta, sin turno, no genera cobro salvo que se tilde «Agregar para cobrar».
+- **«Guardar y cobrar»:** quien tiene permiso de cobros y caja puede guardar e ir directo al mostrador. Cada veterinaria elige en Configuración si se ofrece o no.
+
 ## 0.18.2 — 5 de diciembre de 2026
 - Panel de soporte: lo que se hace entrando a una veterinaria en «Control total» ahora sí actualiza su «Última actividad». Solo entrar y mirar no la cambia; cuenta desde que se toca o se escribe algo. En «Modo soporte» sigue sin contar nunca.
 

@@ -66,6 +66,28 @@ Complemento de `CLAUDE.md`. Explica **por qué** las cosas son como son, para no
 - **Borrar vs. archivar:** un producto o proveedor con historial (compras, aplicaciones en pacientes) no se borra: se archiva (`off: true`) para que el historial siga encontrándolo con `prod(id)` / `prov(id)`. Las listas para elegir usan `PR()` / `PV()`, que dejan afuera los archivados. Un proveedor con deuda no se archiva.
 - **Nueva compra:** arranca con una fila y se suman con «+ Agregar producto», hasta 60 (`CP_MAX`).
 
+### Cobros y turnos (decidido con Lucas el 5/12/2026, versión 0.19.0)
+- **Idea central:** el turno es la «orden», como en un servicio de imágenes. Recepción lo cobra y el profesional atiende esa orden sin ocuparse de la plata. Hay vetes donde el veterinario hace todo, así que las dos formas tienen que convivir.
+- **Estado de pago del turno:** cada turno (y cada paciente agregado a la sala sin turno) muestra «Sin cobrar», «Seña $X» o «Pagado». Se ve en la agenda, la sala y la ficha.
+- **Tres momentos para cobrar:**
+  - **Seña al dar turno:** desactivada por defecto. Si la vete la activa en Configuración, es opcional para quien da el turno, con un monto sugerido que se puede cambiar. Si el paciente no viene, la seña queda a favor en su cuenta y la vete decide si la devuelve.
+  - **Antes de la atención:** botón «Cobrar» en el turno (agenda y sala). Lleva al mostrador con el servicio del turno cargado y la seña descontada.
+  - **Después:** lo que el veterinario agrega y no estaba pago queda en «Para cobrar» del mostrador, como siempre.
+- **Tipo de turno:** se sigue escribiendo libre, pero también se puede elegir de la lista de servicios y productos (lo maneja más que nada recepción). Si no se eligió, se busca el servicio más parecido por nombre.
+- **Lado del veterinario:**
+  - Cartel verde bien notorio en la ficha cuando la mascota tiene turno hoy o está en la sala, con «Atender turno».
+  - Si escribe la evolución sin tocar el botón, la ventana de confirmación trae tildado «Corresponde al turno de las HH:MM», para que el turno no quede sin atender.
+  - Al cerrar, lo ya pagado no se vuelve a anotar (antes se duplicaba la consulta si recepción la había cobrado).
+  - Una evolución que no es de un turno no genera cobro por defecto: en la confirmación hay un tilde «Agregar para cobrar», destildado.
+  - En Configuración la vete elige si al terminar se ofrece «Cobrar ahora» (a quienes tienen permiso de caja, o a nadie).
+- **Referencias de otros sistemas** (buscadas el 5/12/2026):
+  - Veterinari (Chile): cada turno o llegada abre una «atención» que junta lo clínico y lo facturable. https://www.comparasoftware.com/veterinari
+  - Provet Cloud: arma la factura sola desde lo que hizo el profesional y la lista de precios. https://www.softwaredoit.es/provet-cloud/provet-cloud.html
+  - ezyVet: la seña se registra como comprobante aparte y después se descuenta; el turno pagado se marca con «$» en la agenda. https://docs.ezyvet.com/browse-documentation/ezyvet/refunds/credit-notes/make-an-invoice-for-a-deposit
+  - MoeGo: pago adelantado a cuenta del turno, que sigue abierto hasta terminar la atención. https://help.moego.pet/en/articles/13262597-new-invoice-v4-take-prepayment
+- **Respaldo previo al cambio:** etiqueta `respaldo-0.18.1` en GitHub.
+- **Cómo está guardado:** el turno lleva `item` ('s:<servicio>' o 'p:<producto>', si se eligió de la lista) y `sena` ({amt, pay, date, who}). Lo que se cobra por el turno es un cargo con `ord` ('a:<turno>' o 'q:<sala>') e `item`; `cc` si se pasó a cuenta corriente, `venta` si se pagó vendiendo el servicio suelto. La seña a favor es un cargo negativo (`ap.senaFav`). Funciones: `ordHoy`, `ordPago`, `ordCargo`, `ordBanner`, `cobroAsk`, `senaCobrar`, `senaFavor`. Configuración en `S.settings.cobro` ({sena, senaMonto, ahora}). Prueba: `tests/cobro_turno.py`.
+
 ### Avisos y emails
 - **Recordatorios por email:**
   - Turnos, vacunas y desparasitaciones, el día anterior.
