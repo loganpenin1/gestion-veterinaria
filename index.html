@@ -1874,6 +1874,57 @@ label {
   color: var(--ok);
   background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
+.okhero {
+  text-align: center;
+  padding: 4px 0 14px;
+}
+.okc {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--ok);
+  animation: okpop 0.35s ease-out;
+}
+.okhero h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.okt {
+  font-size: 36px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+@keyframes okpop {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+.vrow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.vrow.nueva {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  border-radius: 10px;
+  padding: 10px 8px;
+}
+@media (max-width: 640px) {
+  .vrow {
+    grid-template-columns: 44px minmax(0, 1fr) auto auto;
+  }
+  .vrow .vpay {
+    display: none;
+  }
+}
 .mini1 {
   white-space: nowrap;
   overflow: hidden;
@@ -6145,7 +6196,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.26.0';
+const APP_VER = '0.27.0';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -7464,7 +7515,7 @@ const U = {
   cart: [],
   saleClient: '',
   pay: 'Efectivo',
-  doc: 'Factura B',
+  doc: '',
   ps: '',
   cat: 'Todos',
   prodTab: 'productos',
@@ -9072,9 +9123,14 @@ function catalog() {
       s =>
         `<button class="item" data-act="add" data-k="s:${s.id}"><b>${esc(s.name)}</b><span><span>${precioCat('s:' + s.id, 'Servicios', s.price)}</span><span>servicio</span></span></button>`
     );
-  return ss.concat(ps).join('') || '<p class="small">Sin resultados.</p>';
+  return (
+    ss.concat(ps).join('') ||
+    `<p class="small">Sin resultados.${U.ps.trim() && cobroCfg().libre ? ` <button type="button" class="lnkb" data-act="libre" data-q="${esc(U.ps.trim())}">Cobrar «${esc(U.ps.trim())}» con monto a mano</button>` : ''}</p>`
+  );
 }
+const DOCS = ['Sin comprobante', 'Factura B', 'Factura C'];
 V.mostrador = () => {
+  if (!DOCS.includes(U.doc)) U.doc = cobroCfg().doc;
   const debt = S.clients.filter(c => saldo(c.id) > 0);
   const cl = U.saleClient ? client(U.saleClient) : null,
     pc = cl ? pending(cl.id).filter(ch => !U.cart.some(l => l.k === 'c:' + ch.id)) : [];
@@ -9096,15 +9152,32 @@ V.mostrador = () => {
           ''
         )}</select></label>${gr ? `<p class="small" style="margin:4px 2px 0">${ic('tag', 14)} Precio especial: <b>${esc(gr.name)}</b> ${esc(grupoTxt(gr))}</p>` : ''}
       ${pc.length ? `<div style="margin-top:10px">${pc.map(ch => `<div class="row"><div>${esc(ch.concept)}<div class="small">${fmtS(ch.date)}</div></div><button class="btn sm" data-act="addch" data-id="${ch.id}">Sumar ${money(ch.amount)}</button></div>`).join('')}</div>` : ''}
-      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<button type="button" class="lnp${l.desc ? ' on' : ''}" data-act="lnprecio" data-k="${esc(l.k)}" title="Cambiar el precio o hacer un descuento">${l.desc ? `<s>${money(l.base)}</s> ` : ''}${money(l.price)} c/u${l.desc ? ` · ${esc(l.desc.txt)}` : ''}</button></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">El ticket está vacío.</p>'}</div>
+      <div style="margin-top:10px">${U.cart.map(l => `<div class="line"><div>${esc(l.name)}<button type="button" class="lnp${l.desc ? ' on' : ''}" data-act="lnprecio" data-k="${esc(l.k)}" title="Cambiar el precio o hacer un descuento">${l.desc ? `<s>${money(l.base)}</s> ` : ''}${money(l.price)} c/u${l.desc ? ` · ${esc(l.desc.txt)}` : ''}</button></div><div class="qty">${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="-1" aria-label="Menos">−</button>`}<span style="min-width:22px;text-align:center">${l.qty}</span>${l.k.startsWith('c:') ? '' : `<button data-act="qty" data-k="${l.k}" data-d="1" aria-label="Más">+</button>`}<button data-act="rm" data-k="${l.k}" aria-label="Quitar">×</button></div><b style="white-space:nowrap">${money(l.price * l.qty)}</b></div>`).join('') || '<p class="small">El ticket está vacío.</p>'}${cobroCfg().libre ? `<button type="button" class="lnkb" data-act="libre" style="margin-top:6px">${ic('plus', 15)} Monto a mano</button>` : ''}</div>
       ${U.cart.length ? `<div class="tadj">${T.adj.length ? `<div class="row"><span>Subtotal</span><span>${money(T.sub)}</span></div>${T.adj.map(x => `<div class="row"><span>${esc(x.name)}</span><span class="${x.amt < 0 ? 'ok' : 'warn'}">${x.amt < 0 ? '−' : '+'} ${money(Math.abs(x.amt))}</span></div>`).join('')}` : ''}<button type="button" class="lnkb" data-act="cartadj">${ic('tag', 15)} ${U.cartAdj ? 'Cambiar descuento o recargo' : 'Descuento o recargo'}</button></div>` : ''}
       <div class="total"><span>Total</span><b>${money(total)}</b></div>
-      <div class="fg"><label>Medio de pago<select id="pay">${PAYS.map(p => `<option${p === U.pay ? ' selected' : ''}>${p}</option>`).join('')}</select></label><label>Comprobante<select id="doc">${['Factura B', 'Factura C', 'Sin comprobante'].map(p => `<option${p === U.doc ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
+      <div class="fg"><label>Medio de pago<select id="pay">${PAYS.map(p => `<option${p === U.pay ? ' selected' : ''}>${p}</option>`).join('')}</select></label><label>Comprobante<select id="doc">${DOCS.map(p => `<option${p === U.doc ? ' selected' : ''}>${p}</option>`).join('')}</select></label></div>
       <button class="btn pri" style="width:100%;margin-top:12px" data-act="cobrar" ${U.cart.length ? '' : 'disabled'}>Cobrar ${money(total)}</button>
       <p class="note">En el prototipo la factura es simulada; en el sistema real se pide el CAE a ARCA.</p>
     </section>
-  </div>`;
+  </div>${ultimasVentas()}`;
 };
+// registro de las últimas ventas, abajo del mostrador; la recién hecha se resalta
+function ultimasVentas() {
+  const ss = B(S.sales)
+      .slice()
+      .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)),
+    hoy = ss.filter(s => s.date === TODAY);
+  return `<section class="panel" id="ultventas" style="margin-top:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px"><h2 style="margin:0">Últimas ventas</h2><div style="display:flex;gap:10px;align-items:center"><span class="small">Hoy: ${hoy.length} · ${money(sum(hoy.map(s => s.total)))}</span><a class="btn sm" href="#ventas">Historial</a></div></div>
+  ${
+    ss
+      .slice(0, 10)
+      .map(
+        s =>
+          `<div class="vrow${s.id === U.lastSale ? ' nueva' : ''}"><span class="small">${s.date === TODAY ? esc(s.time) : fmtS(s.date)}</span><div style="min-width:0"><b>${esc(saleWho(s))}</b><div class="small mini1">${esc(s.items.map(i => i.name + (i.qty > 1 ? ' ×' + i.qty : '')).join(', '))}</div></div><span class="small vpay">${esc(s.pay)}</span><b style="white-space:nowrap">${money(s.total)}</b><button class="btn sm" data-act="verventa" data-id="${s.id}">Ver</button></div>`
+      )
+      .join('') || '<p class="small">Todavía no hay ventas.</p>'
+  }</section>`;
+}
 
 V.stock = () => {
   const act = PR(),
@@ -9348,7 +9421,7 @@ V.caja = () => {
     .slice(0, 100);
   const closed = open && open.closed;
   return (
-    `<div class="head"><div><h1>Caja</h1><p class="sub">${esc(cap(longDate()))} · ${open ? (closed ? `cerrada a las ${esc(closed.time)} · diferencia ${money(closed.diff)}` : `abierta a las ${esc(open.time)} con ${money(open.amount)}`) : 'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open ? '' : '<button class="btn pri" data-act="abrircaja">Abrir caja</button>'}${open && !closed ? '<button class="btn pri" data-act="cerrarcaja">Cerrar caja</button>' : ''}<button class="btn" data-act="egreso">Registrar egreso</button></div></div>
+    `<div class="head"><div><h1>Caja</h1><p class="sub">${esc(cap(longDate()))} · ${open ? (closed ? `cerrada a las ${esc(closed.time)} · diferencia ${money(closed.diff)}` : `abierta a las ${esc(open.time)} con ${money(open.amount)}`) : 'caja chica sin abrir'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${open ? '' : '<button class="btn pri" data-act="abrircaja">Abrir caja</button>'}${open && !closed ? '<button class="btn pri" data-act="cerrarcaja">Cerrar caja</button>' : ''}<button class="btn" data-act="ingreso">Registrar ingreso</button><button class="btn" data-act="egreso">Registrar egreso</button></div></div>
   ${perChips('cPer', [
     ['hoy', 'Hoy'],
     ['semana', '7 días'],
@@ -14692,7 +14765,10 @@ const consultSvc = att => {
    lo atiende sin ocuparse de la plata. Un paciente agregado a la sala sin turno funciona igual.
    Las cuentas de cada turno son cargos (S.charges) con `ord` = 'a:<turno>' o 'q:<sala>'. ---------- */
 const cobroCfg = () =>
-  Object.assign({ sena: false, senaMonto: 0, ahora: 'venta' }, S.settings.cobro || {});
+  Object.assign(
+    { sena: false, senaMonto: 0, ahora: 'venta', libre: true, doc: 'Sin comprobante' },
+    S.settings.cobro || {}
+  );
 const itemDe = k => {
   const [t, i] = String(k || '').split(':'),
     x = t === 'p' ? prod(i) : t === 's' ? S.services.find(y => y.id === i) : null;
@@ -14890,8 +14966,9 @@ function cobroCfgHTML() {
   const c = cobroCfg();
   return `<section class="panel" style="margin-bottom:18px"><h2>Cobros y turnos</h2><form data-form="cobrocfg">
   <label class="check"><input type="checkbox" name="sena"${c.sena ? ' checked' : ''}> Ofrecer cobrar seña al dar un turno</label>
+  <label class="check"><input type="checkbox" name="libre"${c.libre ? ' checked' : ''}> Permitir cobrar en el mostrador un monto a mano (algo que no está en la lista)</label>
   <div class="fg" style="margin-top:8px"><label>Monto sugerido de la seña<input name="senaMonto" inputmode="numeric" value="${c.senaMonto || ''}" placeholder="$"></label>
-  <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label></div>
+  <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label><label>Comprobante que viene elegido en el mostrador<select name="doc">${DOCS.map(x => `<option${x === c.doc ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <p class="note" style="margin-top:0">La seña es opcional para quien da el turno y se descuenta al cobrarlo. Si el paciente no viene, queda a favor en su cuenta. Lo que el profesional hace en un turno que ya se pagó no se vuelve a cobrar; lo que agrega aparte queda en «Para cobrar» del mostrador.</p>
   <div class="mf" style="justify-content:flex-start"><button class="btn pri">Guardar</button></div></form></section>`;
 }
@@ -14989,6 +15066,11 @@ function cartPrecios() {
   for (const l of U.cart) {
     if (l.base === undefined) l.base = l.price;
     if (l.desc && l.desc.src === 'manual') continue;
+    if (l.k.startsWith('x:')) {
+      l.price = l.base;
+      delete l.desc;
+      continue;
+    }
     const cat = catLinea(l),
       va = g && g.pct > 0 && l.base > 0 && (!g.cats || !g.cats.length || g.cats.includes(cat));
     let v = l.base,
@@ -19545,10 +19627,35 @@ Object.assign(ACT, {
     U.cart = [];
     U.cartAdj = null;
     U.saleClient = '';
+    U.doc = cobroCfg().doc;
+    U.lastSale = S.sales[S.sales.length - 1].id;
     save();
     render();
+    const ccte = U.pay === 'Cuenta corriente';
     modal(
-      `${mh('Venta registrada')}<p>${num ? esc(num) + ' · ' : ''}${esc(cl ? cl.name : 'Consumidor final')} · ${esc(U.pay)}</p>${lines}<div class="total"><span>Total</span><b>${money(total)}</b></div><p class="note">${num ? (AUTH() ? 'Comprobante interno: no reemplaza la factura electrónica de ARCA. ' : 'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ') : ''}${U.pay === 'Cuenta corriente' ? 'Quedó cargado en la cuenta corriente.' : 'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close">Listo</button></div>`
+      `${mh('')}<div class="okhero"><div class="okc">${ic('check', 38)}</div><h2>${ccte ? 'Cargado a la cuenta corriente' : 'Venta cobrada'}</h2><div class="okt">${money(total)}</div><p class="small" style="margin:2px 0 0">${esc(cl ? cl.name : 'Consumidor final')} · ${esc(U.pay)}${num ? ' · ' + esc(num) : ''}</p></div>${lines}<p class="note">${num ? (AUTH() ? 'Comprobante interno: no reemplaza la factura electrónica de ARCA. ' : 'Comprobante simulado: en el sistema real se pide el CAE a ARCA y se envía por WhatsApp o email. ') : ''}${U.pay === 'Cuenta corriente' ? 'Quedó cargado en la cuenta corriente.' : 'El stock y la caja ya se actualizaron.'}</p><div class="mf"><button class="btn pri" data-act="close" autofocus>Nueva venta</button></div>`
+    );
+  },
+  libre(b, id, e, a) {
+    if (!cobroCfg().libre) return;
+    modal(
+      `${mh('Monto a mano')}<form data-form="libre"><div class="fg"><label class="full">Concepto<input name="name" required value="${esc(b.dataset.q || '')}" placeholder="Ej.: collar, envío, saldo anterior" autocomplete="off"></label><label>Monto<input name="amount" inputmode="numeric" required placeholder="$"></label></div><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Agregar al ticket</button></div></form>`
+    );
+    setTimeout(() => {
+      const i = $(`#modal [name=${b.dataset.q ? 'amount' : 'name'}]`);
+      if (i) i.focus();
+    }, 50);
+  },
+  ingreso(b, id, e, a) {
+    modal(
+      `${mh('Registrar ingreso')}<form data-form="ingreso"><div class="fg"><label class="full">Concepto<input name="concept" required placeholder="Ej.: cambio para la caja, reintegro"></label><label>Monto<input name="amount" type="number" min="1" required></label><label>Medio<select name="pay">${PAYS.slice(
+        0,
+        5
+      )
+        .map(p => `<option>${p}</option>`)
+        .join(
+          ''
+        )}</select></label></div><p class="note">Las ventas y los cobros del mostrador entran solos: esto es para lo que entra sin venta.</p><div class="mf"><button type="button" class="btn" data-act="close">Cancelar</button><button class="btn pri">Guardar</button></div></form>`
     );
   },
   verventa(b, id, e, a) {
@@ -23107,6 +23214,36 @@ document.addEventListener('submit', async e => {
       toast('Turno pedido desde la app');
       break;
     }
+    case 'libre': {
+      const name = (fd.name || '').trim(),
+        amt = plata(fd.amount);
+      if (!name || !(amt > 0)) {
+        toast('Poné el concepto y el monto');
+        break;
+      }
+      U.cart.push({ k: 'x:' + uid(), name, price: amt, qty: 1 });
+      U.ps = '';
+      closeModal();
+      render();
+      break;
+    }
+    case 'ingreso':
+      S.cash.push({
+        br: BR(),
+        id: uid(),
+        date: TODAY,
+        time: nowT(),
+        type: 'in',
+        amount: +fd.amount,
+        pay: fd.pay,
+        concept: fd.concept
+      });
+      log(`Registró un ingreso de ${money(+fd.amount)}: ${fd.concept}`);
+      save();
+      closeModal();
+      render();
+      toast('Ingreso registrado');
+      break;
     case 'egreso':
       S.cash.push({
         br: BR(),
@@ -23296,8 +23433,11 @@ document.addEventListener('submit', async e => {
       S.settings.cobro = {
         sena: !!fd.sena,
         senaMonto: Math.max(0, Math.round(num(fd.senaMonto)) || 0),
-        ahora: fd.ahora === 'no' ? 'no' : 'venta'
+        ahora: fd.ahora === 'no' ? 'no' : 'venta',
+        libre: !!fd.libre,
+        doc: DOCS.includes(fd.doc) ? fd.doc : 'Sin comprobante'
       };
+      U.doc = S.settings.cobro.doc;
       log('Actualizó la configuración de cobros y turnos');
       save();
       render();

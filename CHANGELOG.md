@@ -2,6 +2,13 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.27.0 — 5 de diciembre de 2026
+- **Monto a mano en el mostrador:** «Monto a mano» abajo del ticket, para cobrar algo que no está en la lista (concepto y monto). Si buscás algo y no aparece, ofrece «Cobrar "…" con monto a mano» con el texto ya puesto. El precio especial del cliente y las promociones no lo tocan. La vete lo puede apagar en Configuración → Veterinaria → Cobros y turnos (viene prendido).
+- **Últimas ventas abajo del mostrador:** las 10 más recientes, con hora, cliente, qué se llevó, medio de pago y total, más el total del día y el botón «Historial». La venta recién hecha aparece resaltada en verde.
+- **Venta cobrada, bien visible:** al cobrar sale un cartel con un tilde verde grande, «Venta cobrada» (o «Cargado a la cuenta corriente») y el total en grande. El botón es «Nueva venta».
+- **Comprobante «Sin comprobante» por defecto.** La vete puede elegir otro en Configuración → Veterinaria → Cobros y turnos. Si en una venta se cambia, la siguiente vuelve al de la vete.
+- **Caja: «Registrar ingreso»**, al lado de «Registrar egreso», para la plata que entra sin venta (por ejemplo cambio para la caja). Las ventas y cobros del mostrador siguen entrando solos.
+
 ## 0.26.0 — 5 de diciembre de 2026
 - **«Cerrar caja» desde el inicio:** con la caja abierta, la sección «Mostrador» del inicio tiene el botón «Cerrar caja» (el mismo de la pantalla Caja: contás el efectivo y queda la diferencia, si hay). Una vez cerrada dice «Caja cerrada a las …».
 
