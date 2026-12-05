@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.25.1 — 5 de diciembre de 2026
+- Inicio: los cuadros ya no cortan el texto. «Desparasitaciones» (y otros rótulos largos) pasa al renglón de abajo con guion en vez de cortarse o mostrar una barrita de scroll, y los montos grandes de «Caja chica» bajan debajo del ícono si no entran al lado.
+
 ## 0.25.0 — 5 de diciembre de 2026
 - **Sección «Mostrador» en el inicio**, abajo de «Para resolver hoy», para quien cobra (recepción, administración, facturación). Lista los clientes con algo para cobrar, qué es y cuánto, con el botón «Cobrar» que abre el mostrador con todo cargado. Arriba tiene «Nueva venta». Los veterinarios y enfermería no la ven.
 - **Cuadros del inicio en colores suaves (pastel) por defecto** para los usuarios nuevos. Quien ya eligió su estilo lo mantiene, y cada uno lo puede cambiar en Configuración → Apariencia.

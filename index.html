@@ -1298,6 +1298,7 @@ main {
   flex-direction: column;
   justify-content: space-between;
   gap: 10px;
+  min-width: 0;
   min-height: var(--tileh);
   padding: var(--pad);
   border-radius: 16px;
@@ -1317,6 +1318,7 @@ main {
 }
 .tt {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 8px;
@@ -1342,11 +1344,16 @@ main {
   white-space: normal;
   text-align: right;
   line-height: 1.1;
+  margin-left: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .tl {
   font-weight: 600;
   font-size: 15px;
   display: block;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 .ts {
   font-size: 13px;
@@ -6138,7 +6145,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.25.0';
+const APP_VER = '0.25.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
