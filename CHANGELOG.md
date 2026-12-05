@@ -2,6 +2,9 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.27.1 — 5 de diciembre de 2026
+- El precio a mano de «Agregar para cobrar» (al guardar una consulta) respeta la opción de la vete «Permitir cobrar un monto a mano». Si está apagada, el campo no aparece y se cobra el precio de la lista.
+
 ## 0.27.0 — 5 de diciembre de 2026
 - **Monto a mano en el mostrador:** «Monto a mano» abajo del ticket, para cobrar algo que no está en la lista (concepto y monto). Si buscás algo y no aparece, ofrece «Cobrar "…" con monto a mano» con el texto ya puesto. El precio especial del cliente y las promociones no lo tocan. La vete lo puede apagar en Configuración → Veterinaria → Cobros y turnos (viene prendido).
 - **Últimas ventas abajo del mostrador:** las 10 más recientes, con hora, cliente, qué se llevó, medio de pago y total, más el total del día y el botón «Historial». La venta recién hecha aparece resaltada en verde.

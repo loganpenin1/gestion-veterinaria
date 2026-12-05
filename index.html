@@ -6196,7 +6196,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.27.0';
+const APP_VER = '0.27.1';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -12503,7 +12503,7 @@ function cobroAsk(p, att, k, fd) {
     },
     sv0 = S.services.find(x => /^consulta$/i.test(x.name)) || S.services[0],
     // qué se cobra y, para quien cobra, el precio a mano (sin descuentos: el número que se escriba)
-    aparte = `<label class="check" style="min-height:0"><input type="checkbox" id="addcob"> Agregar para cobrar</label><div class="addcobr"><select id="addcobsv" aria-label="Qué se cobra" style="width:auto;min-height:34px" onchange="const q=document.getElementById('addcobp');if(q)q.value=this.selectedOptions[0].dataset.p;document.getElementById('addcob').checked=true">${S.services.map(x => `<option value="${x.id}" data-p="${x.price}"${x === sv0 ? ' selected' : ''}>${esc(x.name)}${vta ? ' · ' + money(x.price) : ''}</option>`).join('')}</select>${vta ? `<label class="addcobp">Precio $<input id="addcobp" inputmode="numeric" value="${sv0 ? sv0.price : ''}" aria-label="Precio a cobrar" oninput="document.getElementById('addcob').checked=true"></label>` : ''}</div>`;
+    aparte = `<label class="check" style="min-height:0"><input type="checkbox" id="addcob"> Agregar para cobrar</label><div class="addcobr"><select id="addcobsv" aria-label="Qué se cobra" style="width:auto;min-height:34px" onchange="const q=document.getElementById('addcobp');if(q)q.value=this.selectedOptions[0].dataset.p;document.getElementById('addcob').checked=true">${S.services.map(x => `<option value="${x.id}" data-p="${x.price}"${x === sv0 ? ' selected' : ''}>${esc(x.name)}${vta ? ' · ' + money(x.price) : ''}</option>`).join('')}</select>${vta && cobroCfg().libre ? `<label class="addcobp">Precio $<input id="addcobp" inputmode="numeric" value="${sv0 ? sv0.price : ''}" aria-label="Precio a cobrar" oninput="document.getElementById('addcob').checked=true"></label>` : ''}</div>`;
   if (att) {
     const o = ordAtt();
     if (o)
@@ -14966,7 +14966,7 @@ function cobroCfgHTML() {
   const c = cobroCfg();
   return `<section class="panel" style="margin-bottom:18px"><h2>Cobros y turnos</h2><form data-form="cobrocfg">
   <label class="check"><input type="checkbox" name="sena"${c.sena ? ' checked' : ''}> Ofrecer cobrar seña al dar un turno</label>
-  <label class="check"><input type="checkbox" name="libre"${c.libre ? ' checked' : ''}> Permitir cobrar en el mostrador un monto a mano (algo que no está en la lista)</label>
+  <label class="check"><input type="checkbox" name="libre"${c.libre ? ' checked' : ''}> Permitir cobrar un monto a mano (algo que no está en la lista, o un precio distinto al guardar una consulta)</label>
   <div class="fg" style="margin-top:8px"><label>Monto sugerido de la seña<input name="senaMonto" inputmode="numeric" value="${c.senaMonto || ''}" placeholder="$"></label>
   <label>«Guardar y cobrar» al terminar una atención<select name="ahora"><option value="venta"${c.ahora !== 'no' ? ' selected' : ''}>Para quienes tienen permiso de cobros y caja</option><option value="no"${c.ahora === 'no' ? ' selected' : ''}>Para nadie (cobra recepción)</option></select></label><label>Comprobante que viene elegido en el mostrador<select name="doc">${DOCS.map(x => `<option${x === c.doc ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>
   <p class="note" style="margin-top:0">La seña es opcional para quien da el turno y se descuenta al cobrarlo. Si el paciente no viene, queda a favor en su cuenta. Lo que el profesional hace en un turno que ya se pagó no se vuelve a cobrar; lo que agrega aparte queda en «Para cobrar» del mostrador.</p>

@@ -1,5 +1,6 @@
 # «Agregar para cobrar» al guardar una evolución sin turno: el cargo llega al mostrador (antes se perdía porque la
-# ventana se cerraba antes de leer qué se elegía) y se puede escribir el precio a mano.
+# ventana se cerraba antes de leer qué se elegía) y se puede escribir el precio a mano, salvo que la vete haya
+# apagado «monto a mano» en Configuración (cobroCfg().libre): ahí se cobra el precio de la lista.
 # Modo local, datos de ejemplo. Uso: python tests/cobrar_aparte.py
 import sys, os
 from playwright.sync_api import sync_playwright
@@ -59,6 +60,13 @@ with sync_playwright() as p:
     evolucion('Sin cargo.')
     A.uncheck('#addcob'); A.click('#modal [data-act=cmpok]:not([data-cobrar])'); A.wait_for_timeout(500)
     ok(pend() == [], 'sin tildar no queda nada para cobrar')
+    # 5) la vete apagó «monto a mano»: no hay campo de precio y se cobra el de la lista
+    A.evaluate("(()=>{const S=window.__T.S;S.settings.cobro=Object.assign({},S.settings.cobro||{},{libre:false})})()")
+    evolucion('Con monto a mano apagado.')
+    ok(A.locator('#addcobp').count() == 0 and A.locator('#addcobsv').count() == 1,
+       'con «monto a mano» apagado en la vete no aparece el campo de precio')
+    A.check('#addcob'); A.click('#modal [data-act=cmpok]:not([data-cobrar])'); A.wait_for_timeout(500)
+    ok([x[1] for x in pend()] == [25000], f'y se cobra el precio de la lista: {pend()}')
     b.close()
 ok(not errs, 'sin errores de JavaScript ' + ('; '.join(errs) if errs else ''))
 sys.exit(1 if fallas else 0)
