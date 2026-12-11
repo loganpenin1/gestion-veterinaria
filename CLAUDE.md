@@ -108,6 +108,7 @@ python tests/matriculas.py       # MN y MP: se guardan sin puntos, la firma sale
 python tests/indicaciones.py     # internación: tipos de indicación, cálculos, cambiar, suspender y borrar
 python tests/compras.py          # nueva compra: filas que se suman y se quitan, total y stock
 python tests/proveedores.py      # productos por proveedor (p.provs) y grupos en la compra
+python tests/compra_sin_proveedor.py # nueva compra «Sin proveedor»: queda pagada, sale de caja y se puede aunque no haya proveedores
 python tests/instalar.py         # app de escritorio: botón «Instalar» solo en el Panel de soporte, las vetes no lo ven
 python tests/escritorio.py       # programa para Windows (desktop/): pantalla completa y links de afuera (necesita cd desktop && npm install)
 python tests/afuera.py           # login y veterinarias: pestaña «VetHub» y tema propio, no los de la última vete abierta

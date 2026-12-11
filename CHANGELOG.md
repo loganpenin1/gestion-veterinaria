@@ -2,6 +2,10 @@
 
 Versiones `MAYOR.MENOR.ARREGLO`: el último número sube con cada corrección, el del medio con cada función nueva, y `1.0.0` será la primera versión lista para vender.
 
+## 0.29.2 — 11 de diciembre de 2026
+
+- **Compras sin proveedor:** en «Nueva compra» se puede elegir «Sin proveedor», por ejemplo para algo comprado en un negocio de paso. Se suma al stock igual y queda como pagada, porque no hay a quién deberle. También se puede registrar una compra aunque todavía no haya ningún proveedor cargado.
+
 ## 0.29.1 — 5 de diciembre de 2026
 
 - **Recuadro «Dueño» más ordenado:** «Otras mascotas» y «Próximos turnos» ahora son desplegables, cerrados de entrada, con la cantidad al lado y un «+» para abrirlos. Dentro de «Próximos turnos» hay un «Dar turno».

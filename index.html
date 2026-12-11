@@ -6312,7 +6312,7 @@ function prefsFromUser(u) {
 }
 /* identidad de la veterinaria (logo, bajada, contacto): la ven todos */
 /* versión: MAYOR.MENOR.ARREGLO — arreglo = correcciones, menor = funciones nuevas, 1.0.0 = listo para vender */
-const APP_VER = '0.29.1';
+const APP_VER = '0.29.2';
 /* ---------- marca del sistema: VetHub (el logo toma el color de acento de cada usuario) ---------- */
 const PRODUCT = 'VetHub';
 function VH_PAW(bg, fg) {
@@ -9475,7 +9475,7 @@ V.compras = () => {
     .slice(0, 60)
     .map(p => {
       const due = p.total - p.paidAmount;
-      return `<tr><td style="white-space:nowrap">${fmtS(p.date)}</td><td>${esc(prov(p.provId).name)}</td><td style="white-space:nowrap">${esc(p.doc || '—')}</td><td>${esc(p.items.map(i => `${i.name} ×${i.qty}`).join(', '))}</td><td class="num">${money(p.total)}</td><td>${due > 0 ? pill(['Debe ' + money(due), 'bad']) : pill(['Pagada', 'ok'])}</td></tr>`;
+      return `<tr><td style="white-space:nowrap">${fmtS(p.date)}</td><td>${p.provId ? esc(prov(p.provId).name) : '<span class="small">Sin proveedor</span>'}</td><td style="white-space:nowrap">${esc(p.doc || '—')}</td><td>${esc(p.items.map(i => `${i.name} ×${i.qty}`).join(', '))}</td><td class="num">${money(p.total)}</td><td>${due > 0 ? pill(['Debe ' + money(due), 'bad']) : pill(['Pagada', 'ok'])}</td></tr>`;
     })
     .join('')}</tbody></table></div>`;
 };
@@ -12529,6 +12529,7 @@ function cpOpts(pv, sel) {
     o = p =>
       `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${esc(p.name)} (${p.stock} u.)</option>`,
     v = prov(pv);
+  if (!pv) return `<option value="">Elegí un producto</option>` + all.map(o).join('');
   const g = [
     [`De ${v ? v.name : 'este proveedor'}`, all.filter(p => provsOf(p).includes(pv))],
     ['Sin proveedor fijo', all.filter(p => !provsOf(p).length)],
@@ -12594,10 +12595,16 @@ document.addEventListener('input', e => {
   document.addEventListener(ev, e => {
     const f = e.target.closest && e.target.closest('form[data-form=compra]');
     if (!f) return;
-    if (ev === 'change' && e.target.name === 'prov')
+    if (ev === 'change' && e.target.name === 'prov') {
       f.querySelectorAll('.cprow select').forEach(s => {
         s.innerHTML = cpOpts(e.target.value, s.value);
       });
+      /* sin proveedor no puede quedar como deuda */
+      const sin = !e.target.value;
+      f.pagada.disabled = sin;
+      if (sin) f.pagada.checked = true;
+      f.querySelector('.cpsinp').hidden = !sin;
+    }
     if (ev === 'change' && e.target.matches('.cprow select')) {
       const p = prod(e.target.value),
         c = e.target.closest('.cprow').querySelector('[name^=c]');
@@ -12610,12 +12617,12 @@ function compraModal(prodId) {
   const first = prodId ? prod(prodId) : null,
     pv0 = (first && provsOf(first).find(x => !prov(x).off)) || (PV()[0] || {}).id;
   modal(`${mh('Nueva compra')}<form data-form="compra"><div class="fg">
-    <label>Proveedor<select name="prov">${PV()
+    <label>Proveedor<select name="prov"><option value="">Sin proveedor</option>${PV()
       .map(p => `<option value="${p.id}"${p.id === pv0 ? ' selected' : ''}>${esc(p.name)}</option>`)
       .join('')}</select></label>
     <label>Comprobante del proveedor<input name="doc" placeholder="A 0001-00001234"></label>
     <div class="full"><b>Productos</b><div class="cprows" data-n="1">${cpRow(0, first, pv0)}</div><div class="cpbar"><button type="button" class="btn sm" data-cpadd>${ic('plus', 16)} Agregar producto</button><span class="small cptot" aria-live="polite"></span></div></div>
-    <label class="check full"><input type="checkbox" name="pagada" checked> Pagada hoy (si no, queda como deuda con el proveedor)</label>
+    <label class="check full"><input type="checkbox" name="pagada" checked${pv0 ? '' : ' disabled'}> Pagada hoy (si no, queda como deuda con el proveedor)</label><p class="small cpsinp full" style="margin:-6px 0 0"${pv0 ? ' hidden' : ''}>Sin proveedor la compra queda como pagada: no hay a quién deberle.</p>
     <label>Medio de pago<select name="pay">${PAYS.slice(0, 5)
       .map(p => `<option${p === 'Transferencia' ? ' selected' : ''}>${p}</option>`)
       .join('')}</select></label>
@@ -20040,10 +20047,6 @@ Object.assign(ACT, {
     );
   },
   compra(b, id, e, a) {
-    if (!PV().length) {
-      toast('Primero cargá un proveedor (en Compras → Proveedores)');
-      return;
-    }
     compraModal(id);
   },
   prodarch(b, id, e, a) {
@@ -23027,17 +23030,20 @@ document.addEventListener('submit', async e => {
         p.cost = it.cost;
       }
       const total = sum(items.map(x => x.qty * x.cost)),
-        pv = prov(fd.prov);
+        pv = prov(fd.prov),
+        /* sin proveedor queda pagada: no hay a quién deberle */
+        pagada = !!fd.pagada || !fd.prov,
+        aQuien = fd.prov ? ` a ${pv.name}` : ' sin proveedor';
       S.purchases.push({
         id: uid(),
         date: TODAY,
-        provId: fd.prov,
+        provId: fd.prov || '',
         items,
         total,
-        paidAmount: fd.pagada ? total : 0,
+        paidAmount: pagada ? total : 0,
         doc: fd.doc || ''
       });
-      if (fd.pagada)
+      if (pagada)
         S.cash.push({
           br: BR(),
           id: uid(),
@@ -23046,9 +23052,9 @@ document.addEventListener('submit', async e => {
           type: 'out',
           amount: total,
           pay: fd.pay,
-          concept: `Compra a ${pv.name}`
+          concept: `Compra${aQuien}`
         });
-      log(`Registró una compra a ${pv.name} por ${money(total)}${fd.pagada ? '' : ' (a pagar)'}`);
+      log(`Registró una compra${aQuien} por ${money(total)}${pagada ? '' : ' (a pagar)'}`);
       save();
       closeModal();
       render();
